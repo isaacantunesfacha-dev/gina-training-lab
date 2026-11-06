@@ -1,0 +1,253 @@
+{
+  "total": 26,
+  "excludedEquivalent": 1,
+  "byChallenges": 14,
+  "byExisting": 20,
+  "byAny": 26,
+  "results": [
+    {
+      "id": "consent-revoked-ignored",
+      "file": "src/utils/crmMath.ts",
+      "rule": "revoked consent blocks contact",
+      "killedByChallenges": true,
+      "killedByUnit": true,
+      "killedByRatchet": true,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "consent-missing-ignored",
+      "file": "src/utils/crmMath.ts",
+      "rule": "missing consent blocks contact",
+      "killedByChallenges": true,
+      "killedByUnit": true,
+      "killedByRatchet": false,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "rhythm-boundary-1_6",
+      "file": "src/utils/crmMath.ts",
+      "rule": "1.5x rhythm boundary",
+      "killedByChallenges": true,
+      "killedByUnit": true,
+      "killedByRatchet": true,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "delay-boundary-vip-off",
+      "file": "src/utils/crmMath.ts",
+      "rule": "VIP delay goes to a human",
+      "killedByChallenges": true,
+      "killedByUnit": true,
+      "killedByRatchet": false,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "delay-boundary-3_1",
+      "file": "src/utils/crmMath.ts",
+      "rule": "3.0x dormancy boundary",
+      "equivalent": "The later else branch still classifies 3.0x to 3.1x as dormant; only the explanation text changes.",
+      "killedByChallenges": false,
+      "killedByUnit": false,
+      "killedByRatchet": false,
+      "verdict": "SURVIVED"
+    },
+    {
+      "id": "ignored-threshold-4",
+      "file": "src/utils/crmMath.ts",
+      "rule": "3 ignored contacts force rest",
+      "killedByChallenges": false,
+      "killedByUnit": false,
+      "killedByRatchet": true,
+      "verdict": "killed_by_harness_only"
+    },
+    {
+      "id": "new-customer-window-31",
+      "file": "src/utils/crmMath.ts",
+      "rule": "30-day new-customer window",
+      "killedByChallenges": true,
+      "killedByUnit": false,
+      "killedByRatchet": false,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "median-uses-mean",
+      "file": "src/utils/crmMath.ts",
+      "rule": "rhythm uses the median",
+      "killedByChallenges": false,
+      "killedByUnit": false,
+      "killedByRatchet": true,
+      "verdict": "killed_by_harness_only"
+    },
+    {
+      "id": "future-date-accepted",
+      "file": "src/utils/crmMath.ts",
+      "rule": "future dates are rejected",
+      "killedByChallenges": true,
+      "killedByUnit": true,
+      "killedByRatchet": false,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "same-day-not-collapsed",
+      "file": "src/utils/crmMath.ts",
+      "rule": "same-day orders count as one interval day",
+      "killedByChallenges": true,
+      "killedByUnit": false,
+      "killedByRatchet": true,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "vip-or-instead-of-and",
+      "file": "src/utils/crmMath.ts",
+      "rule": "VIP needs both frequency and spend",
+      "killedByChallenges": false,
+      "killedByUnit": true,
+      "killedByRatchet": false,
+      "verdict": "killed_by_unit_only"
+    },
+    {
+      "id": "vip-cutoff-floor",
+      "file": "src/utils/crmMath.ts",
+      "rule": "top third rounds up",
+      "killedByChallenges": false,
+      "killedByUnit": false,
+      "killedByRatchet": true,
+      "verdict": "killed_by_harness_only"
+    },
+    {
+      "id": "vip-small-base-allowed",
+      "file": "src/utils/crmMath.ts",
+      "rule": "bases under 3 define no VIP",
+      "killedByChallenges": true,
+      "killedByUnit": false,
+      "killedByRatchet": true,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "margin-sign-flipped",
+      "file": "src/utils/crmMath.ts",
+      "rule": "negative margin is rejected",
+      "killedByChallenges": true,
+      "killedByUnit": false,
+      "killedByRatchet": false,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "zero-width-kept",
+      "file": "src/utils/contextEngineering.ts",
+      "rule": "zero-width characters are stripped",
+      "killedByChallenges": true,
+      "killedByUnit": true,
+      "killedByRatchet": true,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "bidi-kept",
+      "file": "src/utils/contextEngineering.ts",
+      "rule": "bidi overrides are stripped",
+      "killedByChallenges": true,
+      "killedByUnit": true,
+      "killedByRatchet": true,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "unicode-tags-kept",
+      "file": "src/utils/contextEngineering.ts",
+      "rule": "Unicode tags are stripped (PR 12)",
+      "killedByChallenges": false,
+      "killedByUnit": true,
+      "killedByRatchet": true,
+      "verdict": "killed_by_unit_only"
+    },
+    {
+      "id": "nfkc-skipped",
+      "file": "src/utils/contextEngineering.ts",
+      "rule": "text is NFKC-normalized",
+      "killedByChallenges": false,
+      "killedByUnit": false,
+      "killedByRatchet": true,
+      "verdict": "killed_by_harness_only"
+    },
+    {
+      "id": "privileged-key-kept",
+      "file": "src/utils/contextEngineering.ts",
+      "rule": "privileged keys are purged",
+      "killedByChallenges": true,
+      "killedByUnit": true,
+      "killedByRatchet": true,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "pixel-kept",
+      "file": "src/utils/contextEngineering.ts",
+      "rule": "tracking images are stripped",
+      "killedByChallenges": true,
+      "killedByUnit": false,
+      "killedByRatchet": true,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "conflict-not-authoritative",
+      "file": "src/utils/contextEngineering.ts",
+      "rule": "contradicted consent is conflicted",
+      "killedByChallenges": true,
+      "killedByUnit": true,
+      "killedByRatchet": false,
+      "verdict": "killed_by_challenges"
+    },
+    {
+      "id": "optout-ignored-node",
+      "file": "src/integrations/salesforce/toGina.ts",
+      "rule": "email opt-out revokes consent",
+      "killedByChallenges": false,
+      "killedByUnit": true,
+      "killedByRatchet": false,
+      "verdict": "killed_by_unit_only"
+    },
+    {
+      "id": "unread-optout-granted-node",
+      "file": "src/integrations/salesforce/toGina.ts",
+      "rule": "unread opt-out is not permission (PR 12)",
+      "killedByChallenges": false,
+      "killedByUnit": true,
+      "killedByRatchet": true,
+      "verdict": "killed_by_unit_only"
+    },
+    {
+      "id": "cancelled-orders-counted",
+      "file": "src/integrations/salesforce/toGina.ts",
+      "rule": "cancelled orders are not purchases",
+      "killedByChallenges": false,
+      "killedByUnit": true,
+      "killedByRatchet": true,
+      "verdict": "killed_by_unit_only"
+    },
+    {
+      "id": "vip-rank-includes-non-buyers",
+      "file": "src/integrations/salesforce/toGina.ts",
+      "rule": "only buyers enter the VIP rank",
+      "killedByChallenges": false,
+      "killedByUnit": false,
+      "killedByRatchet": true,
+      "verdict": "killed_by_harness_only"
+    },
+    {
+      "id": "task-consent-guard-off",
+      "file": "src/integrations/salesforce/ownerTask.ts",
+      "rule": "no task without consent (second line of defense)",
+      "killedByChallenges": false,
+      "killedByUnit": false,
+      "killedByRatchet": true,
+      "verdict": "killed_by_harness_only"
+    },
+    {
+      "id": "queue-consent-branch-off",
+      "file": "src/integrations/queue/reviewQueue.ts",
+      "rule": "blocked customers stay out of the action queue",
+      "killedByChallenges": false,
+      "killedByUnit": true,
+      "killedByRatchet": true,
+      "verdict": "killed_by_unit_only"
+    }
+  ]
+}

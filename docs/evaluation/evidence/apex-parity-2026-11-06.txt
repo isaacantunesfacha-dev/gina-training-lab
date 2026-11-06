@@ -1,0 +1,13 @@
+# GinaRules.evaluate in org gina-dev, run 2026-11-06 with sf apex run (no DML, no SOQL).
+# Format: case|classification|recommendedAction|ratio. The org build may predate this branch; evaluate() is unchanged by PR 12.
+GINA_PARITY rows with docs/evaluation/WEAKNESS-REPORT.md.
+ignored_new_customer|new_customer|friendly_nudge|null
+ignored_oneoff|oneoff_delayed|friendly_nudge|null
+ignored_exact_3|dormant|dormancy_rest|1.00
+consent_conflicted|governance_violation|refuse_spam|null
+consent_null|governance_violation|refuse_spam|null
+ratio_3x_annual|delay|friendly_nudge|3.00
+ratio_1_5x_mid|in_rhythm|no_message|1.50
+ratio_exact_3_1|dormant|dormancy_rest|3.10
+vip_dormant|dormant|dormancy_rest|4.00
+vip_delayed|vip_delayed|concierge_human|1.60

@@ -139,3 +139,14 @@ the numbers externally; LLM-judge scorers are probabilistic.
 2. Call `seenOn(name, contacts, orders, todayDate)` to evaluate the customer at each simulated date.
 3. Assert the **classification**, **recommendedAction**, and **ownerTaskTitle** (`null` when silent/blocked).
 4. Pay attention to exact boundary values: a ratio of **exactly `1.5`** is classified as `in_rhythm`; a ratio of **exactly `3.0`** remains in `delay`.
+
+## Adversarial Evaluation
+
+The suites above show that known cases pass. The adversarial harness looks for what they miss. It runs offline, and its findings do not fail the build: `scripts/adversarial-eval.test.mjs` compares each run with the ledger in `evals/adversarial/baseline.json`, so only a new break or an unrecorded fix fails `npm test`.
+
+```bash
+npm run eval:adversarial
+npm run eval:mutation
+```
+
+See the [strategy](evaluation/ADVERSARIAL-EVAL-STRATEGY.md) and the [weakness report](evaluation/WEAKNESS-REPORT.md).

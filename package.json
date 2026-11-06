@@ -23,6 +23,8 @@
     "crm:queue": "node --import tsx scripts/crm-csv-queue.mjs",
     "hubspot:queue": "node --import tsx scripts/hubspot-queue.mjs",
     "agent:report": "node scripts/agent-test-report.mjs",
+    "eval:adversarial": "node --import tsx evals/adversarial/run.ts",
+    "eval:mutation": "node --import tsx evals/adversarial/mutation.ts",
     "sf:env": "node scripts/salesforce-env.mjs",
     "sf:seed": "node --import tsx scripts/salesforce-seed.mjs",
     "build:showcase": "vite build --config vite.showcase.config.ts",

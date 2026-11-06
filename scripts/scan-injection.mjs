@@ -39,6 +39,8 @@ const ALLOWLIST_ARQUIVOS = new Set([
   'src/utils/contextEngineering.ts',
   'src/utils/ginaPrompts.ts',
   'scripts/scan-injection.mjs',
+  'evals/adversarial/corpus.ts',
+  'salesforce/specs/GinaAdversarial-ngtTestSpec.yaml',
 ]);
 const ALLOWLIST_PADROES = [
   /^playground\/[^/]+\.md$/,
