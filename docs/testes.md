@@ -135,7 +135,7 @@ the numbers externally; LLM-judge scorers are probabilistic.
 
 ## How to Add a Longitudinal Journey
 
-1. In `GinaJourneyTest`, construct `Contact` and `Order` test instances using the `contact(...)` and `order(...)` helpers. Never hardcode custom field names as strings—always reference `GinaRules.CONSENT_FIELD` and `GinaRules.IGNORED_FIELD` so tests pass both in un-namespaced scratch orgs and in the `ginaintell` 2GP managed package (see [o-que-deu-errado.md](o-que-deu-errado.md), item 1).
+1. In `GinaJourneyTest`, construct `Contact` and `Order` test instances using the `contact(...)` and `order(...)` helpers. Never hardcode custom field names as strings—always reference `GinaRules.CONSENT_FIELD` and `GinaRules.IGNORED_FIELD` so tests pass both in un-namespaced scratch orgs and in the `ginaintell` 2GP managed package (in the managed package the custom fields carry the `ginaintell__` prefix, so a hardcoded name breaks there).
 2. Call `seenOn(name, contacts, orders, todayDate)` to evaluate the customer at each simulated date.
 3. Assert the **classification**, **recommendedAction**, and **ownerTaskTitle** (`null` when silent/blocked).
 4. Pay attention to exact boundary values: a ratio of **exactly `1.5`** is classified as `in_rhythm`; a ratio of **exactly `3.0`** remains in `delay`.
