@@ -1,31 +1,57 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
+import { Activity, Cloud, FileSpreadsheet, ShieldAlert, Sparkles } from 'lucide-react';
 import { SalesforceView } from '../components/SalesforceView';
 import { WelcomeView } from '../components/WelcomeView';
+import { AdversarialArena } from './AdversarialArena';
 import { ContactCta } from './ContactCta';
+import { CsvDropLab } from './CsvDropLab';
 import { DemoTab, JourneyMap } from './JourneyMap';
+import { RhythmSeismograph } from './RhythmSeismograph';
 import type { Lang } from '../welcome/analyzeSignup';
+
+const TAB_ORDER: DemoTab[] = ['seismograph', 'arena', 'csv', 'welcome', 'rhythm'];
+
+const TAB_ICONS: Record<DemoTab, React.FC<{ className?: string; 'aria-hidden'?: boolean }>> = {
+  seismograph: Activity,
+  arena: ShieldAlert,
+  csv: FileSpreadsheet,
+  welcome: Sparkles,
+  rhythm: Cloud,
+};
 
 const TEXT = {
   pt: {
-    tabs: { welcome: 'Boas-vindas', rhythm: 'Compra e recompra' } as Record<DemoTab, string>,
-    nav: 'Demonstrações',
+    tabs: {
+      seismograph: 'Sismógrafo',
+      arena: 'Tente enganar',
+      csv: 'CSV local',
+      welcome: 'Boas-vindas',
+      rhythm: 'Salesforce',
+    } as Record<DemoTab, string>,
+    nav: 'Laboratórios interativos',
     home: 'Gina Intell, voltar ao topo',
     switchTo: 'Read in English',
-    title: 'Gina Intell · Demonstração',
+    title: 'Gina Intell · O agente de CRM que sabe quando ficar quieto',
     copyright: '© 2026 Isaac Antunes. Personagem Gina, ilustrações e método Gina Intell: todos os direitos reservados.',
     privacy:
-      'Este site não usa cookies nem coleta dados pessoais: contamos só as visitas, de forma anônima e agregada. Os cadastros e clientes das demonstrações são fictícios.',
+      'Este site não usa cookies nem coleta dados pessoais: contamos só as visitas, de forma anônima e agregada. Os cálculos, ataques e CSVs rodam 100% no seu navegador.',
   },
   en: {
-    tabs: { welcome: 'Welcome', rhythm: 'Purchase and repeat' } as Record<DemoTab, string>,
-    nav: 'Demos',
+    tabs: {
+      seismograph: 'Seismograph',
+      arena: 'Try to trick',
+      csv: 'Local CSV',
+      welcome: 'Welcome',
+      rhythm: 'Salesforce',
+    } as Record<DemoTab, string>,
+    nav: 'Interactive labs',
     home: 'Gina Intell, back to top',
     switchTo: 'Ler em português',
-    title: 'Gina Intell · Demo',
+    title: 'Gina Intell · The CRM agent that knows when to stay quiet',
     copyright: '© 2026 Isaac Antunes. Gina character, illustrations and the Gina Intell method: all rights reserved.',
     privacy:
-      "This site doesn't use cookies or collect personal data: we only count visits, anonymously and in aggregate. The signups and customers in the demos are made up.",
+      "This site doesn't use cookies or collect personal data: we only count visits, anonymously and in aggregate. All math, attack checks and CSV imports run 100% in your browser.",
   },
 };
 
@@ -42,11 +68,11 @@ function initialLang(): Lang {
 }
 
 /**
- * Vitrine pública do método Gina Intell: jornada do lead, as demonstrações com
- * dados fictícios (regras calculadas no navegador) e contato. Sem servidor, sem chaves.
+ * Vitrine pública do método Gina Intell: manifesto, jornada do lead e 5 laboratórios
+ * interativos 100% determinísticos no navegador (sem servidor, sem chaves, 0 KB enviados).
  */
 export default function ShowcaseApp() {
-  const [tab, setTab] = useState<DemoTab>('welcome');
+  const [tab, setTab] = useState<DemoTab>('seismograph');
   const [lang, setLang] = useState<Lang>(initialLang);
   const t = TEXT[lang];
 
@@ -60,6 +86,7 @@ export default function ShowcaseApp() {
     if (lang === 'pt' && isEnglishPath()) url.pathname = url.pathname.endsWith('.html') ? '/showcase.html' : '/';
     window.history.replaceState(null, '', url);
   }, [lang, t.title]);
+
   const demoRef = useRef<HTMLDivElement>(null);
 
   const openDemo = (next: DemoTab) => {
@@ -69,11 +96,12 @@ export default function ShowcaseApp() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-40 w-full bg-[#eef6e6]/90 backdrop-blur-md border-b border-[#061f16]/10 px-4 md:px-8 py-3.5">
-        <div className="max-w-[1360px] mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <header className="sticky top-0 z-40 w-full bg-[#eef6e6]/92 backdrop-blur-md border-b border-[#061f16]/10 px-4 md:px-8 py-3">
+        <div className="max-w-[1360px] mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
           <button
+            type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B2E]"
+            className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B2E] cursor-pointer"
             aria-label={t.home}
           >
             <div className="w-8 h-8 rounded-full bg-[#f5f3ed] border border-[#14502a]/15 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
@@ -84,24 +112,35 @@ export default function ShowcaseApp() {
             </span>
           </button>
 
-          <nav className="flex items-center gap-1.5 md:gap-3 text-xs md:text-sm font-semibold" aria-label={t.nav}>
-            {(Object.keys(t.tabs) as DemoTab[]).map((id) => (
-              <button
-                key={id}
-                onClick={() => openDemo(id)}
-                aria-current={tab === id ? 'page' : undefined}
-                className={`px-3 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap ${
-                  tab === id ? 'bg-[#1E6B2E] text-[#f5f3ed] shadow-xs' : 'text-[#061f16]/80 hover:text-[#1E6B2E] hover:bg-[#14502a]/5'
-                }`}
-              >
-                {t.tabs[id]}
-              </button>
-            ))}
+          <nav className="flex flex-wrap items-center gap-1 md:gap-1.5 text-xs font-bold" aria-label={t.nav}>
+            {TAB_ORDER.map((id) => {
+              const Icon = TAB_ICONS[id];
+              const active = tab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => openDemo(id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-[transform,background-color,color] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap ${
+                    active
+                      ? id === 'arena'
+                        ? 'bg-[#061f16] text-[#9fdc6e] shadow-xs'
+                        : 'bg-[#1E6B2E] text-[#f5f3ed] shadow-xs'
+                      : 'text-[#061f16]/80 hover:text-[#1E6B2E] hover:bg-[#14502a]/6'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                  <span>{t.tabs[id]}</span>
+                </button>
+              );
+            })}
             <button
+              type="button"
               onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')}
               aria-label={t.switchTo}
               title={t.switchTo}
-              className="ml-1 px-2.5 py-1 rounded-full border border-[#061f16]/15 text-[11px] font-bold tracking-wider text-[#061f16]/80 hover:border-[#1E6B2E] hover:text-[#1E6B2E] cursor-pointer"
+              className="ml-1 px-2.5 py-1.5 rounded-full border border-[#061f16]/15 text-[11px] font-bold tracking-wider text-[#061f16]/80 hover:border-[#1E6B2E] hover:text-[#1E6B2E] transition-colors cursor-pointer"
             >
               <span className={lang === 'pt' ? 'text-[#1E6B2E]' : 'opacity-50'}>PT</span>
               <span className="opacity-40"> / </span>
@@ -112,13 +151,19 @@ export default function ShowcaseApp() {
       </header>
 
       <main className="flex-1">
-        <div className="max-w-[1360px] mx-auto px-4 md:px-8 pt-8">
+        <div className="max-w-[1360px] mx-auto px-4 md:px-8 pt-6 md:pt-8">
           <JourneyMap lang={lang} onOpenDemo={openDemo} />
         </div>
 
-        {/* scroll-mt: o cabeçalho fixo não cobre o início da demo */}
-        <div ref={demoRef} className="scroll-mt-20">
-          {tab === 'welcome' ? <WelcomeView lang={lang} /> : <SalesforceView demoOnly lang={lang} />}
+        {/* scroll-mt: o cabeçalho fixo não cobre o início do laboratório */}
+        <div ref={demoRef} className="scroll-mt-20" key={tab}>
+          <div className="showcase-panel-enter">
+            {tab === 'seismograph' && <RhythmSeismograph lang={lang} />}
+            {tab === 'arena' && <AdversarialArena lang={lang} />}
+            {tab === 'csv' && <CsvDropLab lang={lang} />}
+            {tab === 'welcome' && <WelcomeView lang={lang} />}
+            {tab === 'rhythm' && <SalesforceView demoOnly lang={lang} />}
+          </div>
         </div>
 
         <div className="max-w-[1360px] mx-auto px-4 md:px-8 pb-10">
@@ -129,7 +174,7 @@ export default function ShowcaseApp() {
       <footer className="border-t border-[#061f16]/10 px-6 py-6 bg-[#ffffff]/60">
         <div className="max-w-[1360px] mx-auto space-y-1.5 text-center sm:text-left text-xs text-[#1E6B2E]">
           <p className="font-medium text-pretty">{t.copyright}</p>
-          <p className="text-[11px] text-[#061f16]/60 text-pretty">{t.privacy}</p>
+          <p className="text-[11px] text-[#061f16]/70 text-pretty">{t.privacy}</p>
         </div>
       </footer>
       {/* Vercel Web Analytics: só visitas, sem cookies. Sem eventos personalizados (exigem plano Pro). */}

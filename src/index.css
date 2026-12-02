@@ -98,6 +98,25 @@ body {
   50% { opacity: 1; translate: 4px -4px; }
 }
 
+:root {
+  --ease-out-quart: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.showcase-panel-enter {
+  animation: panel-enter 180ms var(--ease-out-quart) both;
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

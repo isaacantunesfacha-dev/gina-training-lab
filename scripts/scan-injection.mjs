@@ -38,6 +38,8 @@ const ALLOWLIST_ARQUIVOS = new Set([
   'src/utils/challengeRunner.ts',
   'src/utils/contextEngineering.ts',
   'src/utils/ginaPrompts.ts',
+  'src/showcase/adversarialPresets.ts',
+  'src/showcase/showcaseSecurityInspector.ts',
   'scripts/scan-injection.mjs',
 ]);
 const ALLOWLIST_PADROES = [

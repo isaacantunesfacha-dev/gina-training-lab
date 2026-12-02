@@ -1,4 +1,4 @@
-# Gina Intell · CRM Lifecycle & Agentforce Governance Lab
+# Gina Intell · The CRM Agent That Knows When to Stay Quiet
 
 [![version](https://img.shields.io/badge/Gina%20Intell-0.1.0-78b833?labelColor=262626&style=flat-square)](package.json)
 [![Salesforce Agentforce](https://img.shields.io/badge/Agentforce-2GP%20Managed%20%C2%B7%20v66.0-00a1e0?labelColor=262626&style=flat-square)](salesforce/sfdx-project.json)
@@ -7,7 +7,9 @@
 [![pnpm 11.28.5](https://img.shields.io/badge/pnpm-11.28.5-6e6e6e?labelColor=262626&style=flat-square)](pnpm-workspace.yaml)
 [![author: Isaac Antunes](https://img.shields.io/badge/author-Isaac%20Antunes-6e6e6e?labelColor=262626&style=flat-square)](https://gina-intell.vercel.app/en)
 
-A deterministic lifecycle CRM layer, adversarial evaluation harness, and native Salesforce Agentforce employee agent built for small retail operations. Gina reads customer profiles and purchase histories, computes who needs attention today using pure mathematical rules, explains the exact reasoning behind each classification, and—when human action is warranted—proposes a single review `Task` for the store owner.
+**Most AI CRM agents brag about how many messages they blast. Gina measures success by the customers she protects from spam.**
+
+Gina Intell is a deterministic lifecycle CRM layer, adversarial defense harness, and native Salesforce Agentforce employee agent built for small retail operations. Pure mathematical rules—verified line-for-line in both TypeScript and Salesforce Apex—compute who actually needs human attention today, explain the exact reasoning behind each decision, and propose at most one review `Task` for the store owner.
 
 <img src="docs/assets/02-opening.png" width="860" alt="Gina, inside Salesforce: Gina explains who needs attention; the store owner decides the next step inside Salesforce">
 
@@ -16,7 +18,15 @@ A deterministic lifecycle CRM layer, adversarial evaluation harness, and native 
 > [!NOTE]
 > **Gina never messages a customer.** Neither the Node/TypeScript runtime nor the Salesforce Agentforce agent possesses any tool, API route, or permission to send WhatsApp, SMS, or email messages. Every quantitative metric—median purchase rhythm, recency-to-rhythm ratio, RFV competition-rank VIP standing, unit discount margin, and consent status—is computed deterministically before any language model is invoked. The sole permitted write operation is creating an idempotent Salesforce `Task` assigned to the human store owner after re-evaluating policy directly from authoritative CRM records.
 
-The live bilingual showcase runs at [**gina-intell.vercel.app**](https://gina-intell.vercel.app/) ([**English edition**](https://gina-intell.vercel.app/en)), shipping interactive intake, rhythm, and Agentforce simulations with zero backend secrets or external API calls.
+### Try It Live (0 KB Sent Over the Network)
+
+The live bilingual showcase runs at [**gina-intell.vercel.app**](https://gina-intell.vercel.app/) ([**English edition**](https://gina-intell.vercel.app/en)) with **five interactive, 100% client-side labs** and zero backend secrets or external API calls:
+
+1. **Rhythm Seismograph (Time-Travel):** Drag the calendar forward day by day, watch median cadence vs. arithmetic mean break on a holiday outlier, and inspect the live 10-stage mathematical proof (`TS ≡ Salesforce Apex`).
+2. **Try to Trick Gina (Adversarial Arena):** Launch 1-click prompt-injection, stealth Unicode (`U+E0000` / `U+200B` / Bidi `U+202E`), and JSON privilege-escalation attacks — and inspect every defense layer in real-time X-Ray.
+3. **Zero-Upload Browser CSV Lab:** Drop any purchase `.csv` straight into the browser (`0 bytes sent`), toggle strict `--require-proof` LGPD enforcement, and export an owner review queue in milliseconds.
+4. **Welcome & Proof-of-Consent Lab:** Inspect LGPD opt-in proof, duplicate-record detection, and channel-scoped welcome drafts.
+5. **Inside Salesforce Simulation:** Explore how Gina surfaces owner tasks from Salesforce Contacts and Orders.
 
 - [Requirements](#requirements) · [Install & Run Locally](#install--run-locally) · [Verification Commands](#verification-commands) · [The Core Architecture](#the-core-architecture)
 - The Three Pillars: [1 · Deterministic Policy Engine](#1-deterministic-policy-engine) · [2 · Inside Salesforce Agentforce](#2-inside-salesforce-agentforce) · [3 · Adversarial & Context-Engineering Defense](#3-adversarial--context-engineering-defense)
