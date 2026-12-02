@@ -1,0 +1,9 @@
+{
+  "buildCommand": "node --import tsx --test scripts/showcase.test.mjs",
+  "outputDirectory": "dist-showcase",
+  "framework": null,
+  "rewrites": [
+    { "source": "/", "destination": "/showcase.html" },
+    { "source": "/en", "destination": "/en.html" }
+  ]
+}
