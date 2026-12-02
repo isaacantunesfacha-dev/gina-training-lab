@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Presales Demo Access</label>
+    <description>Libera o agente da demo de pré-venda (projeto de portfólio, sem vínculo com a Salesforce). Implante depois de publicar o agente.</description>
+    <agentAccesses>
+        <agentName>Presales_Demo</agentName>
+        <enabled>true</enabled>
+    </agentAccesses>
+    <hasActivationRequired>false</hasActivationRequired>
+</PermissionSet>

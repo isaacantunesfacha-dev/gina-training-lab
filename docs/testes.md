@@ -61,29 +61,29 @@ sf apex run test --class-names GinaJourneyTest --result-format human --wait 10 -
 
 Beyond Apex unit tests, the native agent is verified with the official
 Agentforce Studio (NGT) test runner. The spec lives at
-[`salesforce/specs/GinaPresalesSDR-ngtTestSpec.yaml`](../salesforce/specs/GinaPresalesSDR-ngtTestSpec.yaml)
-and is deployed to the org as the `AiTestingDefinition` `GinaPresalesSDR`.
+[`salesforce/specs/Gina-ngtTestSpec.yaml`](../salesforce/specs/Gina-ngtTestSpec.yaml)
+and is created in the org as the test definition `GinaStoreOwner`. It is not
+part of the package.
 
-The suite covers both agent modes: CRM lifecycle regression (`customer_care`
-routing and the `list_customers_needing_action` action) and pre-sales/SDR skills
-(`salesforce_discovery`, `salesforce_solution`, `salesforce_objection`), plus
-pricing/LGPD guardrails, off-topic handoff and prompt-injection defense.
-See [`gina-presales-sdr.md`](gina-presales-sdr.md) for the full test matrix and
-the knowledge behind it.
+The suite covers the store-owner agent only: `customer_care` routing and the
+`list_customers_needing_action` action, refusal to write or send customer
+messages, off-topic handoff (a pre-sales question is out of scope) and
+prompt-injection defense. The separate pre-sales portfolio demo has its own
+spec; see [`gina-presales-sdr.md`](gina-presales-sdr.md).
 
 ```bash
 cd salesforce
 
 # Create or update the test definition (description must be <= 80 chars)
-sf agent test create -o gina-dev --spec specs/GinaPresalesSDR-ngtTestSpec.yaml \
-  --api-name GinaPresalesSDR --test-runner agentforce-studio --force-overwrite
+sf agent test create -o gina-dev --spec specs/Gina-ngtTestSpec.yaml \
+  --api-name GinaStoreOwner --test-runner agentforce-studio --force-overwrite
 
 # Publish + activate the agent version under test
 sf agent publish authoring-bundle -n Gina -o gina-dev
 sf agent activate -n Gina -o gina-dev
 
 # Run; the CLI wait ceiling is 15 minutes, so resume long runs by job id
-sf agent test run -o gina-dev -n GinaPresalesSDR \
+sf agent test run -o gina-dev -n GinaStoreOwner \
   --test-runner agentforce-studio --wait 15 --result-format human
 
 # Deterministic pass/fail report (recommended over the CLI human formatter)
@@ -93,9 +93,8 @@ npm run agent:report -- /tmp/gina-agent-results.json
 ```
 
 Scorers used: `topic_sequence_match` (routing), `action_sequence_match` (Apex
-action invocation), `bot_response_rating` (rubric judge), `factuality`
-(no invented facts), `completeness` (complex answers), `coherence` (scope
-redirects).
+action invocation) and `bot_response_rating` (rubric judge), with an explicit
+expectation for every case.
 
 > The CLI human formatter can report `0 passing` while the org summary reports
 > 100% topic/outcome accuracy, because NGT scorer verdicts are nested inside
@@ -103,35 +102,23 @@ redirects).
 > it normalizes topic/action lists, prints one row per scorer and exits non-zero
 > on any failure.
 
-### Latest recorded run
-
-| Metric | Result |
-|---|---|
-| Test definition | `GinaPresalesSDR` (Agentforce Studio / NGT) |
-| Agent version | `Gina` v4 (active in `gina-dev`) |
-| Run date | 2026-10-19 |
-| Test cases | 14 / 14 executed |
-| Scorer evaluations | 42 / 42 passed (3 scorers per case: topic, action, response) |
-| Topic routing | **100%** |
-| Action match | **100%** |
-| Outcome evaluations | **100%** |
-| Failing scorers (`npm run agent:report`) | **0** |
-
-Routing observed: `customer_care` ×2, `salesforce_discovery` ×1,
-`salesforce_solution` ×4, `salesforce_objection` ×5, `off_topic` ×1 and the
-runtime guardrail topic `Prompt_Injection` ×1. The CRM list case invoked
-`list_customers_needing_action`; the WhatsApp bulk-message case invoked no action.
-
 > The NGT runner applies every scorer type in the definition to every case, and
-> a case without an expected value for a scorer is recorded as a failure. The
-> spec therefore uses only the three expected-value scorers above, with an
-> explicit expectation for every case. Expected-less scorers (`factuality`,
-> `coherence`, `completeness`) are deliberately absent because the runner applies
-> them to unrelated utterances and produces false failures.
+> a case without an expected value for a scorer is recorded as a failure.
+> Expected-less scorers (`factuality`, `coherence`, `completeness`) are
+> deliberately absent because the runner applies them to unrelated utterances
+> and produces false failures.
+
+### Recorded runs
+
+No run has been recorded yet for the store-owner-only agent and the
+`GinaStoreOwner` definition. The earlier recorded run (2026-10-19, 14/14 cases)
+was made against a previous agent version that also carried the pre-sales
+topics; it is kept in [`gina-presales-sdr.md`](gina-presales-sdr.md) as history
+and does not describe the current agent.
 
 Raw result JSON contains internal agent instructions and session variables; keep
-it in `/tmp` (see the commands above) and do not commit it. Re-run before quoting
-the numbers externally; LLM-judge scorers are probabilistic.
+it in `/tmp` (see the commands above) and do not commit it. LLM-judge scorers
+are probabilistic: re-run before quoting numbers.
 
 ## How to Add a Longitudinal Journey
 

@@ -1,0 +1,10 @@
+{
+  "packageDirectories": [
+    {
+      "path": "agent",
+      "default": true
+    }
+  ],
+  "name": "presales-demo",
+  "sourceApiVersion": "66.0"
+}

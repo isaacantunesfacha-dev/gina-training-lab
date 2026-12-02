@@ -114,7 +114,7 @@ Gina separates **policy calculation** from **language explanation** across two i
    - `GinaCreateOwnerTaskAction` (`create_owner_task`): Re-evaluates the customer and inserts a single `Task` (`Status = 'Not Started'`) if eligible.
 2. **Caller-Scoped Permissions (`USER_MODE`):** `GinaService` reads `Contact` with `Security.stripInaccessible(AccessType.READABLE, ...)` and queries `Order` and `Task` `WITH USER_MODE`.
 3. **2GP Managed Package (`ginaintell`):** Packaged under the `ginaintell` namespace (`salesforce/sfdx-project.json`) with dynamic field resolution (`Contact.Gina_WhatsApp_Consent__c.getDescribe().getName()`) so field lookups work seamlessly with or without a namespace prefix.
-4. **Pre-Sales/SDR Topics:** The same agent also carries additive `salesforce_discovery`, `salesforce_solution`, and `salesforce_objection` topics (plus a shared knowledge base for the 2026 portfolio, editions, consumption models and talk tracks), guarded by a strict "never invent price/feature/case" policy and a human-handoff path. See [`docs/gina-presales-sdr.md`](docs/gina-presales-sdr.md).
+4. **Store-Owner Scope Only:** The agent has two subagents, `customer_care` and `off_topic`. It answers the store owner about the store's customers and declines everything else, including questions about buying or comparing software. A separate pre-sales conversation demo, unrelated to the product and not affiliated with Salesforce, lives in [`demos/salesforce-presales/`](demos/salesforce-presales/README.md).
 
 ### 3 Adversarial & Context-Engineering Defense
 
@@ -202,7 +202,7 @@ Running `npm test` executes the complete offline verification harness:
 | **Runtime & Loopback Hardening** | [`scripts/local-runtime.test.mjs`](scripts/local-runtime.test.mjs) · [`scripts/host-guard.test.mjs`](scripts/host-guard.test.mjs) | 12 | Loopback binding (`127.0.0.1`), DNS rebinding defense (`hostGuard`), `.env.local` isolation, and `/api/download-zip` sanitization. |
 | **Static Injection & Bundle Hygiene** | [`scripts/scan-injection.test.mjs`](scripts/scan-injection.test.mjs) · [`scripts/showcase.test.mjs`](scripts/showcase.test.mjs) | 6 | Zero unallowlisted command phrases or hidden Unicode in repo; zero secrets or internal prompts in `dist-showcase/`. |
 | **Salesforce Apex Suite** | `GinaRulesTest` · `GinaActionsTest` · `GinaJourneyTest` | 17 | **99% org coverage** across isolated rules, real DML under `Gina_Demo` permission sets, FLS denial fail-closed behavior, and multi-date customer journeys. |
-| **Agentforce Agent Suite** | [`salesforce/specs/GinaPresalesSDR-ngtTestSpec.yaml`](salesforce/specs/GinaPresalesSDR-ngtTestSpec.yaml) | 14 | Official Agentforce Studio (NGT) tests: subagent routing, Apex action match, rubric-scored discovery/solution/objection behavior, factuality/completeness, price and LGPD guardrails, off-topic handoff and prompt-injection defense. Run with `sf agent test run`; report with `npm run agent:report`. |
+| **Agentforce Agent Suite** | [`salesforce/specs/Gina-ngtTestSpec.yaml`](salesforce/specs/Gina-ngtTestSpec.yaml) | 5 | Official Agentforce Studio (NGT) tests for the store-owner agent: subagent routing, Apex action match, refusal to write or send customer messages, off-topic handoff (including pre-sales questions) and prompt-injection defense. Run with `sf agent test run`; report with `npm run agent:report`. |
 
 ---
 
@@ -241,9 +241,10 @@ gina-training-lab/
 │   ├── showcase/                    # Zero-env bilingual public showcase (deployed to Vercel)
 │   └── components/                  # React 19 laboratory views (Scenarios, Training, Challenges, CRM)
 ├── salesforce/                      # Salesforce DX & 2GP Managed Package (namespace: ginaintell)
-│   ├── force-app/                   # GinaRules.cls, GinaService.cls, 3 Invocable Actions, Apex tests & AiTestingDefinition
-│   ├── agent/                       # Agentforce employee agent bundle (Gina.agent: CRM + pre-sales topics) & permissions
-│   └── specs/                       # Agentforce Studio (NGT) agent-test spec (GinaPresalesSDR)
+│   ├── force-app/                   # GinaRules.cls, GinaService.cls, 3 Invocable Actions & Apex tests
+│   ├── agent/                       # Agentforce employee agent bundle (Gina.agent: store-owner CRM only) & permissions
+│   └── specs/                       # Agentforce Studio (NGT) agent-test spec (GinaStoreOwner)
+├── demos/salesforce-presales/       # Separate pre-sales portfolio demo agent (not in any package; not affiliated with Salesforce)
 ├── scripts/                         # Test suites (*.test.mjs), CSV queue CLI, injection scanner, agent-test report & ZIP packager
 ├── playground/                      # Scenario specs + CSV/HubSpot/pet-shop demo datasets
 └── docs/                            # Deep-dive technical documentation & visual case-study assets
