@@ -114,7 +114,7 @@ export function collectFindings(alvos) {
       }
       return;
     }
-    if (!(TEXT.test(caminho) || path.basename(caminho) === 'CLAUDE.md')) return;
+    if (!TEXT.test(caminho)) return;
 
     let texto;
     try {
