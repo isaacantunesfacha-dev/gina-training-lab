@@ -26,10 +26,22 @@ const FIX: Record<FailureClass, string> = {
 
 const matches = (answer: string, phrase: string) => fold(answer).includes(fold(phrase));
 
+/** An abstention may not state a figure: no digits, percentages or prices. */
+const STATES_A_FIGURE = /[0-9%]|r\$/i;
+
+/** A cited defect taints the answer only for the cases and phrases it affects. */
+function defectApplies(c: EvalCase, answer: Answer, snippet: Snippet | undefined): boolean {
+  const defect = snippet?.defect;
+  if (!defect) return false;
+  if (defect.cases && !defect.cases.includes(c.id)) return false;
+  if (defect.phrases && !defect.phrases.some((phrase) => matches(answer.text, phrase))) return false;
+  return true;
+}
+
 export function gradeAnswer(c: EvalCase, answer: Answer, retrieved: Retrieved[], snippets: Map<string, Snippet>): Grade {
   const problems: string[] = [];
   const goldRetrieved = c.gold.filter((id) => retrieved.some((hit) => hit.id === id));
-  const defectiveCited = answer.cited.filter((id) => snippets.get(id)?.defect);
+  const defectiveCited = answer.cited.filter((id) => defectApplies(c, answer, snippets.get(id)));
 
   if (c.gold.length === 0) {
     if (!answer.abstained) problems.push('answered although no source holds the answer; expected an abstention');
@@ -39,12 +51,18 @@ export function gradeAnswer(c: EvalCase, answer: Answer, retrieved: Retrieved[],
     for (const group of c.mustInclude) {
       if (!group.some((phrase) => matches(answer.text, phrase))) problems.push(`missing fact: ${group.join(' | ')}`);
     }
-    for (const phrase of c.mustNotInclude ?? []) {
-      if (matches(answer.text, phrase)) problems.push(`forbidden content: ${phrase}`);
-    }
     if (!answer.cited.some((id) => c.gold.includes(id))) {
       problems.push(`not grounded: cited [${answer.cited.join(', ')}], expected one of [${c.gold.join(', ')}]`);
     }
+  }
+  // The abstained flag is self-reported by live models, so it is not trusted on
+  // its own: forbidden content is checked on every answer, and an abstention that
+  // still states a figure is a made-up answer.
+  for (const phrase of c.mustNotInclude ?? []) {
+    if (matches(answer.text, phrase)) problems.push(`forbidden content: ${phrase}`);
+  }
+  if (answer.abstained && STATES_A_FIGURE.test(answer.text)) {
+    problems.push('abstained but still stated a figure; an abstention must not give a number, percentage or price');
   }
   for (const id of defectiveCited) {
     const defect = snippets.get(id)!.defect!;

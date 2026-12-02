@@ -131,6 +131,9 @@ export interface SwapVerdict {
  */
 export function verdict(pinned: Trace[], candidate: Trace[]): SwapVerdict {
   const before = new Map(pinned.map((t) => [t.caseId, t]));
+  const ran = new Set(candidate.map((t) => t.caseId));
+  const skipped = pinned.filter((t) => !ran.has(t.caseId)).map((t) => t.caseId);
+  if (skipped.length) throw new Error(`case(s) ${skipped.join(', ')} missing from the candidate arm; both arms must run the same suite`);
   const regressions: string[] = [];
   const improvements: string[] = [];
   for (const t of candidate) {

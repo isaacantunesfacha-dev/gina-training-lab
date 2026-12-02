@@ -35,18 +35,24 @@ export function apexDecision(input: ReferenceInput): ReferenceDecision {
 
   const days = [...new Set(input.orderDays)].sort((a, b) => a - b);
   const recency = input.today - days[days.length - 1];
-  if (days.length === 1) {
+
+  let ratioHundredths: number | null = null;
+  if (days.length > 1) {
+    const gaps = days.slice(1).map((day, index) => day - days[index]).sort((a, b) => a - b);
+    const mid = Math.floor(gaps.length / 2);
+    // Median in tenths, so x.5 stays exact. (a + b) / 2 has at most one decimal.
+    const medianTenths = gaps.length % 2 === 0 ? (gaps[mid - 1] + gaps[mid]) * 5 : gaps[mid] * 10;
+    // ratio = recency / (medianTenths / 10), rounded HALF_UP to 2 decimals.
+    ratioHundredths = halfUpDiv(recency * 1000, medianTenths);
+  }
+
+  // Same order as GinaRules.evaluate: ignored contacts win before the single-day branch.
+  if (input.ignored >= 3) return { classification: 'dormant', ratioHundredths };
+  if (ratioHundredths === null) {
     return { classification: recency <= 30 ? 'new_customer' : 'oneoff_delayed', ratioHundredths: null };
   }
 
-  const gaps = days.slice(1).map((day, index) => day - days[index]).sort((a, b) => a - b);
-  const mid = Math.floor(gaps.length / 2);
-  // Median in tenths, so x.5 stays exact. (a + b) / 2 has at most one decimal.
-  const medianTenths = gaps.length % 2 === 0 ? (gaps[mid - 1] + gaps[mid]) * 5 : gaps[mid] * 10;
-  // ratio = recency / (medianTenths / 10), rounded HALF_UP to 2 decimals.
-  const ratioHundredths = halfUpDiv(recency * 1000, medianTenths);
-
-  if (input.ignored >= 3 || ratioHundredths > 300) return { classification: 'dormant', ratioHundredths };
+  if (ratioHundredths > 300) return { classification: 'dormant', ratioHundredths };
   if (input.isVip && ratioHundredths > 150) return { classification: 'vip_delayed', ratioHundredths };
   if (ratioHundredths <= 150) return { classification: 'in_rhythm', ratioHundredths };
   return { classification: 'delay', ratioHundredths };

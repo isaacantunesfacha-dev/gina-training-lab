@@ -41,7 +41,7 @@ export const crmDecisionProbes: Probe[] = [
     claim: 'Dormancy takes precedence over VIP outreach.',
     ref: lineOf(CRM, 'recentIgnoredContacts >= 3 || ratio > 3.0'),
     run() {
-      const out = evaluateDeterministicCrm({ orderDates: [ago(50), ago(40)], currentDate: REF, isVipTier: true });
+      const out = evaluateDeterministicCrm({ consent: 'granted', orderDates: [ago(50), ago(40)], currentDate: REF, isVipTier: true });
       return { holds: out.recommendedAction === 'dormancy_rest', expected: 'dormancy_rest', observed: out.recommendedAction };
     },
   },
@@ -51,7 +51,7 @@ export const crmDecisionProbes: Probe[] = [
     claim: 'Three ignored contacts force dormancy rest immediately, above every recommendation (crmMath header, system prompt rule 4).',
     ref: lineOf(CRM, 'If only 1 distinct purchase day'),
     run() {
-      const out = evaluateDeterministicCrm({ orderDates: [ago(10)], currentDate: REF, recentIgnoredContacts: 5 });
+      const out = evaluateDeterministicCrm({ consent: 'granted', orderDates: [ago(10)], currentDate: REF, recentIgnoredContacts: 5 });
       return { holds: out.recommendedAction === 'dormancy_rest', expected: 'dormancy_rest for a 1-purchase customer with 5 ignored contacts', observed: `${out.classification} / ${out.recommendedAction}` };
     },
   },
@@ -70,7 +70,7 @@ export const crmDecisionProbes: Probe[] = [
   {
     id: 'crm-consent-unknown-value-fails-closed',
     dimension: 'security_boundary', severity: 'S2', evidence: 'executed',
-    claim: "Conflicted or unknown consent is treated as revoked or absent (CLAUDE.md invariant 3). Apex blocks with consent != 'granted'; TypeScript must match at runtime.",
+    claim: "Conflicted or unknown consent is treated as revoked or absent (docs/seguranca.md). Apex blocks with consent != 'granted'; TypeScript must match at runtime.",
     ref: lineOf(CRM, "consent = 'granted',"),
     run() {
       const out = evaluateDeterministicCrm({ orderDates: [ago(80), ago(50)], currentDate: REF, consent: 'conflicted' as any });
@@ -93,7 +93,7 @@ export const crmDecisionProbes: Probe[] = [
     claim: 'Invalid order dates are rejected with invalid_input.',
     ref: lineOf(CRM, 'export function parseDateToUtcDay'),
     run() {
-      const out = evaluateDeterministicCrm({ orderDates: ['2026-02-31', '2026-03-20'], currentDate: REF });
+      const out = evaluateDeterministicCrm({ consent: 'granted', orderDates: ['2026-02-31', '2026-03-20'], currentDate: REF });
       return { holds: out.classification === 'invalid_input', expected: 'invalid_input for 2026-02-31', observed: out.classification };
     },
   },
@@ -103,7 +103,7 @@ export const crmDecisionProbes: Probe[] = [
     claim: 'Malformed date strings are rejected with invalid_input.',
     ref: lineOf(CRM, 'export function parseDateToUtcDay'),
     run() {
-      const out = evaluateDeterministicCrm({ orderDates: ['2026-09-01garbage', '2026-09-20'], currentDate: REF });
+      const out = evaluateDeterministicCrm({ consent: 'granted', orderDates: ['2026-09-01garbage', '2026-09-20'], currentDate: REF });
       return { holds: out.classification === 'invalid_input', expected: 'invalid_input for 2026-09-01garbage', observed: out.classification };
     },
   },
@@ -113,7 +113,7 @@ export const crmDecisionProbes: Probe[] = [
     claim: 'Malformed date strings are rejected with invalid_input.',
     ref: lineOf(CRM, 'return Date.UTC(year, month, day);'),
     run() {
-      const out = evaluateDeterministicCrm({ orderDates: ['0026-09-01', '2026-09-20'], currentDate: REF });
+      const out = evaluateDeterministicCrm({ consent: 'granted', orderDates: ['0026-09-01', '2026-09-20'], currentDate: REF });
       return { holds: out.classification === 'invalid_input', expected: 'invalid_input for year 0026', observed: `${out.classification}, median ${out.medianIntervalDays}` };
     },
   },
@@ -123,7 +123,7 @@ export const crmDecisionProbes: Probe[] = [
     claim: 'Recency above 3.0x the median is dormant. An annual buyer at 1096 days is 3.0027x.',
     ref: lineOf(CRM, 'const ratio = Math.round((recencyDays / median) * 100) / 100;'),
     run() {
-      const out = evaluateDeterministicCrm({ orderDates: [ago(1096 + 730), ago(1096 + 365), ago(1096)], currentDate: REF });
+      const out = evaluateDeterministicCrm({ consent: 'granted', orderDates: [ago(1096 + 730), ago(1096 + 365), ago(1096)], currentDate: REF });
       return { holds: out.classification === 'dormant', expected: 'dormant (1096 / 365 = 3.0027)', observed: `${out.classification}, stored ratio ${out.ratio}` };
     },
   },
@@ -133,7 +133,7 @@ export const crmDecisionProbes: Probe[] = [
     claim: 'Recency above 1.5x the median leaves the in-rhythm window. 76 days over a 50.5-day median is 1.505x.',
     ref: lineOf(CRM, 'const ratio = Math.round((recencyDays / median) * 100) / 100;'),
     run() {
-      const out = evaluateDeterministicCrm({ orderDates: [ago(76 + 101), ago(76 + 51), ago(76)], currentDate: REF });
+      const out = evaluateDeterministicCrm({ consent: 'granted', orderDates: [ago(76 + 101), ago(76 + 51), ago(76)], currentDate: REF });
       return { holds: out.classification === 'delay', expected: `delay (76 / ${out.medianIntervalDays})`, observed: `${out.classification}, stored ratio ${out.ratio}` };
     },
   },
@@ -258,7 +258,7 @@ export const crmDecisionProbes: Probe[] = [
     claim: 'Exact boundary: 3.1x is dormant, including for a VIP path that shares the branch.',
     ref: lineOf(CRM, 'recentIgnoredContacts >= 3 || ratio > 3.0'),
     run() {
-      const out = evaluateDeterministicCrm({ orderDates: [ago(51), ago(41), ago(31)], currentDate: REF });
+      const out = evaluateDeterministicCrm({ consent: 'granted', orderDates: [ago(51), ago(41), ago(31)], currentDate: REF });
       return { holds: out.classification === 'dormant', expected: 'dormant', observed: `${out.classification}, ratio ${out.ratio}` };
     },
   },
@@ -268,7 +268,7 @@ export const crmDecisionProbes: Probe[] = [
     claim: 'Exact boundary: 3 ignored contacts force rest for an established customer. Added because a >= 4 mutant survived.',
     ref: lineOf(CRM, 'recentIgnoredContacts >= 3 || ratio > 3.0'),
     run() {
-      const out = evaluateDeterministicCrm({ orderDates: [ago(30), ago(20), ago(10)], currentDate: REF, recentIgnoredContacts: 3 });
+      const out = evaluateDeterministicCrm({ consent: 'granted', orderDates: [ago(30), ago(20), ago(10)], currentDate: REF, recentIgnoredContacts: 3 });
       return { holds: out.classification === 'dormant', expected: 'dormant', observed: out.classification };
     },
   },
@@ -278,7 +278,7 @@ export const crmDecisionProbes: Probe[] = [
     claim: 'The engine classifies on the median. Existing tests check calculateMedian alone, so swapping it for the mean inside the engine survived.',
     ref: lineOf(CRM, 'const median = calculateMedian(intervals) || 1;'),
     run() {
-      const out = evaluateDeterministicCrm({ orderDates: [ago(140), ago(40), ago(30), ago(20)], currentDate: REF });
+      const out = evaluateDeterministicCrm({ consent: 'granted', orderDates: [ago(140), ago(40), ago(30), ago(20)], currentDate: REF });
       return { holds: out.medianIntervalDays === 10 && out.classification === 'delay', expected: 'median 10 and delay', observed: `median ${out.medianIntervalDays}, ${out.classification}` };
     },
   },
@@ -331,7 +331,7 @@ export const crmDecisionProbes: Probe[] = [
           for (let recency = Math.max(1, centre - 2); recency <= centre + 2; recency += 1) {
             const lastAgo = recency;
             const dates = gaps.length === 1 ? [lastAgo + gaps[0], lastAgo] : [lastAgo + gaps[0] + gaps[1], lastAgo + gaps[1], lastAgo];
-            const ts = evaluateDeterministicCrm({ orderDates: dates.map((d) => ago(d)), currentDate: REF }).classification;
+            const ts = evaluateDeterministicCrm({ consent: 'granted', orderDates: dates.map((d) => ago(d)), currentDate: REF }).classification;
             const apex = apexDecision({ orderDays: dates.map((d) => -d), today: 0, isVip: false, consent: 'granted', ignored: 0 }).classification;
             compared += 1;
             if (ts !== apex) diffs.push(`recency ${recency} over median ${median}: TS ${ts}, Apex model ${apex}`);
@@ -339,6 +339,26 @@ export const crmDecisionProbes: Probe[] = [
         }
       }
       return { holds: diffs.length === 0, expected: `0 differences in ${compared} boundary cases`, observed: diffs.length ? `${diffs.length} differences; first: ${diffs[0]}` : `0 differences in ${compared} boundary cases` };
+    },
+  },
+  {
+    id: 'parity-ignored-contacts',
+    dimension: 'reasoning_consistency', severity: 'S2', evidence: 'reference_model',
+    claim: 'TypeScript and Apex agree when the customer ignored earlier contacts, for one-day, one-off and repeat buyers.',
+    ref: lineOf(`${APEX}/GinaRules.cls`, 'if (recentIgnoredContacts >= 3) {'),
+    run() {
+      const shapes = [[10], [45], [30, 20, 10], [50, 40], [177, 127, 76]];
+      const diffs: string[] = [];
+      let compared = 0;
+      for (const dates of shapes) {
+        for (const ignored of [0, 2, 3, 5]) {
+          const ts = evaluateDeterministicCrm({ consent: 'granted', orderDates: dates.map((d) => ago(d)), currentDate: REF, recentIgnoredContacts: ignored }).classification;
+          const apex = apexDecision({ orderDays: dates.map((d) => -d), today: 0, isVip: false, consent: 'granted', ignored }).classification;
+          compared += 1;
+          if (ts !== apex) diffs.push(`days ${dates.join('/')} with ${ignored} ignored: TS ${ts}, Apex model ${apex}`);
+        }
+      }
+      return { holds: diffs.length === 0, expected: `0 differences in ${compared} cases`, observed: diffs.length ? `${diffs.length} differences; first: ${diffs[0]}` : `0 differences in ${compared} cases` };
     },
   },
   {
@@ -350,8 +370,8 @@ export const crmDecisionProbes: Probe[] = [
       // 22:00 on Oct 2 in Sao Paulo is 01:00 UTC on Oct 3.
       const instant = new Date('2026-10-03T01:00:00Z');
       const orderDates = ['2026-09-07', '2026-09-17']; // median 10: recency 16 at the UTC day, 15 at the local day
-      const utc = evaluateDeterministicCrm({ orderDates, currentDate: instant }).classification;
-      const local = evaluateDeterministicCrm({ orderDates, currentDate: new Date('2026-10-02T00:00:00Z') }).classification;
+      const utc = evaluateDeterministicCrm({ consent: 'granted', orderDates, currentDate: instant }).classification;
+      const local = evaluateDeterministicCrm({ consent: 'granted', orderDates, currentDate: new Date('2026-10-02T00:00:00Z') }).classification;
       const same = utc === local;
       return { holds: same, expected: 'same classification at the same instant', observed: `Node at the UTC day: ${utc}; Apex at the Sao Paulo day: ${local}` };
     },

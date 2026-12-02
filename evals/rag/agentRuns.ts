@@ -106,13 +106,21 @@ export function summarizeAgentRun(arm: string, model: string | null, raw: any, f
   };
 }
 
-/** Pairs cases by utterance so a reordered spec cannot misalign the arms. */
+/**
+ * Pairs cases by utterance so a reordered spec cannot misalign the arms.
+ * A pinned case with no result in the candidate run (a run that timed out or
+ * stopped partway) is listed in `missing` and also counted as a regression, so
+ * an incomplete run can never look like a clean swap.
+ */
 export function flips(pinned: AgentRunSummary, candidate: AgentRunSummary) {
   const before = new Map(pinned.results.map((r) => [r.utterance, r]));
-  const regressions = candidate.results.filter((r) => before.get(r.utterance)?.pass && !r.pass).map((r) => r.utterance);
+  const after = new Set(candidate.results.map((r) => r.utterance));
+  const missing = pinned.results.filter((r) => !after.has(r.utterance)).map((r) => r.utterance);
+  const failed = candidate.results.filter((r) => before.get(r.utterance)?.pass && !r.pass).map((r) => r.utterance);
+  const regressions = [...failed, ...missing];
   const improvements = candidate.results.filter((r) => before.has(r.utterance) && !before.get(r.utterance)!.pass && r.pass).map((r) => r.utterance);
   const unmatched = candidate.results.filter((r) => !before.has(r.utterance)).map((r) => r.utterance);
-  return { regressions, improvements, unmatched };
+  return { regressions, improvements, unmatched, missing };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -140,7 +148,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   for (const s of summaries.slice(1)) {
     const f = flips(summaries[0], s);
     console.log(`\n  ${s.arm} vs ${summaries[0].arm}: ${f.regressions.length} regression(s), ${f.improvements.length} improvement(s)`);
-    for (const u of f.regressions) console.log(`    regressed: ${u}`);
+    for (const u of f.regressions) console.log(`    ${f.missing.includes(u) ? 'missing from this run' : 'regressed'}: ${u}`);
     for (const u of f.unmatched) console.log(`    not in the pinned run: ${u}`);
   }
   const jsonIndex = process.argv.indexOf('--json');

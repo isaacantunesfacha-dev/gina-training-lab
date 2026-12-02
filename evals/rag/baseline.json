@@ -3,7 +3,6 @@
   "retrievalFloors": { "hitAtK": 0.933, "mrr": 0.9 },
   "knownFailures": {
     "sales-editions": "data_wrong",
-    "foundations-price": "data_wrong",
     "zero-retention": "data_missing",
     "handoff-40-users": "data_right_but_ignored",
     "midmarket-range": "data_right_but_ignored",

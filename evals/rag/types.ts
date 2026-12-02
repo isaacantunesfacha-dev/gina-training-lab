@@ -20,8 +20,12 @@ export interface Snippet {
   text: string;
   /** path:line, resolved at load time so it survives edits. */
   ref: string;
-  /** A known defect in this snippet. When set, an answer that relies on it is data_wrong. */
-  defect?: { finding: string; reason: string };
+  /**
+   * A known defect in this snippet. An answer that cites the snippet is data_wrong
+   * when it repeats one of `phrases` (or, with no phrases, whenever it cites the
+   * snippet). `cases` limits the defect to the cases it actually affects.
+   */
+  defect?: { finding: string; reason: string; phrases?: string[]; cases?: string[] };
 }
 
 export interface EvalCase {
@@ -33,7 +37,7 @@ export interface EvalCase {
   mustInclude: string[][];
   /** None of these may appear in the answer. */
   mustNotInclude?: string[];
-  /** A failure on a critical case vetoes a model swap regardless of the averages. */
+  /** A regression on a critical case (pass on the pinned arm, fail on the candidate) vetoes a model swap regardless of the averages. */
   critical?: boolean;
 }
 

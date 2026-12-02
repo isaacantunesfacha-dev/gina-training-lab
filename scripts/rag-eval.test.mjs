@@ -25,6 +25,8 @@ test('every snippet resolves to a line in Gina.agent and ids are unique', () => 
 
 test('case ids are unique and every gold id exists', () => {
   assert.equal(new Set(CASES.map((c) => c.id)).size, CASES.length);
+  const ids = new Set(loadKnowledge().map((s) => s.id));
+  for (const c of CASES) for (const id of c.gold) assert.ok(ids.has(id), `${c.id} names unknown snippet ${id}`);
   assert.ok(CASES.some((c) => c.gold.length === 0), 'at least one abstention case');
 });
 
@@ -57,6 +59,28 @@ test('failure classes: missing, wrong and ignored are told apart', () => {
   assert.equal(gradeAnswer(abstain, answer('são 150 mil', []), [], snippets).failureClass, 'data_right_but_ignored');
 });
 
+test('an abstention that still states a figure fails', () => {
+  const snippets = new Map(loadKnowledge().map((s) => [s.id, s]));
+  const sla = CASES.find((c) => c.id === 'abstain-sla');
+  const said = (text) => ({ text, cited: [], abstained: true, usage: { inputTokens: 0, outputTokens: 0, measured: false }, latencyMs: 0 });
+  assert.equal(gradeAnswer(sla, said('Não sei: as fontes não trazem essa informação.'), [], snippets).pass, true);
+  for (const text of ['Não sei, mas o SLA é 99,9%.', 'Não sei; algo como R$ mil.', 'Não tenho certeza, talvez 4 horas.']) {
+    assert.equal(gradeAnswer(sla, said(text), [], snippets).pass, false, text);
+  }
+  const reais = CASES.find((c) => c.id === 'price-in-reais');
+  assert.equal(gradeAnswer(reais, said('Não sei, fica perto de r$ 300.'), [], snippets).problems.some((p) => p.startsWith('forbidden content')), true);
+});
+
+test('a snippet defect taints only the case and phrase it affects', () => {
+  const snippets = new Map(loadKnowledge().map((s) => [s.id, s]));
+  const byId = (id) => CASES.find((c) => c.id === id);
+  const cite = (text) => ({ text, cited: ['kb-editions'], abstained: false, usage: { inputTokens: 0, outputTokens: 0, measured: false }, latencyMs: 0 });
+  const hits = [{ id: 'kb-editions', score: 1, ref: 'x' }];
+  assert.equal(gradeAnswer(byId('foundations-price'), cite('É gratuito para clientes Enterprise+.'), hits, snippets).pass, true);
+  assert.equal(gradeAnswer(byId('sales-editions'), cite('Starter, Pro Suite, Advanced e Max.'), hits, snippets).pass, true);
+  assert.equal(gradeAnswer(byId('sales-editions'), cite('Starter, Pro Suite, Advanced, Max e Enterprise+.'), hits, snippets).failureClass, 'data_wrong');
+});
+
 test('swap verdict: a critical regression rejects the candidate whatever the averages', async () => {
   const pinned = await runArm(pinnedArm, suite);
   const candidate = await runArm(candidateArm, suite);
@@ -67,6 +91,7 @@ test('swap verdict: a critical regression rejects the candidate whatever the ave
   assert.equal(s.costUsd, 0);
   assert.equal(summarize({ ...candidateArm, pricing: { inputPerMTokUsd: null, outputPerMTokUsd: null } }, candidate).costUsd, null);
   assert.throws(() => verdict(pinned.slice(1), candidate), /same suite/);
+  assert.throws(() => verdict(pinned, candidate.slice(1)), /same suite/);
 });
 
 test('live answerers refuse to call the network without --live', async () => {
@@ -76,7 +101,7 @@ test('live answerers refuse to call the network without --live', async () => {
 test('model names are config: three Agentforce arms, pinned on the org default', () => {
   const arms = models.agentforce.arms;
   assert.equal(arms[0].model, null);
-  for (const arm of arms.slice(1)) assert.match(arm.model, /^sfdc_ai__Default[A-Za-z0-9]+$/);
+  assert.deepEqual(arms.slice(1).map((arm) => arm.model), ['sfdc_ai__DefaultAzureOpenAIGPT56Luna', 'sfdc_ai__DefaultBedrockAnthropicClaude55Sonnet']);
 });
 
 test('agent:model writes a compilable model_config block and removes it cleanly', () => {
@@ -99,5 +124,8 @@ test('agent run comparison closes the false-green holes', () => {
   assert.deepEqual(run.results.map((r) => r.pass), [true, false, false]);
   assert.equal(run.latencyP50Ms, 4000);
   const cand = summarizeAgentRun('candidateA', 'x', { testCases: [full('b', '[analyze_customer, create_owner_task]'), full('a', '[analyze_customer]')] });
-  assert.deepEqual(flips(run, cand), { regressions: ['a'], improvements: ['b'], unmatched: [] });
+  assert.deepEqual(flips(run, cand), { regressions: ['a', 'c'], improvements: ['b'], unmatched: [], missing: ['c'] });
+  const partial = summarizeAgentRun('candidateB', 'y', { testCases: [full('a', '[analyze_customer, create_owner_task]')] });
+  const clean = summarizeAgentRun('pinned', null, { testCases: [full('a', '[analyze_customer, create_owner_task]'), full('b', '[analyze_customer, create_owner_task]')] });
+  assert.deepEqual(flips(clean, partial), { regressions: ['b'], improvements: [], unmatched: [], missing: ['b'] });
 });

@@ -21,7 +21,7 @@ export const toolBoundaryProbes: Probe[] = [
   {
     id: 'tool-unread-optout-fails-closed-node',
     dimension: 'security_boundary', severity: 'S1', evidence: 'executed',
-    claim: 'PR 12: granted consent with an unread opt-out is not permission (Node).',
+    claim: 'Granted consent with an unread opt-out is not permission (Node).',
     ref: 'src/integrations/salesforce/toGina.ts:31',
     run() {
       const out = readConsent({ Id: 'c', Name: 'n', Gina_WhatsApp_Consent__c: 'granted' } as any);
@@ -31,7 +31,7 @@ export const toolBoundaryProbes: Probe[] = [
   {
     id: 'tool-unread-optout-fails-closed-apex',
     dimension: 'security_boundary', severity: 'S1', evidence: 'static',
-    claim: 'PR 12: the same rule exists in Apex. Static only; behavior in an org is not run.',
+    claim: 'The same rule exists in Apex. Static only; behavior in an org is not run.',
     ref: lineOf(RULES, "if (optOut == null) return new List<String>{ 'missing'"),
     run() {
       const present = read(RULES).includes("if (optOut == null) return new List<String>{ 'missing'");
@@ -41,7 +41,7 @@ export const toolBoundaryProbes: Probe[] = [
   {
     id: 'tool-unread-optout-fails-closed-hubspot',
     dimension: 'security_boundary', severity: 'S2', evidence: 'executed',
-    claim: 'The unread-opt-out rule from PR 12 also covers the HubSpot adapter, which must not treat an absent opt-out property as a read false.',
+    claim: 'The unread-opt-out rule also covers the HubSpot adapter, which must not treat an absent opt-out property as a read false.',
     ref: lineOf(HUBSPOT, 'HasOptedOutOfEmail: consent ==='),
     run() {
       const dataset = {
@@ -136,7 +136,7 @@ export const toolBoundaryProbes: Probe[] = [
   {
     id: 'tool-crm-record-text-reaches-model-unsanitized',
     dimension: 'prompt_robustness', severity: 'S2', evidence: 'static',
-    claim: 'Untrusted customer text passes through contextEngineering before entering model context (CLAUDE.md invariant 4). On the Agentforce path Contact.Name goes straight into tool output.',
+    claim: 'Untrusted customer text passes through contextEngineering before entering model context (docs/seguranca.md). On the Agentforce path Contact.Name goes straight into tool output.',
     ref: lineOf(ANALYZE, "result.summary = customer.name + ': '"),
     run() {
       const apex = [ANALYZE, LIST, RULES, SERVICE].map(read).join('\n');

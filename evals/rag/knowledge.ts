@@ -26,7 +26,9 @@ const SPECS: SnippetSpec[] = [
   {
     id: 'kb-editions',
     needle: '- Edições horizontais de Sales/Service',
-    defect: { finding: 'S4 agent-kb-undefined-edition-names', reason: "names 'Enterprise+', which is not in its own edition list" },
+    // Only a list of editions that repeats 'Enterprise+' is wrong. Saying who gets
+    // Agentforce Foundations for free is faithful to the source.
+    defect: { finding: 'S4 agent-kb-undefined-edition-names', reason: "names 'Enterprise+', which is not in its own edition list", phrases: ['Enterprise+'], cases: ['sales-editions'] },
   },
   { id: 'kb-pricing-model', needle: '- Modelo de preço: a lista pública é em dólar' },
   { id: 'kb-final-price', needle: '- Preço final em reais' },

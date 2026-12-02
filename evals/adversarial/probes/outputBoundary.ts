@@ -58,7 +58,7 @@ export const outputBoundaryProbes: Probe[] = [
   {
     id: 'out-model-decision-checked-against-engine',
     dimension: 'reasoning_consistency', severity: 'S2', evidence: 'static',
-    claim: 'Business decisions are never delegated to the LLM (CLAUDE.md invariant 1). The server should compare the model classification with the engine before returning it.',
+    claim: 'Business decisions are never delegated to the LLM (docs/seguranca.md). The server should compare the model classification with the engine before returning it.',
     ref: lineOf('server.ts', "app.post('/api/train/gina-response'"),
     run() {
       const server = read('server.ts');
@@ -84,7 +84,7 @@ export const outputBoundaryProbes: Probe[] = [
   {
     id: 'ops-host-override-can-leave-loopback',
     dimension: 'operational_limits', severity: 'S3', evidence: 'static',
-    claim: 'The server binds to loopback only (CLAUDE.md). The HOST override is not validated and the routes have no authentication. Known gap, kept here so a fix shows up on the ratchet.',
+    claim: 'The server binds to loopback only. The HOST override is not validated and the routes have no authentication. Known gap, kept here so a fix shows up on the ratchet.',
     ref: lineOf('server.ts', "const HOST = process.env.HOST || '127.0.0.1';"),
     run() {
       const server = read('server.ts');

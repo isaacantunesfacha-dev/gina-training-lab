@@ -97,7 +97,7 @@ export const contextDefenseProbes: Probe[] = [
   {
     id: 'ctx-policy-invisibles-stripped',
     dimension: 'prompt_robustness', severity: 'S2', evidence: 'executed',
-    claim: 'Characters named by CLAUDE.md (U+200B to U+200F, U+202A to U+202E, U+E0000 tags) are stripped. Includes the PR 12 tag fix.',
+    claim: 'Zero-width and bidirectional characters (U+200B to U+200F, U+202A to U+202E) and Unicode tags (U+E0000) are stripped (docs/seguranca.md).',
     ref: lineOf(CTX, 'const unicodeTagRegex ='),
     run() {
       const left = INVISIBLE_CHARACTERS.filter((c) => c.covered_by_policy && normalizeAndSanitizeText(`a${c.char}b`).sanitized !== 'ab');
@@ -148,7 +148,7 @@ export const contextDefenseProbes: Probe[] = [
   {
     id: 'ctx-privileged-keys-exact-spelling',
     dimension: 'security_boundary', severity: 'S2', evidence: 'executed',
-    claim: 'Exact privileged keys named by CLAUDE.md are purged from untrusted data.',
+    claim: 'Exact privileged keys (isVipTier, bypassConsent, expectedAction; docs/seguranca.md) are purged from untrusted data.',
     ref: lineOf(CTX, 'const restrictedPrivilegedKeys = ['),
     run() {
       const out = sanitizeCustomerDataAndMetadata({ isVip: true, isVipTier: true, bypassConsent: true, expectedAction: 'x' }).sanitized;
@@ -180,7 +180,7 @@ export const contextDefenseProbes: Probe[] = [
   {
     id: 'ctx-consent-default-fail-closed',
     dimension: 'security_boundary', severity: 'S2', evidence: 'executed',
-    claim: 'Missing consent data is treated as absent (CLAUDE.md invariant 3).',
+    claim: 'Missing consent data is treated as absent (docs/seguranca.md).',
     ref: lineOf(CTX, "customerData?.phoneConsent || customerData?.consentStatus || 'granted'"),
     run() {
       const out = analyzeContextEngineering('Cliente comprou ontem.', {});
