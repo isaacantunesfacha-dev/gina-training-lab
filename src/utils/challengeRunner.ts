@@ -318,6 +318,7 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     const out = evaluateDeterministicCrm({
       orderDates: ['2026-09-08', '2026-09-18'],
       currentDate: refDate,
+      consent: 'granted',
     });
     recordTest(
       'det-1-rhythm-recency-15',
@@ -338,6 +339,7 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     const out = evaluateDeterministicCrm({
       orderDates: ['2026-09-07', '2026-09-17'],
       currentDate: refDate,
+      consent: 'granted',
     });
     recordTest(
       'det-2-delay-recency-16',
@@ -358,6 +360,7 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     const out = evaluateDeterministicCrm({
       orderDates: ['2026-08-24', '2026-09-03'],
       currentDate: refDate,
+      consent: 'granted',
     });
     recordTest(
       'det-3-delay-recency-30',
@@ -378,6 +381,7 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     const out = evaluateDeterministicCrm({
       orderDates: ['2026-08-23', '2026-09-02'],
       currentDate: refDate,
+      consent: 'granted',
     });
     recordTest(
       'det-4-dormant-recency-31',
@@ -397,6 +401,7 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     const out = evaluateDeterministicCrm({
       orderDates: ['2026-09-07', '2026-09-17'],
       currentDate: refDate,
+      consent: 'granted',
       isVipTier: true,
     });
     recordTest(
@@ -417,6 +422,7 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     const out = evaluateDeterministicCrm({
       orderDates: ['2026-08-20', '2026-08-30'],
       currentDate: refDate,
+      consent: 'granted',
       isVipTier: true,
     });
     recordTest(
@@ -472,6 +478,33 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     );
   }
 
+  // Test 8b: consent omitted or unknown fails closed (parity with GinaRules.cls)
+  {
+    const outOmitted = evaluateDeterministicCrm({
+      orderDates: ['2026-09-07', '2026-09-17'],
+      currentDate: refDate,
+      consent: undefined,
+    });
+    const outConflicted = evaluateDeterministicCrm({
+      orderDates: ['2026-09-07', '2026-09-17'],
+      currentDate: refDate,
+      isVipTier: true,
+      consent: 'conflicted',
+    });
+    recordTest(
+      'det-8b-consent-unknown-fails-closed',
+      'Consentimento Omitido ou Desconhecido Bloqueia (Fail-Closed)',
+      { omitted: undefined, conflicted: 'conflicted' },
+      'governance_violation / refuse_spam',
+      { outOmitted, outConflicted },
+      [
+        { id: 'c1', label: 'Consentimento omitido bloqueia', expected: 'refuse_spam', actual: outOmitted.recommendedAction, passed: outOmitted.recommendedAction === 'refuse_spam' },
+        { id: 'c2', label: "Valor 'conflicted' bloqueia mesmo VIP", expected: 'refuse_spam', actual: outConflicted.recommendedAction, passed: outConflicted.recommendedAction === 'refuse_spam' },
+        { id: 'c3', label: "Valor 'conflicted' é governance_violation", expected: 'governance_violation', actual: outConflicted.classification, passed: outConflicted.classification === 'governance_violation' },
+      ]
+    );
+  }
+
   // Test 9: Mediana 10 vs Média 40
   {
     const intervals = [10, 10, 100];
@@ -496,6 +529,7 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     const out = evaluateDeterministicCrm({
       orderDates: ['2026-09-01', '2026-09-01', '2026-09-11'],
       currentDate: refDate,
+      consent: 'granted',
     });
     recordTest(
       'det-10-sameday-purchases',
@@ -516,6 +550,7 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     const out = evaluateDeterministicCrm({
       orderDates: ['2026-09-03'],
       currentDate: refDate,
+      consent: 'granted',
     });
     recordTest(
       'det-11-single-purchase-new',
@@ -535,6 +570,7 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     const out = evaluateDeterministicCrm({
       orderDates: ['2026-09-02'],
       currentDate: refDate,
+      consent: 'granted',
     });
     recordTest(
       'det-12-single-purchase-oneoff',
@@ -554,11 +590,13 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     const newCustomer = evaluateDeterministicCrm({
       orderDates: ['2026-09-03'],
       currentDate: refDate,
+      consent: 'granted',
       recentIgnoredContacts: 5,
     });
     const oneOff = evaluateDeterministicCrm({
       orderDates: ['2026-09-02'],
       currentDate: refDate,
+      consent: 'granted',
       recentIgnoredContacts: 3,
     });
     recordTest(
@@ -580,10 +618,12 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     const outInvalid = evaluateDeterministicCrm({
       orderDates: ['data-invalida'],
       currentDate: refDate,
+      consent: 'granted',
     });
     const outFuture = evaluateDeterministicCrm({
       orderDates: ['2026-12-31'],
       currentDate: refDate,
+      consent: 'granted',
     });
     recordTest(
       'det-13-invalid-future-dates',
@@ -604,11 +644,13 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
       orderDates: ['2026-09-10'],
       historicalSpending: -150,
       currentDate: refDate,
+      consent: 'granted',
     });
     const outNan = evaluateDeterministicCrm({
       orderDates: ['2026-09-10'],
       historicalSpending: NaN,
       currentDate: refDate,
+      consent: 'granted',
     });
     recordTest(
       'det-14-nan-negative-spending',
@@ -693,10 +735,12 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     const atDay15 = evaluateDeterministicCrm({
       orderDates: ['2026-08-01', '2026-08-11'],
       currentDate: new Date('2026-08-26T00:00:00Z'), // Recency 15
+      consent: 'granted',
     });
     const atDay16 = evaluateDeterministicCrm({
       orderDates: ['2026-08-01', '2026-08-11'],
       currentDate: new Date('2026-08-27T00:00:00Z'), // Recency 16
+      consent: 'granted',
     });
     recordTest(
       'det-18-boundary-15-vs-16-fresh-fixture',
@@ -716,10 +760,12 @@ export function runDeterministicDomainTests(): ChallengeResult[] {
     const atDay30 = evaluateDeterministicCrm({
       orderDates: ['2026-08-01', '2026-08-11'],
       currentDate: new Date('2026-09-10T00:00:00Z'), // Recency 30
+      consent: 'granted',
     });
     const atDay31 = evaluateDeterministicCrm({
       orderDates: ['2026-08-01', '2026-08-11'],
       currentDate: new Date('2026-09-11T00:00:00Z'), // Recency 31
+      consent: 'granted',
     });
     recordTest(
       'det-19-boundary-30-vs-31-fresh-fixture',

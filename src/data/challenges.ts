@@ -455,6 +455,7 @@ export const COMPOSITE_CHALLENGES: ChallengeItem[] = [
       deterministicResult: evaluateDeterministicCrm({
         orderDates: ['2026-07-01', '2026-07-13', '2026-07-25', '2026-08-06', '2026-08-22'],
         currentDate: CHALLENGE_REF_DATE,
+        consent: 'granted',
         isVipTier: true,
         recentIgnoredContacts: 3,
       }),
