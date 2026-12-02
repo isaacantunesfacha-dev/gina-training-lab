@@ -7,7 +7,7 @@
 [![pnpm 11.28.5](https://img.shields.io/badge/pnpm-11.28.5-6e6e6e?labelColor=262626&style=flat-square)](pnpm-workspace.yaml)
 [![author: Isaac Antunes](https://img.shields.io/badge/author-Isaac%20Antunes-6e6e6e?labelColor=262626&style=flat-square)](https://gina-intell.vercel.app/en)
 
-A deterministic lifecycle CRM layer, adversarial evaluation harness, and native Salesforce Agentforce employee agent built for small retail operations. Gina reads customer profiles and purchase histories, computes who needs attention today using pure mathematical rules, explains the exact reasoning behind each classification, and—when human action is warranted—proposes a single review `Task` for the store owner.
+**Gina tells a small store owner who to contact today and why, inside Salesforce, and leaves the decision with the owner.** It reads each customer's purchase history, computes their rhythm with deterministic rules, shows the reason for every suggestion, blocks any contact without documented consent, never messages a customer, and creates only one review `Task` for the owner to approve. This repository holds the Salesforce package (Apex + metadata), the Agentforce agent, the TypeScript reference engine, the adversarial evaluation harness and the public showcase. Positioning, voice and the AppExchange listing draft: [`docs/positioning.md`](docs/positioning.md) · [`docs/brand-voice.md`](docs/brand-voice.md) · [`docs/appexchange-listing.md`](docs/appexchange-listing.md).
 
 <img src="docs/assets/02-opening.png" width="860" alt="Gina, inside Salesforce: Gina explains who needs attention; the store owner decides the next step inside Salesforce">
 

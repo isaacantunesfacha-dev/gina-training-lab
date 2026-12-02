@@ -5,20 +5,20 @@ import { CONTACT_EMAIL } from './contact';
 
 const TEXT = {
   pt: {
-    subject: 'Quero o diagnóstico do cadastro',
-    offer: 'Diagnóstico do cadastro · 20 minutos',
+    subject: 'Quero ver a Gina na minha loja',
+    offer: 'Conversa de 20 minutos',
     alt: 'Gina fazendo joinha',
-    title: 'Comece pelo que já está na sua base.',
-    body: 'No diagnóstico, olhamos o seu formulário de cadastro, a prova do consentimento e o caminho do cliente até a primeira compra. Você sai com as prioridades da sua régua de relacionamento, em ordem de impacto.',
+    title: 'Veja quem a Gina sugeriria na sua loja.',
+    body: 'Em 20 minutos, mostramos a Gina dentro da Salesforce com dados fictícios e conferimos o que a sua base precisa: pedidos ligados aos clientes e consentimento registrado. Você sai sabendo o que falta para usar a Gina na sua loja.',
     consulting: 'Conheça a consultoria',
     behance: 'Veja a Gina no Behance',
   },
   en: {
-    subject: "I'd like the signup checkup",
-    offer: '20-minute signup checkup',
+    subject: "I'd like to see Gina for my store",
+    offer: '20-minute call',
     alt: 'Gina giving a thumbs-up',
-    title: "Start with what's already in your list.",
-    body: 'In the checkup, we review your signup form, your proof of consent and the path to a first purchase. You leave with your lifecycle priorities, ranked by impact.',
+    title: 'See who Gina would suggest in your store.',
+    body: 'In 20 minutes, we show Gina inside Salesforce with made-up data and check what your records need: orders linked to customers and documented consent. You leave knowing what it takes to use Gina in your store.',
     consulting: 'See the consulting page',
     behance: 'See Gina on Behance',
   },
