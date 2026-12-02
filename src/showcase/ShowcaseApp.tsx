@@ -15,7 +15,7 @@ const TEXT = {
     title: 'Gina Intell · Demonstração',
     copyright: '© 2026 Isaac Antunes. Personagem Gina, ilustrações e método Gina Intell: todos os direitos reservados.',
     privacy:
-      'Este site não usa cookies nem coleta dados pessoais: contamos só as visitas, de forma anônima e agregada. Os cadastros e clientes das demonstrações são fictícios.',
+      'Este site não usa cookies. Para contar visitas, usamos o Vercel Web Analytics, que registra de forma anônima e agregada a página visitada, o site de origem, a localização aproximada, o navegador, o sistema e o tipo de aparelho, sem identificar você. Os cadastros e clientes das demonstrações são fictícios.',
   },
   en: {
     tabs: { welcome: 'Welcome', rhythm: 'Purchase and repeat' } as Record<DemoTab, string>,
@@ -25,7 +25,7 @@ const TEXT = {
     title: 'Gina Intell · Demo',
     copyright: '© 2026 Isaac Antunes. Gina character, illustrations and the Gina Intell method: all rights reserved.',
     privacy:
-      "This site doesn't use cookies or collect personal data: we only count visits, anonymously and in aggregate. The signups and customers in the demos are made up.",
+      "This site doesn't use cookies. To count visits we use Vercel Web Analytics, which records, anonymously and in aggregate, the page visited, the referring site, approximate location, browser, operating system and device type, without identifying you. The signups and customers in the demos are made up.",
   },
 };
 
@@ -132,7 +132,7 @@ export default function ShowcaseApp() {
           <p className="text-[11px] text-[#061f16]/60 text-pretty">{t.privacy}</p>
         </div>
       </footer>
-      {/* Vercel Web Analytics: só visitas, sem cookies. Sem eventos personalizados (exigem plano Pro). */}
+      {/* Vercel Web Analytics, sem cookies e sem eventos personalizados. O que é coletado: https://vercel.com/docs/analytics/privacy-policy (lido em 2026-12-02). O aviso de privacidade acima precisa acompanhar essa lista. */}
       <Analytics />
     </div>
   );

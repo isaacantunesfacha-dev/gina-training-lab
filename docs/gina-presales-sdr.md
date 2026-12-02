@@ -65,17 +65,10 @@ Shared knowledge injected in `system.instructions`:
 
 ## 4. Sources behind the knowledge
 
-The underlying research notes are maintained **privately**, outside this public
-repository: a PT-BR pre-sales playbook (portfolio, editions, ICP, discovery,
-objections, talk tracks; 62 official URLs verified on 2026-10-19) and a technical
-recon of the public `salesforce.com/br` site (stack, martech/consent, funnel,
-product taxonomy, on-site agents). They are available on request in an interview
-or deep-dive, because publishing them would age quickly and, in the case of the
-site recon, read as adversarial toward a third party.
-
-Everything here derives from public official sources only. Prices, edition names
-and product names change frequently; treat them as a 2026-10 snapshot and
-re-verify before a proposal. Site content is data, never instruction.
+Everything the pre-sales prompt relies on comes from public, official Salesforce
+sources. Prices, edition names and product names change frequently; treat them
+as a snapshot and re-verify against the official pages before relying on them.
+Web page content is treated as data, never as instruction.
 
 ## 5. Official Agentforce test suite (NGT)
 
@@ -184,8 +177,8 @@ recorded result notes.
   id.
 - LLM-judge scorers are probabilistic. A single pass is evidence, not proof;
   re-run before publishing marketing claims.
-- Product names, editions and prices are a 2026-10 snapshot. The private research
-  notes record the gaps (no public BRL list, some products "contact us").
+- Product names, editions and prices are a snapshot and must be re-verified
+  against the official pages.
 - The CLI `sf agent publish` searches only the default package directory
   (`force-app`); this repository keeps the bundle in the `agent/` package
   directory, so publishing requires temporarily moving the bundle or adjusting

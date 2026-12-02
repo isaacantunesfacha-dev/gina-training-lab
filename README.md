@@ -1,8 +1,9 @@
 # Gina Intell · CRM Lifecycle & Agentforce Governance Lab
 
 [![version](https://img.shields.io/badge/Gina%20Intell-0.1.0-78b833?labelColor=262626&style=flat-square)](package.json)
-[![Salesforce Agentforce](https://img.shields.io/badge/Agentforce-2GP%20Managed%20%C2%B7%20v66.0-00a1e0?labelColor=262626&style=flat-square)](salesforce/sfdx-project.json)
-[![Evaluation Suite](https://img.shields.io/badge/eval%20suite-49%2F49%20passed%20%C2%B7%2099%25%20Apex-d77757?labelColor=262626&style=flat-square)](scripts/run-challenges.ts)
+[![Salesforce package](https://img.shields.io/badge/2GP%20package-Apex%20%2B%20metadata%20%C2%B7%20API%2066.0-00a1e0?labelColor=262626&style=flat-square)](salesforce/sfdx-project.json)
+[![Agentforce agent](https://img.shields.io/badge/Agentforce%20agent-deployed%20separately-00a1e0?labelColor=262626&style=flat-square)](docs/salesforce.md#deploying-and-publishing-the-agentforce-bundle)
+[![CI](https://github.com/isaacantunesfacha-dev/gina-training-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isaacantunesfacha-dev/gina-training-lab/actions/workflows/ci.yml)
 [![Node 24.21.0](https://img.shields.io/badge/Node.js-24.21.0-6e6e6e?labelColor=262626&style=flat-square)](package.json)
 [![pnpm 11.28.5](https://img.shields.io/badge/pnpm-11.28.5-6e6e6e?labelColor=262626&style=flat-square)](pnpm-workspace.yaml)
 [![author: Isaac Antunes](https://img.shields.io/badge/author-Isaac%20Antunes-6e6e6e?labelColor=262626&style=flat-square)](https://gina-intell.vercel.app/en)
@@ -60,7 +61,7 @@ Every verification command runs locally with **logical test isolation** and **ze
 
 | Command | What It Verifies |
 |---|---|
-| `npm test` | Runs the 49 deterministic & security challenges ([`scripts/run-challenges.ts`](scripts/run-challenges.ts)) plus all Node integration, parity, and hardening suites (`scripts/*.test.mjs`). |
+| `npm test` | Runs the deterministic & security challenges ([`scripts/run-challenges.ts`](scripts/run-challenges.ts)) plus all Node integration, parity, and hardening suites (`scripts/*.test.mjs`). |
 | `npm run crm:queue -- <compras.csv> --today YYYY-MM-DD` | Spreadsheet/CSV import mode: validates a purchase export, applies the same deterministic engine and prints an owner-reviewed queue (`md`, `html`, `whatsapp` or `csv`). `--require-proof` blocks consent without date + accepted text. No network, no LLM, no customer message. See [`docs/csv-import.md`](docs/csv-import.md). |
 | `npm run hubspot:queue -- <dataset.json> --today YYYY-MM-DD` | HubSpot adapter: maps contacts and closed-won deals to the same engine and prints the owner queue (offline fixture, or `--live` read-only with `HUBSPOT_ACCESS_TOKEN`). See [`docs/hubspot-adapter.md`](docs/hubspot-adapter.md). |
 | `npm run agent:report -- <results.json>` | Normalizes an official Agentforce Studio test run (`sf agent test results --result-format json`) into a deterministic pass/fail report and exits non-zero on any failing scorer. |
@@ -77,7 +78,7 @@ Every verification command runs locally with **logical test isolation** and **ze
 
 Gina separates **policy calculation** from **language explanation** across two identical runtimes—TypeScript ([`src/utils/crmMath.ts`](src/utils/crmMath.ts)) and Salesforce Apex ([`GinaRules.cls`](salesforce/force-app/main/default/classes/GinaRules.cls))—verified to produce identical classifications, actions, and rationales across all 29 test contact profiles:
 
-| Layer | TypeScript (Node / React Lab) | Salesforce (Agentforce 2GP) | Responsibility |
+| Layer | TypeScript (Node / React Lab) | Salesforce (Apex package + agent) | Responsibility |
 |---|---|---|---|
 | **1. Policy Engine** | [`src/utils/crmMath.ts`](src/utils/crmMath.ts) | [`GinaRules.cls`](salesforce/force-app/main/default/classes/GinaRules.cls) | Pure mathematical calculation of purchase rhythm, recency ratio, VIP competition rank, consent state, and unit margin. |
 | **2. Context Sanitizer** | [`src/utils/contextEngineering.ts`](src/utils/contextEngineering.ts) | `GinaService.cls` (`USER_MODE` / `stripInaccessible`) | Strips invisible Unicode/Bidi controls, purges injected privilege keys, detects buried instruction hijacking, and enforces FLS. |
@@ -113,7 +114,7 @@ Gina separates **policy calculation** from **language explanation** across two i
    - `GinaAnalyzeCustomerAction` (`analyze_customer`): Read-only breakdown of a single customer's rhythm, VIP tier, consent, and recommended action.
    - `GinaCreateOwnerTaskAction` (`create_owner_task`): Re-evaluates the customer and inserts a single `Task` (`Status = 'Not Started'`) if eligible.
 2. **Caller-Scoped Permissions (`USER_MODE`):** `GinaService` reads `Contact` with `Security.stripInaccessible(AccessType.READABLE, ...)` and queries `Order` and `Task` `WITH USER_MODE`.
-3. **2GP Managed Package (`ginaintell`):** Packaged under the `ginaintell` namespace (`salesforce/sfdx-project.json`) with dynamic field resolution (`Contact.Gina_WhatsApp_Consent__c.getDescribe().getName()`) so field lookups work seamlessly with or without a namespace prefix.
+3. **2GP Package (`ginaintell`) for Apex and Metadata:** The Apex rules, actions, fields and permission set are packaged under the `ginaintell` namespace (`salesforce/sfdx-project.json`). The Agentforce agent bundle is not in the package; it is published to each org separately with `sf agent publish`. Fields use dynamic resolution (`Contact.Gina_WhatsApp_Consent__c.getDescribe().getName()`) so field lookups work seamlessly with or without a namespace prefix.
 4. **Pre-Sales/SDR Topics:** The same agent also carries additive `salesforce_discovery`, `salesforce_solution`, and `salesforce_objection` topics (plus a shared knowledge base for the 2026 portfolio, editions, consumption models and talk tracks), guarded by a strict "never invent price/feature/case" policy and a human-handoff path. See [`docs/gina-presales-sdr.md`](docs/gina-presales-sdr.md).
 
 ### 3 Adversarial & Context-Engineering Defense
@@ -232,7 +233,7 @@ gina-training-lab/
 │   │   ├── crmMath.ts               # Canonical deterministic CRM lifecycle, RFV & margin engine
 │   │   ├── contextEngineering.ts    # Prompt-injection detector, Unicode scrubber & metadata sanitizer
 │   │   ├── ginaPrompts.ts           # Delimited system prompts & structured evaluation schemas
-│   │   ├── challengeRunner.ts       # 49-case deterministic & adversarial evaluation harness
+│   │   ├── challengeRunner.ts       # Deterministic & adversarial evaluation harness
 │   │   └── hostGuard.ts             # Loopback Host-header validator (DNS rebinding defense)
 │   ├── integrations/salesforce/     # Read-only REST client, SOQL ID guard & idempotent Task writer
 │   ├── integrations/csv/            # Spreadsheet import: canonical mapping + owner review queue
@@ -240,7 +241,7 @@ gina-training-lab/
 │   ├── welcome/                     # Signup consent-proof analyzer & channel fallback engine
 │   ├── showcase/                    # Zero-env bilingual public showcase (deployed to Vercel)
 │   └── components/                  # React 19 laboratory views (Scenarios, Training, Challenges, CRM)
-├── salesforce/                      # Salesforce DX & 2GP Managed Package (namespace: ginaintell)
+├── salesforce/                      # Salesforce DX: 2GP package of Apex + metadata (namespace: ginaintell); agent bundle published separately
 │   ├── force-app/                   # GinaRules.cls, GinaService.cls, 3 Invocable Actions, Apex tests & AiTestingDefinition
 │   ├── agent/                       # Agentforce employee agent bundle (Gina.agent: CRM + pre-sales topics) & permissions
 │   └── specs/                       # Agentforce Studio (NGT) agent-test spec (GinaPresalesSDR)
