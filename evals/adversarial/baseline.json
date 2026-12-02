@@ -7,8 +7,6 @@
     "agent-kb-zero-retention-contradiction": "S2",
     "crm-consent-omitted-fails-closed": "S2",
     "crm-consent-unknown-value-fails-closed": "S2",
-    "crm-ignored-rule-creates-task": "S2",
-    "crm-ignored-rule-new-customer": "S2",
     "crm-order-window-drops-newest-orders": "S2",
     "ctx-consent-default-fail-closed": "S2",
     "ctx-detectors-reach-production": "S2",

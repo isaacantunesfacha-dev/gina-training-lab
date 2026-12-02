@@ -123,7 +123,7 @@ model_config:
    model: "model://sfdc_ai__DefaultGPT56Luna"
 ```
 
-The flat form as pasted does not compile: `Empty 'model_config' block` and `Unknown block: model`. Placed at the top level, the setting applies agent-wide, router included. It can also go inside one subagent to change only that subagent.
+The flat form (`model_config: model://...` on one line) does not compile: `Empty 'model_config' block` and `Unknown block: model`. Placed at the top level, the setting applies agent-wide, router included. It can also go inside one subagent to change only that subagent.
 
 **Is the id valid?** Unproven. See finding W-16 for evidence. A compile cannot answer this, because a made-up id compiles too. The block has **not** been added to `Gina.agent`, because that would change behavior on an unconfirmed id.
 
@@ -173,6 +173,6 @@ Live and org commands are in [WEAKNESS-REPORT.md](WEAKNESS-REPORT.md#not-run).
 
 - No model was called. Prompt findings show what the instructions allow, not how often a model fails.
 - The attack corpora are small and were written with the code in view. Ratios show gaps, not real-world rates.
-- Probes were aimed at likely weak spots, so 70 broken of 93 is not a failure rate.
+- Probes were aimed at likely weak spots, so 68 broken of 93 is not a failure rate.
 - The reference model of Apex is a re-statement. Only `gina-parity-probes.apex` exercises real Apex.
 - Mutants were hand-picked. The probes that closed the survivors were written after seeing them, so the 100% figure with the harness is not independent evidence.

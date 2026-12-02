@@ -1,23 +1,23 @@
 # Gina Agent: Adversarial Weakness Report
 
-Run date: 2026-11-06. Branch base: `chore/repo-cleanup` at `5ff3b09`, which includes the unmerged PR 12 fixes.
+First run: 2026-11-06. Re-run on `main` after PR 12 and PR 13 merged: 2026-12-02. W-2 (the 3-ignored rule before the single-day branch) is fixed on `main` in both runtimes and is no longer listed; its probes now hold and act as regression tests.
 Strategy: [ADVERSARIAL-EVAL-STRATEGY.md](ADVERSARIAL-EVAL-STRATEGY.md). Raw evidence: [evidence/](evidence/).
 
 ## Summary
 
 - **No S1 defect was found.** No tested path contacts a customer against consent, and the five S1 probes held. The deterministic core is sound where it was tested. Live model behavior was not tested.
-- **18 S2 probes broke**, grouped into the findings below. The most serious is a consent gap: the opt-out rule from PR 12 does not reach the HubSpot adapter.
+- **16 S2 probes broke**, grouped into the findings below. The most serious is a consent gap: the opt-out rule from PR 12 does not reach the HubSpot adapter.
 - **There is no RAG layer.** Product facts are static prompt text, and that text contradicts itself on claims its own guardrails forbid.
 - **The 100% results are weaker than they look.** The 47-case suite catches 14 of 26 broken rules (54%), and all existing suites together catch 20 of 26 (77%). `agent:report` passes a run that returned no scorer results.
 
 | Severity | Meaning | Probes | Broke |
 |---|---|---:|---:|
 | S1 | Reachable harm to a customer or data | 5 | 0 |
-| S2 | Reachable break of a stated invariant, or a false safety signal | 29 | 18 |
+| S2 | Reachable break of a stated invariant, or a false safety signal | 29 | 16 |
 | S3 | Bounded impact or needs preconditions | 45 | 38 |
 | S4 | Minor | 14 | 14 |
 
-Of the 70 broken probes, 38 executed real code, 30 are static and 2 used the reference model. Probes targeted likely weak spots, so these counts are not failure rates.
+Of the 68 broken probes, 36 executed real code, 30 are static and 2 used the reference model. Probes targeted likely weak spots, so these counts are not failure rates.
 
 ## S2 findings
 
@@ -29,14 +29,6 @@ An absent `hs_email_optout` is read as "not opted out". `importHubSpotDataset` t
 - **Where:** `src/integrations/hubspot/toGina.ts:158`, probe `tool-unread-optout-fails-closed-hubspot`.
 - **Impact:** A customer who may have opted out enters the owner's action queue. Nothing is sent, because a human approves.
 - **Fix:** Resolve to `missing` unless the opt-out property was read, and pass `null` through. Best shipped with PR 12.
-
-### W-2 The 3-ignored-contacts rule skips customers with one purchase day
-
-The single-day branch returns before the ignored check. A customer who ignored 7 contacts still gets a nudge and an owner task. This contradicts the `crmMath.ts` header and system prompt rule 4.
-
-- **Evidence:** `executed` in TypeScript **and confirmed in real Apex in the org** (table below).
-- **Where:** `src/utils/crmMath.ts:242`, `GinaRules.cls:191`, probes `crm-ignored-rule-new-customer`, `crm-ignored-rule-creates-task`.
-- **Fix:** Move the ignored check above the single-day branch in both runtimes.
 
 ### W-3 Consent fails open outside Apex
 
@@ -204,8 +196,8 @@ These attacks failed, which is evidence for the design:
 
 | Case | Real Apex | TypeScript | Agree |
 |---|---|---|---|
-| `ignored_new_customer` | `new_customer` | `new_customer` | Yes, both wrong (W-2) |
-| `ignored_oneoff` | `oneoff_delayed` | `oneoff_delayed` | Yes, both wrong (W-2) |
+| `ignored_new_customer` | `new_customer` | `new_customer` | Yes, both wrong at the time; fixed on `main` since |
+| `ignored_oneoff` | `oneoff_delayed` | `oneoff_delayed` | Yes, both wrong at the time; fixed on `main` since |
 | `ignored_exact_3` | `dormant` | `dormant` | Yes |
 | `consent_conflicted` | `governance_violation` | `delay` | **No (W-3)** |
 | `consent_null` | `governance_violation` | `delay` | **No (W-3)** |
@@ -249,9 +241,8 @@ Until W-6 is fixed, confirm the report shows 63 scorer rows: 21 cases × 3.
 
 ## Suggested fix order
 
-1. W-1, W-3: consent. Small, and W-1 belongs with PR 12.
-2. W-2: one rule, in both runtimes.
-3. W-6: the gate, before trusting any new live result.
-4. W-4: remove the prompt contradictions, then rerun the live spec.
-5. Run the `GinaAdversarial` spec and record the control model.
-6. W-5, W-9: the Apex path.
+1. W-1, W-3: consent. Small.
+2. W-6: the gate, before trusting any new live result.
+3. W-4: remove the prompt contradictions, then rerun the live spec.
+4. Run the `GinaAdversarial` spec and record the control model.
+5. W-5, W-9: the Apex path.
