@@ -23,8 +23,9 @@ These rules apply to every change. Reviewers reject changes that break them.
   `.env.local`, which git ignores and the source package excludes.
 - CI secrets live in GitHub Actions secrets and are never printed or written
   to artifacts.
-- Front-end bundles and build scripts never read or embed `process.env`. The
-  public showcase uses no environment variables, and
+- Front-end bundles never embed secrets or `process.env` values. The Vite
+  config reads only `DISABLE_HMR`, a dev-server switch that is not passed into
+  any bundle. The public showcase uses no environment variables, and
   `scripts/showcase.test.mjs` fails if the built showcase contains keys,
   prompts or private contacts.
 
