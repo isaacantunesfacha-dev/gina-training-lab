@@ -150,3 +150,13 @@ npm run eval:mutation
 ```
 
 See the [strategy](evaluation/ADVERSARIAL-EVAL-STRATEGY.md) and the [weakness report](evaluation/WEAKNESS-REPORT.md).
+
+## Grounded Answers and Model Swap
+
+Each pre-sales answer must cite the `Gina.agent` line it relied on. Retrieval is scored before any answer is graded, and each failure is classified as `data_missing`, `data_wrong` or `data_right_but_ignored`. The same suite compares a pinned model with candidates on quality, cost and latency. It runs offline in `npm test`; live arms need an explicit flag.
+
+```bash
+npm run eval:rag
+```
+
+See [GROUNDED-EVAL.md](evaluation/GROUNDED-EVAL.md) and the decision record [0001-agent-model-pinning.md](decisions/0001-agent-model-pinning.md).

@@ -29,7 +29,10 @@
     "sf:seed": "node --import tsx scripts/salesforce-seed.mjs",
     "build:showcase": "vite build --config vite.showcase.config.ts",
     "preview:showcase": "vite preview --config vite.showcase.config.ts --open /showcase.html",
-    "og:render": "node scripts/render-og.mjs"
+    "og:render": "node scripts/render-og.mjs",
+    "eval:rag": "node --import tsx evals/rag/run.ts",
+    "eval:agent-runs": "node --import tsx evals/rag/agentRuns.ts",
+    "agent:model": "node scripts/agent-model-config.mjs"
   },
   "engines": {
     "node": "24.21.0"

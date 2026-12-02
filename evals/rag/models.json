@@ -1,0 +1,32 @@
+{
+  "note": "Model names are configuration, not code. The first arm of each profile is the pinned model; the others are candidates compared against it on the same suite. Pricing null means unknown: cost is reported as n/a instead of guessed. Fill prices from the provider's current price list or your contract before using cost in a decision.",
+  "profiles": {
+    "offline": {
+      "description": "Deterministic extractive arms. Runs in CI with no network; it tests the harness, not a model. The candidate abstains less readily, so the verdict logic has something to catch.",
+      "arms": [
+        { "name": "pinned", "provider": "extractive", "model": "extractive", "topK": 3, "minOverlap": 0.5, "pricing": { "inputPerMTokUsd": 0, "outputPerMTokUsd": 0 } },
+        { "name": "candidate", "provider": "extractive", "model": "extractive", "topK": 1, "minOverlap": 0.25, "pricing": { "inputPerMTokUsd": 0, "outputPerMTokUsd": 0 } }
+      ]
+    },
+    "gemini": {
+      "description": "Live Gemini models used by server.ts: the primary model pinned, the lighter fallback as candidate. Needs --live and GEMINI_API_KEY.",
+      "arms": [
+        { "name": "pinned", "provider": "gemini", "model": "gemini-3.8-flash", "pricing": { "inputPerMTokUsd": null, "outputPerMTokUsd": null } },
+        { "name": "candidate", "provider": "gemini", "model": "gemini-3.1-flash-lite", "pricing": { "inputPerMTokUsd": null, "outputPerMTokUsd": null } }
+      ]
+    }
+  },
+  "agentforce": {
+    "note": "Arms for the Gina Agentforce agent. Written into Gina.agent locally by `npm run agent:model -- <arm>`; compared from `sf agent test results` files by `npm run eval:agent-runs`. API names checked against Salesforce's Supported Models and Model API Names pages on 2026-12-02; availability in the org has not been checked.",
+    "sources": [
+      "https://developer.salesforce.com/docs/ai/agentforce/guide/supported-models.html",
+      "https://developer.salesforce.com/docs/ai/agentforce/guide/models-api-names.html"
+    ],
+    "flexCreditsPerAction": null,
+    "arms": [
+      { "name": "pinned", "label": "Salesforce Default (managed mix)", "model": null, "trustBoundary": "managed by Salesforce; the mix can change without a repository diff" },
+      { "name": "candidateA", "label": "GPT 5.6 Luna (Azure OpenAI)", "model": "sfdc_ai__DefaultAzureOpenAIGPT56Luna", "trustBoundary": "outside the Salesforce Trust Boundary" },
+      { "name": "candidateB", "label": "Claude Sonnet 5.5 (Amazon Bedrock)", "model": "sfdc_ai__DefaultBedrockAnthropicClaude55Sonnet", "trustBoundary": "inside the Salesforce Trust Boundary" }
+    ]
+  }
+}

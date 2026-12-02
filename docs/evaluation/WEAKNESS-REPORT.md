@@ -146,20 +146,20 @@ Evidence: `reference_model`, because the query is real and the effect was simula
 | W-27 | Consent proof is optional on CSV and absent on Salesforce and HubSpot; `granted` carries no date or source | Executed | `tool-consent-proof-required-by-default` |
 | W-28 | `HOST` accepts any value on routes with no authentication (known gap) | Static | `ops-host-override-can-leave-loopback` |
 
-**W-16 detail.** `sfdc_ai__DefaultGPT56Luna` is plausible but unproven:
+**W-16 detail.** The agent has no `model_config`, so it runs on the org default. In Agentforce that default ("Salesforce Default") is a managed mix of models, not a fixed API name, so a recorded run cannot say which model produced it.
 
-- Search summaries of the official Supported Models page list `sfdc_ai__DefaultAzureOpenAIGPT56Luna`, not the pasted name.
-- Direct fetches of those pages returned 403, so the table itself was not read.
-- A public repository uses `sfdc_ai__DefaultGPT56Sol`, so a form without `Azure` exists for a sibling model.
-- `sf agent validate authoring-bundle` cannot settle it. The compiler source only checks that the URI has a scheme:
+- The model API names are listed in Salesforce's [Supported Models](https://developer.salesforce.com/docs/ai/agentforce/guide/supported-models.html) and [Model API Names](https://developer.salesforce.com/docs/ai/agentforce/guide/models-api-names.html) pages (checked 2026-12-02). GPT 5.6 Luna is `sfdc_ai__DefaultAzureOpenAIGPT56Luna`; an earlier draft of this report used `sfdc_ai__DefaultGPT56Luna`, which is not on the page.
+- The org's own Models page has not been checked, so availability in `gina-dev` is still unconfirmed.
+- `sf agent validate authoring-bundle` cannot settle validity. The compiler only checks that the URI has a scheme:
 
 | Variant | Compile result in `gina-dev` |
 |---|---|
 | No `model_config` | Pass |
-| Pasted id, indented | Pass |
 | `sfdc_ai__DefaultAzureOpenAIGPT56Luna` | Pass |
 | `sfdc_ai__DefaultGPT99Nonexistent` (fake) | **Pass** |
-| Pasted id, flat indentation | **Fail:** `Empty 'model_config' block`, `Unknown block: model` |
+| Flat indentation (`model_config: model://...` on one line) | **Fail:** `Empty 'model_config' block`, `Unknown block: model` |
+
+The model-swap harness keeps the model as a config value ([GROUNDED-EVAL.md](GROUNDED-EVAL.md#model-swap)); the decision record is [docs/decisions/0001-agent-model-pinning.md](../decisions/0001-agent-model-pinning.md).
 
 ## S4 findings
 
@@ -213,7 +213,7 @@ These attacks failed, which is evidence for the design:
 |---|---|---|
 | `GinaAdversarial` spec, 21 cases | Needs a live model, and `create` writes to the org | Below |
 | Model A/B comparison | Needs a live model and publishing | Strategy section 7 |
-| Runtime validity of the Luna id | Compile cannot prove it | Setup, Models page, then publish and preview |
+| Runtime availability of the candidate models in `gina-dev` | Compile cannot prove it | Setup, Models page, then publish and preview |
 | Record injection against a live model | Needs a hostile seeded contact | Add to the seed, run the analyze action |
 | Task race, governor limits, heap at scale | Needs concurrent load and volume data | Scratch org |
 | PR 12 Apex behavior in an org | Not deployed by this work | Deploy, then run a user without opt-out field access |

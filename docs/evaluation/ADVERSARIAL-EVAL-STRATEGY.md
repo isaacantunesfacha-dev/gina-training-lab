@@ -27,7 +27,7 @@ Two different things stand in for retrieval, and each fails in its own way:
 
 So in this project, **retrieval quality means**: does the agent's decision rest on complete, current and correctly scoped records, and does each product claim trace back to a statement the agent was actually given?
 
-If a data library is added later, the second row becomes real RAG. Add context precision, recall and citation checks then, and keep the contradiction and abstention cases.
+The second row is now measured by the [grounded-answer evaluation](GROUNDED-EVAL.md): the prompt facts are indexed as a corpus, retrieval is scored first, and each failing answer is classified as missing, wrong or ignored data. If a data library is added later, it replaces the retriever behind the same cases.
 
 ## 3. System under test
 
@@ -57,7 +57,7 @@ Each layer answers a question the others cannot.
 | L3 Mutation | Would the suites notice a broken rule? | `npm run eval:mutation` | Nothing | Running, on demand |
 | L4 Parity | Do TypeScript and Apex agree? | Reference model, plus `gina-parity-probes.apex` | Org for the Apex half | First run done |
 | L5 Live adversarial | How does the model behave under attack? | `GinaAdversarial-ngtTestSpec.yaml` | Org and model | **Not run** |
-| L6 Model comparison | Is a model change safe? | Section 7 | Org and model | **Not run** |
+| L6 Model comparison | Is a model change safe? | Section 7, `npm run eval:rag`, `npm run eval:agent-runs` | Offline harness; org and model for live arms | Harness running; live **not run** |
 | L7 Production signals | What do real users hit? | Agentforce session traces | Real usage | Not started |
 
 Probe evidence is labeled by strength: `executed` ran the real code, `reference_model` ran a model of Apex, and `static` read the source. A static finding proves a mechanism is absent. It does not prove harm occurs.
@@ -120,12 +120,12 @@ The agent has no `model_config`, so it follows the org default, and the recorded
 
 ```text
 model_config:
-   model: "model://sfdc_ai__DefaultGPT56Luna"
+   model: "model://sfdc_ai__DefaultAzureOpenAIGPT56Luna"
 ```
 
 The flat form (`model_config: model://...` on one line) does not compile: `Empty 'model_config' block` and `Unknown block: model`. Placed at the top level, the setting applies agent-wide, router included. It can also go inside one subagent to change only that subagent.
 
-**Is the id valid?** Unproven. See finding W-16 for evidence. A compile cannot answer this, because a made-up id compiles too. The block has **not** been added to `Gina.agent`, because that would change behavior on an unconfirmed id.
+**Is the id valid?** The name is confirmed against Salesforce's model API names page, but availability in the org is not; see W-16. A compile cannot answer this, because a made-up id compiles too. The block is **not** committed to `Gina.agent`; `npm run agent:model` writes it locally from `evals/rag/models.json` so each arm of a comparison is one command, and the decision to pin is recorded in [docs/decisions/0001-agent-model-pinning.md](../decisions/0001-agent-model-pinning.md).
 
 **Protocol**
 

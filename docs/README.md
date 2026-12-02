@@ -9,6 +9,8 @@ Each document in this directory addresses a specific architectural, safety, or o
 | [testes.md](testes.md) | What is empirically proven, how do tests run, and how are journeys added? | Before modifying TypeScript or Apex logic. |
 | [evaluation/ADVERSARIAL-EVAL-STRATEGY.md](evaluation/ADVERSARIAL-EVAL-STRATEGY.md) | How is the agent attacked, and what replaces accuracy as the measure? | Before changing prompts, models or evaluation gates. |
 | [evaluation/WEAKNESS-REPORT.md](evaluation/WEAKNESS-REPORT.md) | What is known to be broken, by severity, with evidence? | Before trusting a pass rate or planning fixes. |
+| [evaluation/GROUNDED-EVAL.md](evaluation/GROUNDED-EVAL.md) | Does each answer rest on a named source, why does a failing one fail, and is a model swap safe? | Before changing prompt facts or the agent's model. |
+| [decisions/0001-agent-model-pinning.md](decisions/0001-agent-model-pinning.md) | Which model should the agent run on, at what cost and risk? | Before pinning or switching the Agentforce model. |
 | [salesforce.md](salesforce.md) | How do you connect a Salesforce org, publish the Agentforce bundle, and build a 2GP package? | When setting up local org integration or cutting package versions. |
 | [crm-agnostic.md](crm-agnostic.md) | How does the same decision layer run on other CRMs, spreadsheets and manual routines — and where are the boundaries? | Before positioning, scoping or onboarding a non-Salesforce stack. |
 | [csv-import.md](csv-import.md) | How do you turn a purchase spreadsheet into a deterministic review queue? | When onboarding a simple stack or running the spreadsheet demo. |
