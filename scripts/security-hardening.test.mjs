@@ -79,3 +79,14 @@ test('caracteres de tag não atravessam a limpeza dos dados do cliente', () => {
 test('emoji comum continua intacto', () => {
   assert.equal(normalizeAndSanitizeText('oi 🙂').sanitized, 'oi 🙂');
 });
+
+test('rate limiter ignores client-supplied session ids and the status route is read-only', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../server.ts', import.meta.url), 'utf8');
+  const fn = source.slice(source.indexOf('function getRequestSessionId'), source.indexOf('globalSessionRateLimiter.startPruning()'));
+  assert.doesNotMatch(fn, /x-session-id|x-client-id|req\.body/);
+  assert.match(fn, /req\.ip/);
+  const statusRoute = source.slice(source.indexOf("'/api/session/rate-limit-status'"), source.indexOf("'/api/download-zip'"));
+  assert.doesNotMatch(statusRoute, /checkRequest/);
+  assert.match(statusRoute, /\.peek\(/);
+});

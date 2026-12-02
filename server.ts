@@ -19,7 +19,7 @@ import { buildEvaluatorMessage, buildGinaScenarioMessage, EVALUATOR_SYSTEM_PROMP
 
 const findScenario = (id: unknown) => SCENARIOS.find((s) => s.id === id);
 import { globalSessionRateLimiter } from './src/utils/sessionRateLimiter';
-import { hostGuard } from './src/utils/hostGuard';
+import { hostGuard, resolveBindHost } from './src/utils/hostGuard';
 
 // Local overrides precede .env; injected environment variables keep priority.
 dotenv.config({ path: ['.env.local', '.env'], quiet: true });
@@ -31,8 +31,15 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 // Só a própria máquina acessa: sem autenticação nas rotas, escutar em todas as interfaces
 // exporia a base da Salesforce (e a criação de tarefas) a qualquer um na mesma rede.
-const HOST = process.env.HOST || '127.0.0.1';
-app.use(hostGuard(process.env.HOST ? [process.env.HOST] : []));
+// HOST fora de loopback (0.0.0.0, IP da rede) encerra o processo antes de abrir a porta.
+let HOST: string;
+try {
+  HOST = resolveBindHost(process.env.HOST);
+} catch (error) {
+  console.error((error as Error).message);
+  process.exit(1);
+}
+app.use(hostGuard());
 
 // Explicit 256KB payload limit with friendly 413 rejection (never silently truncate)
 app.use(express.json({ limit: '256kb' }));
@@ -50,18 +57,14 @@ app.use((err: any, _req: Request, res: Response, next: any) => {
   next(err);
 });
 
+// The limiter is keyed on the connection's address only. Client-supplied ids
+// (headers or body) would let a caller reset its budget by rotating them.
 function getRequestSessionId(req: Request): string {
-  const headerId = req.headers['x-session-id'] || req.headers['x-client-id'];
-  if (typeof headerId === 'string' && headerId.trim()) {
-    return headerId.trim();
-  }
-  const bodyId = (req.body as any)?.sessionId;
-  if (typeof bodyId === 'string' && bodyId.trim()) {
-    return bodyId.trim();
-  }
-  const ip = req.ip || req.socket.remoteAddress || 'session_default';
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
   return `ip_${ip}`;
 }
+
+globalSessionRateLimiter.startPruning();
 
 // Session-based Rate Limiter & Cooldown Middleware for Cost Control
 const sessionRateLimitMiddleware = (req: Request, res: Response, next: any) => {
@@ -440,9 +443,9 @@ app.get('/api/challenges/status', (_req: Request, res: Response) => {
 });
 
 app.get('/api/session/rate-limit-status', (req: Request, res: Response) => {
+  // Read-only: a GET must not consume budget or create limiter state.
   const sessionId = getRequestSessionId(req);
-  const state = globalSessionRateLimiter.getSessionState(sessionId);
-  const check = globalSessionRateLimiter.checkRequest(sessionId);
+  const { state, check } = globalSessionRateLimiter.peek(sessionId);
   return res.json({
     sessionId,
     state,

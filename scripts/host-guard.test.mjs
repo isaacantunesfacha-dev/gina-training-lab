@@ -6,7 +6,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isAllowedHost } from '../src/utils/hostGuard.ts';
+import { isAllowedHost, resolveBindHost } from '../src/utils/hostGuard.ts';
+import { serverTestEnv } from './server-test-env.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 let nextPort = 44931;
@@ -25,6 +26,40 @@ test('HOST configurado também é aceito', () => {
   assert.equal(isAllowedHost('meu-mac.local:3000'), false);
 });
 
+test('HOST só aceita loopback para escutar', () => {
+  assert.equal(resolveBindHost(undefined), '127.0.0.1');
+  assert.equal(resolveBindHost(''), '127.0.0.1');
+  for (const host of ['127.0.0.1', '::1', 'localhost', 'LOCALHOST']) {
+    assert.equal(resolveBindHost(host), host.toLowerCase(), host);
+  }
+  for (const host of ['0.0.0.0', '::', '192.168.0.10', 'meu-mac.local', '127.0.0.2', 'localhost.evil.example']) {
+    assert.throws(() => resolveBindHost(host), /recusado/, host);
+  }
+});
+
+function startServerProcess(env, cwd) {
+  const child = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), path.join(root, 'server.ts')], {
+    cwd, env, stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let output = '';
+  child.stdout.on('data', (chunk) => { output += chunk; });
+  child.stderr.on('data', (chunk) => { output += chunk; });
+  return { child, output: () => output };
+}
+
+test('o servidor se recusa a subir com HOST=0.0.0.0', async () => {
+  const env = serverTestEnv({ NODE_ENV: 'production', PORT: String(nextPort++), HOST: '0.0.0.0' });
+  const cwd = await mkdtemp(path.join(tmpdir(), 'gina-host-'));
+  const { child, output } = startServerProcess(env, cwd);
+  const code = await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => { child.kill(); reject(new Error(`Server did not exit: ${output()}`)); }, 10000);
+    child.once('exit', (exitCode) => { clearTimeout(timeout); resolve(exitCode); });
+  }).finally(() => rm(cwd, { recursive: true, force: true }));
+  assert.equal(code, 1);
+  assert.match(output(), /recusado/);
+  assert.doesNotMatch(output(), /server running/);
+});
+
 function request(port, host, address = '127.0.0.1') {
   return new Promise((resolve, reject) => {
     const req = http.request({ host: address, port, path: '/api/health', headers: { Host: host } }, (res) => {
@@ -39,9 +74,8 @@ function request(port, host, address = '127.0.0.1') {
 test('o servidor escuta só em 127.0.0.1 e barra Host estranho (DNS rebinding)', async () => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'gina-host-'));
   const port = nextPort++;
-  const env = { ...process.env, NODE_ENV: 'production', PORT: String(port) };
+  const env = serverTestEnv({ NODE_ENV: 'production', PORT: String(port) });
   delete env.HOST;
-  delete env.GEMINI_API_KEY;
   const child = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), path.join(root, 'server.ts')], {
     cwd, env, stdio: ['ignore', 'pipe', 'pipe'],
   });
