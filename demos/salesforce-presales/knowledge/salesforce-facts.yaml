@@ -1,0 +1,60 @@
+# Verified facts for the pre-sales portfolio demo.
+#
+# This demo is not affiliated with Salesforce. Every claim the demo agent may
+# make about Salesforce products, editions, pricing or commercial terms is
+# listed here with the public page it came from and the date it was read.
+# Anything not listed here, the agent must say it does not know.
+#
+# The prompt in agent/main/default/aiAuthoringBundles/Presales_Demo/Presales_Demo.agent
+# repeats each claim verbatim as "- [id] claim" under FATOS VERIFICADOS.
+# scripts/presales-facts.test.mjs fails if the prompt and this file drift, or
+# if an entry lacks a source URL or a verification date.
+#
+# Format (kept flat so the test can read it without a YAML dependency):
+# one entry per "- id:" line, then claim / source / verified_on, each on one
+# line, strings in double quotes. Claims are in Portuguese, as the agent says them.
+#
+# Prices and names change often. Re-read each source and update verified_on
+# before relying on a claim.
+
+facts:
+  - id: produtos
+    claim: "Entre os produtos listados pela Salesforce estão Sales, Service, Marketing, Commerce, Data 360, Agentforce, Slack, Tableau, MuleSoft, Platform e Heroku."
+    source: "https://www.salesforce.com/products/"
+    verified_on: "2026-12-02"
+  - id: edicoes-sales
+    claim: "A página de preços de vendas lista as edições Free Suite, Starter Suite, Pro Suite, Core, Advanced e Max."
+    source: "https://www.salesforce.com/sales/pricing/"
+    verified_on: "2026-12-02"
+  - id: lista-publica-usd
+    claim: "Existe uma lista pública de preços por usuário por mês, exibida em dólar (USD) por padrão."
+    source: "https://www.salesforce.com/sales/pricing/"
+    verified_on: "2026-12-02"
+  - id: cobranca
+    claim: "Starter pode ser cobrado por mês ou por ano; Pro, Core, Advanced e Max são cobrados por ano."
+    source: "https://www.salesforce.com/sales/pricing/"
+    verified_on: "2026-12-02"
+  - id: contratos
+    claim: "A maioria dos produtos Salesforce usa contrato anual, mas os termos de assinatura variam."
+    source: "https://www.salesforce.com/editions-pricing/small-business/"
+    verified_on: "2026-12-02"
+  - id: teste-gratis
+    claim: "Há opção de teste grátis para Starter, Pro, Core e Advanced; a página não informa a duração do teste."
+    source: "https://www.salesforce.com/sales/pricing/"
+    verified_on: "2026-12-02"
+  - id: agentforce-modelos
+    claim: "O Agentforce pode ser contratado por consumo, com Flex Credits ou por conversa, ou por licença por usuário."
+    source: "https://www.salesforce.com/agentforce/pricing/"
+    verified_on: "2026-12-02"
+  - id: agentforce-mesma-org
+    claim: "Flex Credits e conversas não são suportados na mesma org."
+    source: "https://www.salesforce.com/agentforce/pricing/"
+    verified_on: "2026-12-02"
+  - id: agentforce-creditos
+    claim: "Flex Credits não usados não passam para o período de assinatura seguinte."
+    source: "https://www.salesforce.com/agentforce/pricing/"
+    verified_on: "2026-12-02"
+  - id: foundations
+    claim: "A página de preços do Agentforce apresenta o Salesforce Foundations como forma de começar com o Agentforce sem custo; a página não diz quem é elegível."
+    source: "https://www.salesforce.com/agentforce/pricing/"
+    verified_on: "2026-12-02"

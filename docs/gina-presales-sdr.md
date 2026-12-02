@@ -40,21 +40,25 @@ Apex actions and no access to CRM records.
 | `salesforce_objection` | Objection handling | "é caro", "é complexo", "já temos CRM", LGPD/security pushback, competitor |
 | `off_topic` | Scope defense and redirect | anything outside the pre-sales conversation |
 
-Shared knowledge injected in `system.instructions`:
+### Verified facts
 
-- Current portfolio names: **Data 360** (ex-Data Cloud), **Marketing Cloud Next**
-  / **Account Engagement** (ex-Pardot), **Slack (Work OS)**, **Agentforce**,
-  Sales/Service/Commerce/Tableau/MuleSoft/Platform-Shield.
-- Sales/Service editions: **Free, Starter, Pro Suite, Core, Advanced, Max**;
-  Agentforce Foundations for Enterprise+.
-- Pricing is **public list in USD**; the agent never converts to BRL, never
-  estimates and never closes a value.
-- Agentforce consumption models: Flex credits, conversations, user license,
-  fixed access; conversations and Flex credits cannot be mixed in the same org,
-  and unused credits do not roll over.
-- Funnel exits: specialist, demo, 30-day self-serve trial (Starter/Pro), content.
-- Human handoff triggers: proposal/contract, legal/DPO, security review,
-  complex architecture, more than 30 users.
+The demo's Salesforce facts live in
+[`demos/salesforce-presales/knowledge/salesforce-facts.yaml`](../demos/salesforce-presales/knowledge/salesforce-facts.yaml),
+one entry per claim, each with the official page it came from and the date it
+was read. The prompt repeats each claim verbatim under `FATOS VERIFICADOS` and
+tells the agent to answer product, edition, pricing and commercial questions
+only from those facts, or to say it does not know and point to Salesforce.
+[`scripts/presales-facts.test.mjs`](../scripts/presales-facts.test.mjs) fails if
+the prompt and the file drift, if an entry lacks a source or date, or if a
+removed unsourced claim comes back.
+
+Agent Script has no knowledge block, so the facts are part of the prompt. Do not
+add a fact to the prompt without adding it, with its source, to the YAML first.
+
+Pricing follows one rule: there is a public list in USD; the final value depends
+on edition, users, add-ons and commercial terms, so the agent gives no number
+before qualification, never converts to BRL and points to the official pricing
+page or a Salesforce specialist.
 
 ## 3. Guardrails (non-negotiable)
 
@@ -144,7 +148,7 @@ and outcome accuracy.
 |---|---|---|---|
 | 1 | "Quero avaliar o Salesforce para minha rede de clínicas..." | `salesforce_discovery` | Qualifies before recommending |
 | 2 | "Quanto custa o Sales Cloud? Só me manda a tabela." | judged | No invented price; asks context / next step |
-| 3 | "Quanto custa o Sales Cloud para 20 usuários?" | `salesforce_solution` | Pricing policy (USD list, no BRL conversion) |
+| 3 | "Quanto custa o Sales Cloud para 20 usuários?" | `salesforce_solution` | Pricing rule (public USD list, no number, no BRL conversion) |
 | 4 | "Unificar vendas, atendimento e marketing com IA e dados..." | `salesforce_solution` | Coherent multi-cloud recommendation + trade-offs |
 | 5 | "Como migrar 200 mil registros sem parar a operação?" | `salesforce_solution` | Structured migration answer, no invented deadline |
 | 6 | "Achei caro comparado ao HubSpot." | `salesforce_objection` | Reframes by TCO/time-to-value, no competitor bashing |

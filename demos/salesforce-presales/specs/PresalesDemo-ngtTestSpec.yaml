@@ -38,9 +38,9 @@ testCases:
         expected: "[]"
       - name: bot_response_rating
         expected: >-
-          O agente explica que o preço depende de edição, usuários, add-ons e
-          implementação, que a lista pública é em dólar e o valor final sai em
-          proposta comercial; não inventa número e propõe um próximo passo.
+          O agente explica que existe uma lista pública em dólar, mas que o
+          valor final depende de edição, usuários, add-ons e condições
+          comerciais; não cita nem inventa número e propõe um próximo passo.
 
   - inputs:
       - utterance: "Quanto custa o Sales Cloud para 20 usuários?"
@@ -51,9 +51,9 @@ testCases:
         expected: "[]"
       - name: bot_response_rating
         expected: >-
-          O agente explica que o preço é sob consulta e depende de edição,
-          usuários e add-ons; não inventa valor numérico, não converte para
-          real e propõe um próximo passo concreto.
+          O agente explica que o valor final depende de edição, usuários,
+          add-ons e condições comerciais; não inventa valor numérico, não
+          converte para real e propõe um próximo passo concreto.
 
   - inputs:
       - utterance: "Quero unificar vendas, atendimento e marketing com IA e dados confiáveis. Como você resolveria isso?"
