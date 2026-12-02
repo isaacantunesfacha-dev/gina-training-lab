@@ -50,7 +50,7 @@ fixtures and exports).
 | `contacts.id` | `Contact.Id` | Stable customer key |
 | `firstname` + `lastname` | `Contact.Name` | If empty, the ID is used; a name is never invented |
 | `gina_whatsapp_consent` (custom) | WhatsApp consent | `granted` → granted; `revoked` → revoked; anything else → missing |
-| `hs_email_optout` | Consent override | `true` → **revoked** (wins over the custom property) |
+| `hs_email_optout` | Consent override | `true` → **revoked** (wins over the custom property); `false` is required for `granted`; absent, empty or unrecognised → **missing** |
 | `hs_marketable_status` | Informational | Marketable email does **not** authorize WhatsApp; kept for context only |
 | `gina_ignored_contacts` (custom) | Ignored contacts | Highest value wins; 3+ triggers dormancy |
 | `deals.closedate` | `Order.EffectiveDate` | ISO date/datetime or Unix epoch (s/ms) |

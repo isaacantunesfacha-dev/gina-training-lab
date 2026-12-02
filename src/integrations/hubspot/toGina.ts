@@ -89,17 +89,27 @@ function readCustomConsent(value: string | null | undefined): 'granted' | 'missi
   return 'missing';
 }
 
-function isEmailOptOut(value: string | null | undefined): boolean {
+/**
+ * Reads hs_email_optout. Returns undefined when the property is absent, empty
+ * or unrecognised: an unread opt-out is unknown, never "not opted out".
+ */
+export function readEmailOptOut(value: string | null | undefined): boolean | undefined {
   const key = normalizeTextKey(value ?? '');
-  return key === 'true' || key === 'yes' || key === 'sim' || key === '1';
+  if (key === 'true' || key === 'yes' || key === 'sim' || key === '1') return true;
+  if (key === 'false' || key === 'no' || key === 'nao' || key === '0') return false;
+  return undefined;
 }
 
-/** Resolves consent conservatively: any explicit opt-out wins. */
+/**
+ * Resolves consent conservatively: any explicit opt-out wins, and "granted"
+ * only counts when the e-mail opt-out was actually read as false.
+ */
 export function resolveHubSpotConsent(contact: HubSpotContact): 'granted' | 'missing' | 'revoked' {
-  if (isEmailOptOut(contact.properties.hs_email_optout)) return 'revoked';
+  const optOut = readEmailOptOut(contact.properties.hs_email_optout);
+  if (optOut === true) return 'revoked';
   const custom = readCustomConsent(contact.properties.gina_whatsapp_consent);
   if (custom === 'revoked') return 'revoked';
-  if (custom === 'granted') return 'granted';
+  if (custom === 'granted' && optOut === false) return 'granted';
   return 'missing';
 }
 
@@ -155,7 +165,8 @@ export function importHubSpotDataset(
     return {
       Id: contact.id,
       Name: contactName(contact),
-      HasOptedOutOfEmail: consent === 'revoked',
+      // Pass the opt-out through as read; undefined keeps readConsent fail-closed.
+      HasOptedOutOfEmail: readEmailOptOut(contact.properties.hs_email_optout),
       Gina_WhatsApp_Consent__c: consent,
       Gina_Ignored_Contacts__c: ignoredContacts(contact),
     };

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   DEFAULT_CLOSED_WON_STAGES,
   importHubSpotDataset,
+  readEmailOptOut,
   resolveHubSpotConsent,
 } from '../src/integrations/hubspot/toGina.ts';
 import { fetchHubSpotDataset } from '../src/integrations/hubspot/client.ts';
@@ -19,7 +20,11 @@ const deal = (id, contactId, properties = {}) => ({
 
 test('resolves consent conservatively (opt-out wins, absent stays missing)', () => {
   assert.equal(resolveHubSpotConsent(contact('c', { hs_email_optout: 'true', gina_whatsapp_consent: 'granted' })), 'revoked');
-  assert.equal(resolveHubSpotConsent(contact('c', { gina_whatsapp_consent: 'granted' })), 'granted');
+  assert.equal(resolveHubSpotConsent(contact('c', { hs_email_optout: 'false', gina_whatsapp_consent: 'granted' })), 'granted');
+  // An opt-out that was never read is unknown, not "not opted out".
+  assert.equal(resolveHubSpotConsent(contact('c', { gina_whatsapp_consent: 'granted' })), 'missing');
+  assert.equal(resolveHubSpotConsent(contact('c', { hs_email_optout: '', gina_whatsapp_consent: 'granted' })), 'missing');
+  assert.equal(resolveHubSpotConsent(contact('c', { hs_email_optout: 'talvez', gina_whatsapp_consent: 'granted' })), 'missing');
   assert.equal(resolveHubSpotConsent(contact('c', { gina_whatsapp_consent: 'revoked' })), 'revoked');
   assert.equal(resolveHubSpotConsent(contact('c', { gina_whatsapp_consent: '' })), 'missing');
   assert.equal(resolveHubSpotConsent(contact('c', { gina_whatsapp_consent: 'talvez' })), 'missing');
@@ -27,10 +32,10 @@ test('resolves consent conservatively (opt-out wins, absent stays missing)', () 
 });
 
 test('routes closed-won deals to the deterministic queue with VIP priority', () => {
-  const roberto = contact('hs-roberto', { firstname: 'Roberto', lastname: 'Alves', gina_whatsapp_consent: 'granted' });
-  const ana = contact('hs-ana', { firstname: 'Ana', lastname: 'Lima', gina_whatsapp_consent: 'granted' });
-  const bruno = contact('hs-bruno', { firstname: 'Bruno', lastname: 'Dias', gina_whatsapp_consent: 'granted' });
-  const carla = contact('hs-carla', { firstname: 'Carla', lastname: 'Souza', gina_whatsapp_consent: 'granted' });
+  const roberto = contact('hs-roberto', { firstname: 'Roberto', lastname: 'Alves', gina_whatsapp_consent: 'granted', hs_email_optout: 'false' });
+  const ana = contact('hs-ana', { firstname: 'Ana', lastname: 'Lima', gina_whatsapp_consent: 'granted', hs_email_optout: 'false' });
+  const bruno = contact('hs-bruno', { firstname: 'Bruno', lastname: 'Dias', gina_whatsapp_consent: 'granted', hs_email_optout: 'false' });
+  const carla = contact('hs-carla', { firstname: 'Carla', lastname: 'Souza', gina_whatsapp_consent: 'granted', hs_email_optout: 'false' });
 
   const dataset = {
     contacts: [roberto, ana, bruno, carla],
@@ -69,9 +74,27 @@ test('routes closed-won deals to the deterministic queue with VIP priority', () 
   assert.match(renderQueueMarkdown(result), /A Gina não envia mensagens/);
 });
 
+test('an unread opt-out reaches the queue as undefined and blocks the customer', () => {
+  const dataset = {
+    contacts: [contact('hs-unread', { firstname: 'Unread', gina_whatsapp_consent: 'granted' })],
+    deals: [
+      deal('u1', 'hs-unread', { amount: '100', closedate: '2026-09-01' }),
+      deal('u2', 'hs-unread', { amount: '100', closedate: '2026-09-11' }),
+    ],
+  };
+  const result = importHubSpotDataset(dataset, { today: TODAY });
+  assert.equal(result.queue.actionable.length, 0);
+  assert.equal(result.queue.blocked.length, 1);
+  assert.equal(result.queue.blocked[0].customerId, 'hs-unread');
+  assert.equal(readEmailOptOut(undefined), undefined);
+  assert.equal(readEmailOptOut(null), undefined);
+  assert.equal(readEmailOptOut('false'), false);
+  assert.equal(readEmailOptOut('true'), true);
+});
+
 test('supports custom won stages and reports unmapped deals', () => {
   const dataset = {
-    contacts: [contact('hs-1', { firstname: 'A', gina_whatsapp_consent: 'granted' })],
+    contacts: [contact('hs-1', { firstname: 'A', gina_whatsapp_consent: 'granted', hs_email_optout: 'false' })],
     deals: [
       deal('d1', 'hs-1', { amount: '100', closedate: '2026-09-01', dealstage: 'custom_won' }),
       deal('d2', null, { amount: '50', closedate: '2026-09-02', dealstage: 'closedwon' }),
@@ -89,8 +112,8 @@ test('parses epoch dates and comma decimals, and keeps contacts without deals as
   const epoch = String(Date.UTC(2026, 8, 1));
   const dataset = {
     contacts: [
-      contact('hs-1', { firstname: 'Epoch', gina_whatsapp_consent: 'granted' }),
-      contact('hs-empty', { firstname: 'SemCompras', gina_whatsapp_consent: 'granted' }),
+      contact('hs-1', { firstname: 'Epoch', gina_whatsapp_consent: 'granted', hs_email_optout: 'false' }),
+      contact('hs-empty', { firstname: 'SemCompras', gina_whatsapp_consent: 'granted', hs_email_optout: 'false' }),
     ],
     deals: [deal('d1', 'hs-1', { amount: '1.234,50', closedate: epoch })],
   };
