@@ -109,17 +109,22 @@ export function parseDateToUtcDay(dateStr: string): number {
  */
 export function evaluateDeterministicCrm({
   orderDates,
-  currentDate = new Date('2026-10-03T00:00:00Z'),
+  currentDate,
   historicalSpending = 0,
   isVipTier = false,
-  consent = 'granted',
+  consent,
   recentIgnoredContacts = 0,
 }: {
   orderDates: string[]; // YYYY-MM-DD
-  currentDate?: Date;
+  /** Reference date. Required: a hidden default would make results depend on when the code was written. */
+  currentDate: Date;
   historicalSpending?: number;
   isVipTier?: boolean;
-  consent?: 'granted' | 'missing' | 'revoked';
+  /**
+   * Required. Anything other than 'granted' (including an unexpected runtime
+   * string such as 'conflicted') blocks contact, matching GinaRules.cls.
+   */
+  consent: 'granted' | 'missing' | 'revoked' | (string & {}) | undefined;
   recentIgnoredContacts?: number;
 }): CrmCalculationResult {
   // Validate spending & inputs
@@ -155,7 +160,8 @@ export function evaluateDeterministicCrm({
     };
   }
 
-  if (consent === 'missing') {
+  // Fail closed: only an explicit 'granted' allows contact (parity with GinaRules.cls).
+  if (consent !== 'granted') {
     return {
       medianIntervalDays: null,
       recencyDays: 0,
