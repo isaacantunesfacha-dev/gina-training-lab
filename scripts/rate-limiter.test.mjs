@@ -38,6 +38,29 @@ test('pruneOldSessions drops idle sessions and keeps active ones', () => {
   assert.equal(limiter.peek('idle', T0 + 2500).state.requestCount, 0);
 });
 
+test('pruning never resets a spent AI budget', () => {
+  const limiter = new SessionRateLimiter();
+  for (let i = 0; i < 12; i += 1) limiter.recordAiCall('ip_127.0.0.1', T0);
+  assert.equal(limiter.checkRequest('ip_127.0.0.1', T0).errorCode, 'SESSION_BUDGET_EXHAUSTED');
+
+  const later = T0 + 21 * 60 * 1000;
+  limiter.pruneOldSessions(later);
+  assert.equal(limiter.size, 1);
+  const check = limiter.checkRequest('ip_127.0.0.1', later);
+  assert.equal(check.allowed, false);
+  assert.equal(check.errorCode, 'SESSION_BUDGET_EXHAUSTED');
+  assert.equal(check.budget.aiCallsRemaining, 0);
+});
+
+test('pruning keeps a partly used AI budget and drops sessions with none', () => {
+  const limiter = new SessionRateLimiter({ windowMs: 1000 });
+  limiter.recordAiCall('used', T0);
+  limiter.checkRequest('unused', T0);
+  limiter.pruneOldSessions(T0 + 1500);
+  assert.equal(limiter.size, 1);
+  assert.equal(limiter.peek('used', T0 + 1500).check.budget.aiCallsRemaining, 11);
+});
+
 test('startPruning runs on an unref timer', async () => {
   const limiter = new SessionRateLimiter({ windowMs: 1 });
   limiter.checkRequest('old', Date.now() - 10_000);

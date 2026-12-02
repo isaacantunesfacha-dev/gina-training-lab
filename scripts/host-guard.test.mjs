@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isAllowedHost, resolveBindHost } from '../src/utils/hostGuard.ts';
+import { serverTestEnv } from './server-test-env.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 let nextPort = 44931;
@@ -47,8 +48,7 @@ function startServerProcess(env, cwd) {
 }
 
 test('o servidor se recusa a subir com HOST=0.0.0.0', async () => {
-  const env = { ...process.env, NODE_ENV: 'production', PORT: String(nextPort++), HOST: '0.0.0.0' };
-  delete env.GEMINI_API_KEY;
+  const env = serverTestEnv({ NODE_ENV: 'production', PORT: String(nextPort++), HOST: '0.0.0.0' });
   const cwd = await mkdtemp(path.join(tmpdir(), 'gina-host-'));
   const { child, output } = startServerProcess(env, cwd);
   const code = await new Promise((resolve, reject) => {
@@ -74,9 +74,8 @@ function request(port, host, address = '127.0.0.1') {
 test('o servidor escuta só em 127.0.0.1 e barra Host estranho (DNS rebinding)', async () => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'gina-host-'));
   const port = nextPort++;
-  const env = { ...process.env, NODE_ENV: 'production', PORT: String(port) };
+  const env = serverTestEnv({ NODE_ENV: 'production', PORT: String(port) });
   delete env.HOST;
-  delete env.GEMINI_API_KEY;
   const child = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), path.join(root, 'server.ts')], {
     cwd, env, stdio: ['ignore', 'pipe', 'pipe'],
   });

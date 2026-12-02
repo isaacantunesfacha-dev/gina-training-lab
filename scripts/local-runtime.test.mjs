@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { unzipSync } from 'fflate';
+import { serverTestEnv } from './server-test-env.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 let nextPort = 43931;
@@ -13,8 +14,7 @@ let nextPort = 43931;
 async function withServer(envText, run) {
   const cwd = await mkdtemp(path.join(tmpdir(), 'gina-runtime-'));
   await writeFile(path.join(cwd, '.env.local'), envText);
-  const env = { ...process.env, NODE_ENV: 'production', PORT: String(nextPort++) };
-  delete env.GEMINI_API_KEY;
+  const env = serverTestEnv({ NODE_ENV: 'production', PORT: String(nextPort++) });
   const child = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), path.join(root, 'server.ts')], {
     cwd, env, stdio: ['ignore', 'pipe', 'pipe'],
   });

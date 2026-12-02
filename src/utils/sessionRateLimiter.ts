@@ -224,9 +224,16 @@ export class SessionRateLimiter {
     return this.getOrCreateSession(sessionId, nowMs);
   }
 
+  /**
+   * Drops only sessions that hold nothing worth keeping: the request window
+   * has fully expired, no cooldown is active and no AI call was ever counted.
+   * A session that used any of its AI budget is kept, so pruning never hands
+   * back AI calls (the budget lasts for the life of the process).
+   */
   public pruneOldSessions(nowMs = Date.now()): void {
     for (const [id, session] of this.sessions.entries()) {
-      if (nowMs - session.windowStartMs > this.config.windowMs * 2 && session.cooldownUntilMs <= nowMs) {
+      const windowExpired = nowMs - session.windowStartMs > this.config.windowMs;
+      if (windowExpired && session.cooldownUntilMs <= nowMs && session.aiCallCount === 0) {
         this.sessions.delete(id);
       }
     }
