@@ -19,6 +19,22 @@ export function isAllowedHost(hostHeader: string | undefined, extraHosts: string
   return [...LOOPBACK_HOSTS, ...extraHosts.map((h) => h.toLowerCase())].includes(hostname);
 }
 
+/** Interfaces the server may bind to. Routes have no authentication, so only loopback. */
+export const LOOPBACK_BIND_HOSTS = ['127.0.0.1', '::1', 'localhost'] as const;
+
+/**
+ * Returns the bind address for app.listen. Unset → 127.0.0.1. Anything that is
+ * not loopback (0.0.0.0, a LAN IP, a hostname) throws, so the server refuses to start.
+ */
+export function resolveBindHost(envHost: string | undefined): string {
+  const host = (envHost ?? '').trim();
+  if (!host) return '127.0.0.1';
+  if ((LOOPBACK_BIND_HOSTS as readonly string[]).includes(host.toLowerCase())) return host.toLowerCase();
+  throw new Error(
+    `HOST=${JSON.stringify(host)} recusado: o servidor não tem autenticação e só escuta em loopback (${LOOPBACK_BIND_HOSTS.join(', ')}).`,
+  );
+}
+
 export function hostGuard(extraHosts: string[] = []) {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!isAllowedHost(req.headers.host, extraHosts)) {

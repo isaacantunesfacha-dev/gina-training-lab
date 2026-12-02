@@ -48,7 +48,7 @@ export interface RateLimitCheckResult {
   };
 }
 
-class SessionRateLimiter {
+export class SessionRateLimiter {
   private sessions = new Map<string, SessionRateLimitState>();
   private config: SessionBudgetConfig;
 
@@ -56,31 +56,39 @@ class SessionRateLimiter {
     this.config = { ...DEFAULT_BUDGET_CONFIG, ...config };
   }
 
+  /** Number of tracked sessions (used to verify pruning). */
+  public get size(): number {
+    return this.sessions.size;
+  }
+
+  /**
+   * Returns the session state for `nowMs`, sliding an expired window, without
+   * storing anything. Shared by the mutating and the read-only paths.
+   */
+  private currentState(sessionId: string, nowMs: number): SessionRateLimitState {
+    const session = this.sessions.get(sessionId);
+    if (session && nowMs - session.windowStartMs <= this.config.windowMs) return session;
+
+    // Window expired: slide it but preserve an active cooldown.
+    const activeCooldown = session && session.cooldownUntilMs > nowMs ? session.cooldownUntilMs : 0;
+    return {
+      sessionId,
+      windowStartMs: nowMs,
+      requestCount: 0,
+      aiCallCount: session ? session.aiCallCount : 0, // AI calls accumulate across sliding window per session
+      cooldownUntilMs: activeCooldown,
+      consecutiveErrors: session && activeCooldown > 0 ? session.consecutiveErrors : 0,
+    };
+  }
+
   public getOrCreateSession(sessionId: string, nowMs = Date.now()): SessionRateLimitState {
-    let session = this.sessions.get(sessionId);
-
-    // If window expired, slide the window but preserve active cooldown if not yet expired
-    if (!session || nowMs - session.windowStartMs > this.config.windowMs) {
-      const activeCooldown = session && session.cooldownUntilMs > nowMs ? session.cooldownUntilMs : 0;
-      const consecutiveErrors = session && activeCooldown > 0 ? session.consecutiveErrors : 0;
-
-      session = {
-        sessionId,
-        windowStartMs: nowMs,
-        requestCount: 0,
-        aiCallCount: session ? session.aiCallCount : 0, // AI calls accumulate across sliding window per session
-        cooldownUntilMs: activeCooldown,
-        consecutiveErrors,
-      };
-      this.sessions.set(sessionId, session);
-    }
-
+    const session = this.currentState(sessionId, nowMs);
+    if (this.sessions.get(sessionId) !== session) this.sessions.set(sessionId, session);
     return session;
   }
 
-  public checkRequest(sessionId: string, nowMs = Date.now()): RateLimitCheckResult {
-    const session = this.getOrCreateSession(sessionId, nowMs);
-
+  /** Decides whether a request would be allowed. Pure: never changes `session`. */
+  private evaluate(session: SessionRateLimitState, nowMs: number): RateLimitCheckResult {
     const isCooldownActive = session.cooldownUntilMs > nowMs;
     const cooldownRemainingMs = isCooldownActive ? session.cooldownUntilMs - nowMs : 0;
     const retryAfterSeconds = Math.ceil(cooldownRemainingMs / 1000);
@@ -139,18 +147,35 @@ class SessionRateLimiter {
       };
     }
 
-    // Request is allowed; increment request count
-    session.requestCount++;
-
     return {
       allowed: true,
       budget: {
-        requestsRemaining: Math.max(0, this.config.maxRequestsPerWindow - session.requestCount),
+        requestsRemaining,
         aiCallsRemaining,
         cooldownRemainingMs: 0,
         isCooldownActive: false,
       },
     };
+  }
+
+  /** Checks a request and, when allowed, counts it against the window. */
+  public checkRequest(sessionId: string, nowMs = Date.now()): RateLimitCheckResult {
+    const session = this.getOrCreateSession(sessionId, nowMs);
+    const result = this.evaluate(session, nowMs);
+    if (result.allowed) {
+      session.requestCount++;
+      result.budget.requestsRemaining = Math.max(0, this.config.maxRequestsPerWindow - session.requestCount);
+    }
+    return result;
+  }
+
+  /**
+   * Read-only view for status endpoints: reports the state and what the next
+   * request would get, without counting it or creating a session entry.
+   */
+  public peek(sessionId: string, nowMs = Date.now()): { state: SessionRateLimitState; check: RateLimitCheckResult } {
+    const state = { ...this.currentState(sessionId, nowMs) };
+    return { state, check: this.evaluate(state, nowMs) };
   }
 
   public recordAiCall(sessionId: string, nowMs = Date.now()): void {
@@ -205,6 +230,16 @@ class SessionRateLimiter {
         this.sessions.delete(id);
       }
     }
+  }
+
+  /**
+   * Prunes idle sessions on a fixed interval so the map cannot grow without
+   * bound. The timer is unref'd and never keeps the process alive.
+   */
+  public startPruning(intervalMs = this.config.windowMs): NodeJS.Timeout {
+    const timer = setInterval(() => this.pruneOldSessions(), intervalMs);
+    timer.unref();
+    return timer;
   }
 }
 
