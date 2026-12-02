@@ -21,13 +21,13 @@ Gina does not name a model today. It runs on "Salesforce Default", a mix of mode
 
 ## What can go wrong, and how we would notice
 
-- **The new model makes things up or breaks a rule.** The evaluation runs the same questions on every model. If a critical case fails (consent, price, invented numbers), that model is rejected, whatever its average.
-- **It costs more.** Each run reports usage. We fill in the contract's credit price before we decide.
-- **It is slower.** Each run reports latency side by side.
+- **The new model makes things up or breaks a rule.** The Agentforce runs use the same test spec on every model, and the comparison lists every case that passed on the default and fails on the candidate. It does not decide by itself: we read each flipped case by hand, and a flip on consent, price or an invented number rules the model out. The automatic veto on critical cases exists only in the grounded-answer suite, which compares answer models outside Agentforce, and it fires on a critical regression against the pinned arm.
+- **It costs more.** The Agentforce comparison counts agent actions per run; it reports no tokens. Flex credits stay `n/a` until we fill in the contract's credit price per action, which we do before we decide.
+- **It is slower.** Each run reports median latency side by side.
 - **Masked data cuts the context.** With data masking on, Salesforce caps context at 65,536 tokens. Long briefings must fit under that.
 
 ## Recommendation
 
 **Option C, if it passes the evaluation.** Pinning gives us control, and C keeps customer data inside the Trust Boundary, which keeps the LGPD conversation simple. B is the fallback if C fails our cases and the privacy review clears Azure. We keep A only until the comparison is done.
 
-To decide, the repository owner runs the comparison in [GROUNDED-EVAL.md](../evaluation/GROUNDED-EVAL.md#commands) for all three arms, confirms on the org's Models page that both models are available, and fills in the credit price. If the chosen model shows no critical regression against the default, we pin it and record the date. When Salesforce announces a shutdown date for that model, we run the same comparison before that date, not after.
+To decide, the repository owner runs the comparison in [GROUNDED-EVAL.md](../evaluation/GROUNDED-EVAL.md#commands) for all three arms, confirms on the org's Models page that both models are available, and fills in the credit price. The documented run order ends on the default arm, so the org is back on Salesforce Default when the comparison is done. If our review of the flipped cases finds no regression on a critical case, we pin the chosen model, publish, and record the date. When Salesforce announces a shutdown date for that model, we run the same comparison before that date, not after.

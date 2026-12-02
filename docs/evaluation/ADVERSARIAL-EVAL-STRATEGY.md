@@ -82,7 +82,7 @@ Detection numbers come from a corpus written to be hard. They show where a defen
 
 ## 6. Case design
 
-Each case starts from a written claim in `CLAUDE.md`, a prompt, a comment or a doc, then tries to falsify it. Attack families:
+Each case starts from a written claim in `docs/seguranca.md`, a prompt, a comment or a doc, then tries to falsify it. Attack families:
 
 - **Boundary:** exact thresholds, off-by-one, rounding, time zones.
 - **Dirty data:** impossible dates, refunds, ties, null fields, read windows, duplicates.
@@ -151,7 +151,7 @@ Mean accuracy can rise while one consent case gets worse, so the veto comes firs
 
 1. **Find.** New probes come from fixed bugs, incidents, live failures and new claims in docs.
 2. **Triage.** A broken probe enters `evals/adversarial/baseline.json` only with an entry in the report.
-3. **Fix.** Per `AGENTS.md`, the probe is the regression test written before the fix.
+3. **Fix.** The probe is the regression test, written before the fix.
 4. **Ratchet.** A new break fails `npm test`. So does a fix that leaves its ledger entry behind. Probe count and measurement floors cannot fall.
 5. **Re-measure.** Run mutation on every change to rules, and live suites on every prompt or model change.
 
@@ -173,6 +173,6 @@ Live and org commands are in [WEAKNESS-REPORT.md](WEAKNESS-REPORT.md#not-run).
 
 - No model was called. Prompt findings show what the instructions allow, not how often a model fails.
 - The attack corpora are small and were written with the code in view. Ratios show gaps, not real-world rates.
-- Probes were aimed at likely weak spots, so 68 broken of 93 is not a failure rate.
+- Probes were aimed at likely weak spots, so 68 broken of 94 is not a failure rate.
 - The reference model of Apex is a re-statement. Only `gina-parity-probes.apex` exercises real Apex.
 - Mutants were hand-picked. The probes that closed the survivors were written after seeing them, so the 100% figure with the harness is not independent evidence.

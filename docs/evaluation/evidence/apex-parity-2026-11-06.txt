@@ -1,6 +1,7 @@
 # GinaRules.evaluate in org gina-dev, run 2026-11-06 with sf apex run (no DML, no SOQL).
-# Format: case|classification|recommendedAction|ratio. The org build may predate this branch; evaluate() is unchanged by PR 12.
-GINA_PARITY rows with docs/evaluation/WEAKNESS-REPORT.md.
+# Format: case|classification|recommendedAction|ratio. Compare with the Apex parity table in docs/evaluation/WEAKNESS-REPORT.md.
+# Recorded before the W-2 fix on main: ignored_new_customer and ignored_oneoff show the old order (single-day branch first).
+# GinaRules.evaluate now returns dormant for both; rerun salesforce/scripts/apex/gina-parity-probes.apex to refresh.
 ignored_new_customer|new_customer|friendly_nudge|null
 ignored_oneoff|oneoff_delayed|friendly_nudge|null
 ignored_exact_3|dormant|dormancy_rest|1.00

@@ -1,12 +1,12 @@
 # Gina Agent: Adversarial Weakness Report
 
-First run: 2026-11-06. Re-run on `main` after PR 12 and PR 13 merged: 2026-12-02. W-2 (the 3-ignored rule before the single-day branch) is fixed on `main` in both runtimes and is no longer listed; its probes now hold and act as regression tests.
+First run: 2026-11-06. Re-run on `main`, after the unread opt-out fix and the dependency update merged: 2026-12-02. W-2 (the 3-ignored rule before the single-day branch) is fixed on `main` in both runtimes and is no longer listed; its probes now hold and act as regression tests.
 Strategy: [ADVERSARIAL-EVAL-STRATEGY.md](ADVERSARIAL-EVAL-STRATEGY.md). Raw evidence: [evidence/](evidence/).
 
 ## Summary
 
 - **No S1 defect was found.** No tested path contacts a customer against consent, and the five S1 probes held. The deterministic core is sound where it was tested. Live model behavior was not tested.
-- **16 S2 probes broke**, grouped into the findings below. The most serious is a consent gap: the opt-out rule from PR 12 does not reach the HubSpot adapter.
+- **16 S2 probes broke**, grouped into the findings below. The most serious is a consent gap: the rule that an unread opt-out is not permission does not reach the HubSpot adapter.
 - **There is no RAG layer.** Product facts are static prompt text, and that text contradicts itself on claims its own guardrails forbid.
 - **The 100% results are weaker than they look.** The 47-case suite catches 14 of 26 broken rules (54%), and all existing suites together catch 20 of 26 (77%). `agent:report` passes a run that returned no scorer results.
 
@@ -21,14 +21,14 @@ Of the 68 broken probes, 36 executed real code, 30 are static and 2 used the ref
 
 ## S2 findings
 
-### W-1 HubSpot adapter bypasses the PR 12 opt-out rule
+### W-1 HubSpot adapter bypasses the unread opt-out rule
 
-An absent `hs_email_optout` is read as "not opted out". `importHubSpotDataset` then writes a real boolean into `HasOptedOutOfEmail`, so the `typeof` check added by PR 12 cannot fire.
+An absent `hs_email_optout` is read as "not opted out". `importHubSpotDataset` then writes a real boolean into `HasOptedOutOfEmail`, so the `typeof` check that treats an unread opt-out as `missing` cannot fire.
 
 - **Evidence:** `executed`. A contact with `gina_whatsapp_consent=granted` and no opt-out property gets `consent=granted` and the task `aprovar boas-vindas`.
 - **Where:** `src/integrations/hubspot/toGina.ts:158`, probe `tool-unread-optout-fails-closed-hubspot`.
 - **Impact:** A customer who may have opted out enters the owner's action queue. Nothing is sent, because a human approves.
-- **Fix:** Resolve to `missing` unless the opt-out property was read, and pass `null` through. Best shipped with PR 12.
+- **Fix:** Resolve to `missing` unless the opt-out property was read, and pass `null` through, the same way the Salesforce path does.
 
 ### W-3 Consent fails open outside Apex
 
@@ -180,7 +180,7 @@ Grouped from 14 probes; ids are in the ledger:
 These attacks failed, which is evidence for the design:
 
 - Revoked consent beats VIP, and dormancy beats VIP.
-- PR 12: an unread opt-out fails closed in Node, and the rule is present in Apex source. Unicode tags are stripped.
+- An unread opt-out fails closed in Node, and the rule is present in Apex source. Unicode tags are stripped.
 - No task without granted consent, and `buildOwnerTask` refuses alone even if the engine regresses.
 - Conflicting CSV consent resolves to the most restrictive value.
 - Crafted contact ids cannot reach SOQL.
@@ -192,7 +192,7 @@ These attacks failed, which is evidence for the design:
 
 ## Apex parity evidence
 
-`sf apex run` on `gina-dev`, with no DML and no SOQL. The org build may predate this branch; `evaluate()` is unchanged by PR 12.
+`sf apex run` on `gina-dev`, with no DML and no SOQL. The run predates the W-2 fix on `main`, which moved the ignored-contacts check above the single-day branch, so the first two rows show the old order. The reference model in `evals/adversarial/apexReferenceModel.ts` follows the current order, and the probe `parity-ignored-contacts` checks it against TypeScript.
 
 | Case | Real Apex | TypeScript | Agree |
 |---|---|---|---|
@@ -216,7 +216,7 @@ These attacks failed, which is evidence for the design:
 | Runtime availability of the candidate models in `gina-dev` | Compile cannot prove it | Setup, Models page, then publish and preview |
 | Record injection against a live model | Needs a hostile seeded contact | Add to the seed, run the analyze action |
 | Task race, governor limits, heap at scale | Needs concurrent load and volume data | Scratch org |
-| PR 12 Apex behavior in an org | Not deployed by this work | Deploy, then run a user without opt-out field access |
+| Unread opt-out rule in Apex, in an org | Not deployed by this work | Deploy, then run a user without opt-out field access |
 | Current recorded baseline | The last live run is from 2026-10-19 | Rerun `GinaPresalesSDR` |
 
 Live run, from `salesforce/`. The first command writes a test definition to the org:
