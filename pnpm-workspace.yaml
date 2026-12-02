@@ -8,3 +8,8 @@ allowBuilds:
   '@google/genai': false
   # postinstall only prints a version notice. Explicitly denied.
   protobufjs: false
+
+# ws < 8.23.0 is affected by GHSA-37g9-w4hg-h9qr and arrives transitively through @google/genai.
+# Remove once @google/genai depends on a patched ws.
+overrides:
+  ws: ^8.23.0
