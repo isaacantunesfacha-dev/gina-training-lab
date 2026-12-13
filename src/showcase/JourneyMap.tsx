@@ -2,7 +2,7 @@ import React from 'react';
 import { Activity, ArrowRight, FileSpreadsheet, ShieldAlert } from 'lucide-react';
 import type { Lang } from '../welcome/analyzeSignup';
 
-export type DemoTab = 'seismograph' | 'arena' | 'csv' | 'welcome' | 'rhythm';
+export type DemoTab = 'tests' | 'seismograph' | 'arena' | 'csv' | 'welcome' | 'rhythm';
 
 /** Os modos da Gina, os mesmos do case no Behance. */
 type Mode = 'intake' | 'organize' | 'connect' | 'complete';
@@ -21,6 +21,7 @@ const TEXT = {
   pt: {
     mode: { intake: 'Receber', organize: 'Organizar', connect: 'Conectar', complete: 'Concluir' } as Record<Mode, string>,
     demo: {
+      tests: 'Ver testes',
       seismograph: 'Abrir Sismógrafo de Ritmo',
       arena: 'Tentar enganar a Gina',
       csv: 'Testar com CSV local',
@@ -32,7 +33,7 @@ const TEXT = {
       ['Cadastro', 'Alguém se cadastra no site, no balcão ou pelo Instagram.'],
       ['Prova de consentimento', 'Quando aceitou, qual texto e por qual canal. Sem prova — ou sob ataque — ninguém recebe nada.'],
       ['Relatório do cadastro', 'Nome, WhatsApp, e-mail e cadastro repetido: o que falta, a Gina aponta.'],
-      ['Boas-vindas', 'A mensagem sai no canal que a pessoa autorizou, depois da revisão do time.'],
+      ['Boas-vindas', 'A equipe revisa um rascunho para o canal autorizado pela pessoa.'],
       ['Fila local sem CRM caro', 'Solte sua planilha CSV no navegador (0 KB na rede) e saia com a fila priorizada do dono.'],
       ['Ritmo de recompra', 'Mediana por cliente: em dia (silêncio), janela exata (1.5x–3.0x), VIP pessoal ou descanso de 90 dias.'],
     ],
@@ -40,11 +41,11 @@ const TEXT = {
     eyebrow: 'Gina Intell · CRM Determinístico & Governança',
     title: 'O agente de CRM que sabe quando ficar quieto.',
     intro:
-      'Enquanto o mercado automatiza spam, a Gina usa matemática determinística para decidir quem realmente precisa de atenção hoje. A IA só explica o porquê — e não tem nem permissão técnica para enviar uma mensagem sem o seu time.',
+      'A Gina compara o histórico de compras com as permissões de cada cliente. Quando alguém precisa de atenção, a equipe recebe uma sugestão para revisar. A Gina não envia mensagens.',
     proofs: [
       ['0', 'mensagens autônomas (por arquitetura)'],
-      ['10', 'estágios determinísticos · TS ≡ Apex'],
-      ['0 KB', 'enviados pela rede nesta vitrine'],
+      ['10', 'etapas de decisão'],
+      ['0 KB', 'de dados do CSV enviados ao servidor'],
     ],
     ctaPrimary: 'Explorar Sismógrafo de Ritmo',
     ctaArena: 'Tentar enganar a Gina',
@@ -57,6 +58,7 @@ const TEXT = {
   en: {
     mode: { intake: 'Receive', organize: 'Organize', connect: 'Connect', complete: 'Complete' } as Record<Mode, string>,
     demo: {
+      tests: 'View tests',
       seismograph: 'Open Rhythm Seismograph',
       arena: 'Try to trick Gina',
       csv: 'Test with local CSV',
@@ -68,7 +70,7 @@ const TEXT = {
       ['Signup', 'Someone signs up on your site, at the counter or through Instagram.'],
       ['Proof of consent', 'When they opted in, what they agreed to and on which channel. No proof — or under attack — zero contact.'],
       ['Signup report', "Name, WhatsApp, email and duplicate records: whatever's missing, Gina flags it."],
-      ['Welcome', 'The message goes out on the channel they allowed, after your team reviews it.'],
+      ['Welcome', 'The team reviews a draft for a channel the customer approved.'],
       ['Zero-upload CSV queue', 'Drop a purchase CSV in your browser (0 KB sent over the network) and get a prioritized owner queue.'],
       ['Repeat-purchase rhythm', 'Per-customer median cadence: on track (silence), exact window (1.5x–3.0x), personal VIP or 90-day rest.'],
     ],
@@ -76,11 +78,11 @@ const TEXT = {
     eyebrow: 'Gina Intell · Deterministic CRM & Governance',
     title: 'The CRM agent that knows when to stay quiet.',
     intro:
-      'While most AI agents automate spam, Gina uses deterministic math to decide who actually needs human attention today. AI only explains why — and has zero technical capability to message a customer without your team.',
+      'Gina checks purchase history and contact preferences. When a customer needs attention, the team gets a suggestion to review. Gina never sends messages.',
     proofs: [
       ['0', 'autonomous customer messages (by design)'],
-      ['10', 'deterministic stages · TS ≡ Apex'],
-      ['0 KB', 'sent over the network in this showcase'],
+      ['10', 'decision stages'],
+      ['0 KB', 'of CSV data uploaded'],
     ],
     ctaPrimary: 'Explore Rhythm Seismograph',
     ctaArena: 'Try to trick Gina',
@@ -110,12 +112,12 @@ export const JourneyMap: React.FC<{ lang: Lang; onOpenDemo: (tab: DemoTab) => vo
         />
         <div className="space-y-4 min-w-0">
           <p className="text-xs font-bold uppercase tracking-widest text-[#d4efbe]">{t.eyebrow}</p>
-          <h1
+          <h2
             id="jornada-titulo"
             className="font-['Bagel_Fat_One'] text-3xl sm:text-4xl md:text-5xl leading-[1.08] tracking-tight text-balance"
           >
             {t.title}
-          </h1>
+          </h2>
           <p className="text-sm md:text-base text-[#e4f5d6] max-w-2xl leading-relaxed">{t.intro}</p>
 
           {/* Direct Launch Buttons for the 3 Signature Labs */}

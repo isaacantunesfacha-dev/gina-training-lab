@@ -131,3 +131,28 @@ export function createSalesforceTaskWriter(connection: SalesforceConnection) {
     },
   };
 }
+
+export async function ensureOpenGinaTask(
+  writer: Pick<ReturnType<typeof createSalesforceTaskWriter>, 'findOpenGinaTask' | 'createTask'>,
+  task: OwnerTask,
+  pending: Map<string, Promise<string>>
+): Promise<{ id: string; created: boolean }> {
+  // Os primeiros 15 caracteres identificam o contato nas duas formas do ID.
+  const key = task.WhoId.slice(0, 15);
+  const inFlight = pending.get(key);
+  if (inFlight) return { id: await inFlight, created: false };
+
+  let created = false;
+  const operation = (async () => {
+    const existing = await writer.findOpenGinaTask(task.WhoId);
+    if (existing) return existing;
+    created = true;
+    return writer.createTask(task);
+  })();
+  pending.set(key, operation);
+  try {
+    return { id: await operation, created };
+  } finally {
+    if (pending.get(key) === operation) pending.delete(key);
+  }
+}

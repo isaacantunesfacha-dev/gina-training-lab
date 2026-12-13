@@ -1,18 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { Activity, Cloud, FileSpreadsheet, ShieldAlert, Sparkles } from 'lucide-react';
+import { Activity, FlaskConical, Cloud, FileSpreadsheet, ShieldAlert, Sparkles } from 'lucide-react';
 import { SalesforceView } from '../components/SalesforceView';
 import { WelcomeView } from '../components/WelcomeView';
 import { AdversarialArena } from './AdversarialArena';
 import { ContactCta } from './ContactCta';
 import { CsvDropLab } from './CsvDropLab';
 import { DemoTab, JourneyMap } from './JourneyMap';
+import { ReviewLab } from './ReviewLab';
 import { RhythmSeismograph } from './RhythmSeismograph';
 import type { Lang } from '../welcome/analyzeSignup';
 
-const TAB_ORDER: DemoTab[] = ['seismograph', 'arena', 'csv', 'welcome', 'rhythm'];
+const TAB_ORDER: DemoTab[] = ['tests', 'seismograph', 'arena', 'csv', 'welcome', 'rhythm'];
 
 const TAB_ICONS: Record<DemoTab, React.FC<{ className?: string; 'aria-hidden'?: boolean }>> = {
+  tests: FlaskConical,
   seismograph: Activity,
   arena: ShieldAlert,
   csv: FileSpreadsheet,
@@ -23,6 +25,7 @@ const TAB_ICONS: Record<DemoTab, React.FC<{ className?: string; 'aria-hidden'?: 
 const TEXT = {
   pt: {
     tabs: {
+      tests: 'Testes',
       seismograph: 'Sismógrafo',
       arena: 'Tente enganar',
       csv: 'CSV local',
@@ -35,10 +38,11 @@ const TEXT = {
     title: 'Gina Intell · O agente de CRM que sabe quando ficar quieto',
     copyright: '© 2026 Isaac Antunes. Personagem Gina, ilustrações e método Gina Intell: todos os direitos reservados.',
     privacy:
-      'Este site não usa cookies nem coleta dados pessoais: contamos só as visitas, de forma anônima e agregada. Os cálculos, ataques e CSVs rodam 100% no seu navegador.',
+      'Os testes e a leitura dos CSVs acontecem no seu navegador. A vitrine usa Vercel Web Analytics para estatísticas de visita.',
   },
   en: {
     tabs: {
+      tests: 'Tests',
       seismograph: 'Seismograph',
       arena: 'Try to trick',
       csv: 'Local CSV',
@@ -51,7 +55,7 @@ const TEXT = {
     title: 'Gina Intell · The CRM agent that knows when to stay quiet',
     copyright: '© 2026 Isaac Antunes. Gina character, illustrations and the Gina Intell method: all rights reserved.',
     privacy:
-      "This site doesn't use cookies or collect personal data: we only count visits, anonymously and in aggregate. All math, attack checks and CSV imports run 100% in your browser.",
+      "Tests and CSV processing run in your browser. This showcase uses Vercel Web Analytics for visit statistics.",
   },
 };
 
@@ -68,11 +72,11 @@ function initialLang(): Lang {
 }
 
 /**
- * Vitrine pública do método Gina Intell: manifesto, jornada do lead e 5 laboratórios
+ * Vitrine pública do método Gina Intell: manifesto, jornada do lead e 6 laboratórios
  * interativos 100% determinísticos no navegador (sem servidor, sem chaves, 0 KB enviados).
  */
 export default function ShowcaseApp() {
-  const [tab, setTab] = useState<DemoTab>('seismograph');
+  const [tab, setTab] = useState<DemoTab>('tests');
   const [lang, setLang] = useState<Lang>(initialLang);
   const t = TEXT[lang];
 
@@ -91,13 +95,13 @@ export default function ShowcaseApp() {
 
   const openDemo = (next: DemoTab) => {
     setTab(next);
-    demoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    demoRef.current?.scrollIntoView({ block: 'start' });
   };
 
   return (
     <div className="min-h-screen flex flex-col">
       <header className="sticky top-0 z-40 w-full bg-[#eef6e6]/92 backdrop-blur-md border-b border-[#061f16]/10 px-4 md:px-8 py-3">
-        <div className="max-w-[1360px] mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+        <div className="max-w-[1360px] mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -112,7 +116,7 @@ export default function ShowcaseApp() {
             </span>
           </button>
 
-          <nav className="flex flex-wrap items-center gap-1 md:gap-1.5 text-xs font-bold" aria-label={t.nav}>
+          <nav className="order-last lg:order-none flex w-full lg:w-auto overflow-x-auto items-center gap-1 md:gap-1.5 text-xs font-bold py-1" aria-label={t.nav}>
             {TAB_ORDER.map((id) => {
               const Icon = TAB_ICONS[id];
               const active = tab === id;
@@ -135,29 +139,26 @@ export default function ShowcaseApp() {
                 </button>
               );
             })}
-            <button
-              type="button"
-              onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')}
-              aria-label={t.switchTo}
-              title={t.switchTo}
-              className="ml-1 px-2.5 py-1.5 rounded-full border border-[#061f16]/15 text-[11px] font-bold tracking-wider text-[#061f16]/80 hover:border-[#1E6B2E] hover:text-[#1E6B2E] transition-colors cursor-pointer"
-            >
-              <span className={lang === 'pt' ? 'text-[#1E6B2E]' : 'opacity-50'}>PT</span>
-              <span className="opacity-40"> / </span>
-              <span className={lang === 'en' ? 'text-[#1E6B2E]' : 'opacity-50'}>EN</span>
-            </button>
           </nav>
+          <button
+            type="button"
+            onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')}
+            aria-label={t.switchTo}
+            title={t.switchTo}
+            className="ml-1 px-2.5 py-1.5 rounded-full border border-[#061f16]/15 text-[11px] font-bold tracking-wider text-[#061f16]/80 hover:border-[#1E6B2E] hover:text-[#1E6B2E] transition-colors cursor-pointer"
+          >
+            <span className={lang === 'pt' ? 'text-[#1E6B2E]' : 'opacity-50'}>PT</span>
+            <span className="opacity-40"> / </span>
+            <span className={lang === 'en' ? 'text-[#1E6B2E]' : 'opacity-50'}>EN</span>
+          </button>
         </div>
       </header>
 
       <main className="flex-1">
-        <div className="max-w-[1360px] mx-auto px-4 md:px-8 pt-6 md:pt-8">
-          <JourneyMap lang={lang} onOpenDemo={openDemo} />
-        </div>
-
         {/* scroll-mt: o cabeçalho fixo não cobre o início do laboratório */}
-        <div ref={demoRef} className="scroll-mt-20" key={tab}>
-          <div className="showcase-panel-enter">
+        <div ref={demoRef} className="scroll-mt-32 lg:scroll-mt-20">
+          <div hidden={tab !== 'tests'}><ReviewLab lang={lang} /></div>
+          <div key={tab} className="showcase-panel-enter">
             {tab === 'seismograph' && <RhythmSeismograph lang={lang} />}
             {tab === 'arena' && <AdversarialArena lang={lang} />}
             {tab === 'csv' && <CsvDropLab lang={lang} />}
@@ -166,7 +167,11 @@ export default function ShowcaseApp() {
           </div>
         </div>
 
-        <div className="max-w-[1360px] mx-auto px-4 md:px-8 pb-10">
+        <div className="max-w-[1360px] mx-auto px-4 md:px-8 pt-6 md:pt-8">
+          <JourneyMap lang={lang} onOpenDemo={openDemo} />
+        </div>
+
+        <div className="max-w-[1360px] mx-auto px-4 md:px-8 py-10">
           <ContactCta lang={lang} />
         </div>
       </main>

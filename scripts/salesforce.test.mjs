@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createSalesforceReader, createSalesforceTaskWriter, isContactId } from '../src/integrations/salesforce/client.ts';
+import { createSalesforceReader, createSalesforceTaskWriter, ensureOpenGinaTask, isContactId } from '../src/integrations/salesforce/client.ts';
 import { buildOwnerTask } from '../src/integrations/salesforce/ownerTask.ts';
 import { DEMO_CONTACTS, DEMO_ORDERS, DEMO_TODAY } from '../src/integrations/salesforce/demoData.ts';
 import { buildGinaCustomers, readConsent } from '../src/integrations/salesforce/toGina.ts';
@@ -210,4 +210,45 @@ test('task writer refuses ids that are not contacts (no SOQL injection)', async 
     await assert.rejects(writer.findOpenGinaTask(bad), /inválido/);
   }
   assert.equal(calls.length, 0);
+});
+
+test('concurrent Gina task requests share one lookup and create across writers and 15/18-char ids', async () => {
+  const contact15 = '003gK000017SVag';
+  const contact18 = '003gK000017SVagQAG';
+  const { impl: fetch1, calls: calls1 } = fakeFetch([
+    { totalSize: 0, done: true, records: [] },
+    { id: '00TgK000001abcdQAA', success: true },
+  ]);
+  const { impl: fetch2, calls: calls2 } = fakeFetch([]);
+  const writer1 = createSalesforceTaskWriter({ instanceUrl: INSTANCE, accessToken: 't', fetchImpl: fetch1 });
+  const writer2 = createSalesforceTaskWriter({ instanceUrl: INSTANCE, accessToken: 't', fetchImpl: fetch2 });
+  const pending = new Map();
+  const task = { WhoId: contact15, Subject: 'Gina: teste', Description: 'x', ActivityDate: '2026-10-10', Priority: 'Normal', Status: 'Not Started' };
+
+  const [first, second] = await Promise.all([
+    ensureOpenGinaTask(writer1, task, pending),
+    ensureOpenGinaTask(writer2, { ...task, WhoId: contact18 }, pending),
+  ]);
+
+  assert.deepEqual(first, { id: '00TgK000001abcdQAA', created: true });
+  assert.deepEqual(second, { id: first.id, created: false });
+  assert.deepEqual(calls1.map(call => call.init.method), ['GET', 'POST']);
+  assert.equal(calls2.length, 0);
+  assert.equal(pending.size, 0);
+});
+
+test('failed task creation clears pending so retry finds the open task without another POST', async () => {
+  const contactId = '003gK000017SVagQAG';
+  const { impl, calls } = fakeFetch([
+    { totalSize: 0, done: true, records: [] },
+    null, // O servidor respondeu com erro, mas a tarefa foi gravada.
+    { totalSize: 1, done: true, records: [{ Id: '00TgK000001abcdQAA' }] },
+  ]);
+  const writer = createSalesforceTaskWriter({ instanceUrl: INSTANCE, accessToken: 't', fetchImpl: impl });
+  const pending = new Map();
+  const task = { WhoId: contactId, Subject: 'Gina: teste', Description: 'x', ActivityDate: '2026-10-10', Priority: 'Normal', Status: 'Not Started' };
+
+  await assert.rejects(ensureOpenGinaTask(writer, task, pending));
+  assert.deepEqual(await ensureOpenGinaTask(writer, task, pending), { id: '00TgK000001abcdQAA', created: false });
+  assert.deepEqual(calls.map(call => call.init.method), ['GET', 'POST', 'GET']);
 });

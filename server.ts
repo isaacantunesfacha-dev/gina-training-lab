@@ -11,7 +11,7 @@ import {
 } from './src/utils/contextEngineering';
 import { COMPOUND_CHALLENGES } from './src/data/challengesFixtures';
 import { SCENARIOS } from './src/data/scenarios';
-import { createSalesforceReader, createSalesforceTaskWriter, isContactId } from './src/integrations/salesforce/client';
+import { createSalesforceReader, createSalesforceTaskWriter, ensureOpenGinaTask, isContactId } from './src/integrations/salesforce/client';
 import { buildOwnerTask } from './src/integrations/salesforce/ownerTask';
 import { DEMO_CONTACTS, DEMO_ORDERS, DEMO_TODAY } from './src/integrations/salesforce/demoData';
 import { buildGinaCustomers } from './src/integrations/salesforce/toGina';
@@ -511,6 +511,9 @@ app.get('/api/salesforce/customers', async (req: Request, res: Response) => {
   }
 });
 
+// Este processo usa uma única org. Solicitações simultâneas compartilham a mesma escrita.
+const pendingGinaTasks = new Map<string, Promise<string>>();
+
 // Cria a tarefa para o dono aprovar. A tela só manda o id do contato: a decisão
 // é recalculada aqui, a partir da org, e só as decisões que pedem ação viram tarefa.
 app.post('/api/salesforce/tasks', async (req: Request, res: Response) => {
@@ -549,11 +552,8 @@ app.post('/api/salesforce/tasks', async (req: Request, res: Response) => {
     const task = buildOwnerTask(customer, today);
     if (!task) return res.status(409).json(NO_TASK);
 
-    const existing = await writer.findOpenGinaTask(contactId);
-    if (existing) return res.json({ created: false, id: existing, url: writer.taskUrl(existing), task });
-
-    const id = await writer.createTask(task);
-    return res.json({ created: true, id, url: writer.taskUrl(id), task });
+    const result = await ensureOpenGinaTask(writer, task, pendingGinaTasks);
+    return res.json({ ...result, url: writer.taskUrl(result.id), task });
   } catch (error: any) {
     console.error('Erro ao criar tarefa na Salesforce:', error?.message);
     return res.status(502).json({ code: 'salesforce_error', error: error?.message || 'Falha ao criar a tarefa.' });

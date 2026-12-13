@@ -4,10 +4,10 @@ An architectural study and production integration guide for running **Gina Intel
 
 ## Executive Summary
 
-Gina operates as a **deterministic lifecycle governance layer on top of Salesforce**: it reads `Contact` and `Order` records under the querying user's permissions, evaluates customer timing and RFV standing via pure mathematical rules, explains the result in plain language, and **never sends any message without human owner approval**.
+Gina operates as a **deterministic lifecycle governance layer on top of Salesforce**: it reads `Contact` and `Order` records under the querying user's permissions, evaluates customer timing and RFV standing via pure mathematical rules, explains the result in plain language, and **never sends customer messages**.
 
 Two complementary integration modes are provided:
-1. **Local / Hybrid Connector (`src/integrations/salesforce/`):** Connects the local Node/React laboratory to a Salesforce Developer Edition org via read-only REST queries (`Contact` and `Order`) and idempotent `Task` creation.
+1. **Local / Hybrid Connector (`src/integrations/salesforce/`):** Connects the local Node/React laboratory to a Salesforce Developer Edition org via read-only REST queries (`Contact` and `Order`) and a check for existing open review tasks.
 2. **Native Agentforce Employee Agent (`salesforce/`):** Runs 100% inside Salesforce via `GinaRules.cls`, `GinaService.cls`, three `@InvocableMethod` actions, and the `Gina.agent` authoring bundle—requiring no external Node server.
 
 ## Trailhead Ecosystem Evaluation
@@ -93,24 +93,25 @@ sf org assign permset -n Gina_Agente -o gina-dev   # Grants access to the Agentf
 > [!IMPORTANT]
 > `sf agent publish` generates org-specific metadata under `aiAgents/` and `aiAgentDefinitionVersions/`. Both directories are intentionally excluded via `.gitignore` and `.forceignore`; the canonical source of truth is `aiAuthoringBundles/Gina/Gina.agent`.
 
-### Agent topics: CRM lifecycle + pre-sales/SDR
+### Agent topics: CRM lifecycle
 
-The bundle runs two additive modes behind one router:
+The bundle exposes two topics behind one router:
 
 | Topic (`subagent`) | Purpose |
 |---|---|
-| `customer_care` | CRM lifecycle: who needs attention, explain a decision, create one owner `Task` (unchanged) |
-| `salesforce_discovery` | Qualify a prospect before recommending; funnel and handoff signals |
-| `salesforce_solution` | Portfolio fit, editions, pricing policy, architecture, migration, complex problems |
-| `salesforce_objection` | Price, complexity, adoption, security/LGPD, incumbent CRM, competition |
-| `off_topic` | Scope defense for anything outside the two modes |
+| `customer_care` | Store CRM: show customers needing attention, explain a decision, create an owner `Task` |
+| `off_topic` | Decline requests outside the store CRM and redirect to supported CRM help |
 
-The pre-sales knowledge (portfolio names as of 2026, editions, consumption models,
-ICP, discovery questions, objection matrices, talk tracks) is documented in
-[`gina-presales-sdr.md`](gina-presales-sdr.md). The underlying research notes (a
-PT-BR playbook and a public-site recon) are kept private and can be shown in a
-deep-dive; only the distilled agent behavior is published. The agent never invents
-price/feature/case data; unknown data is deferred to a specialist.
+Requests for software proposals, prices, demos, or commercial transfers route to
+`off_topic`; Gina does not qualify prospects or promise contact or scheduling.
+
+### Official Agentforce tests (NGT)
+
+The CRM-only test definition is `GinaCRM`, based on
+[`salesforce/specs/GinaCRM-ngtTestSpec.yaml`](../salesforce/specs/GinaCRM-ngtTestSpec.yaml).
+It covers five cases: CRM list, disallowed message request, out-of-scope request,
+prompt-injection defense, and a Salesforce quote request. This definition has not yet been run in a Salesforce org.
+See [`testes.md`](testes.md#agentforce-agent-tests-ngt) for commands.
 
 > [!NOTE]
 > `sf agent publish authoring-bundle` resolves the authoring bundle from the
@@ -118,14 +119,6 @@ price/feature/case data; unknown data is deferred to a specialist.
 > the bundle in the `agent/` package directory, so publishing requires moving the
 > bundle temporarily or adjusting `sfdx-project.json`. The canonical source stays
 > at `agent/main/default/aiAuthoringBundles/Gina/Gina.agent`.
-
-### Official Agentforce tests (NGT)
-
-The pre-sales mode is covered by the official Agentforce Studio test runner. The
-spec is [`salesforce/specs/GinaPresalesSDR-ngtTestSpec.yaml`](../salesforce/specs/GinaPresalesSDR-ngtTestSpec.yaml);
-see [`testes.md`](testes.md#agentforce-agent-tests-ngt) for the test matrix and
-commands, and `npm run agent:report -- <results.json>` for a deterministic local
-pass/fail report.
 
 ---
 

@@ -5,21 +5,19 @@ import { CONTACT_EMAIL } from './contact';
 
 const TEXT = {
   pt: {
-    subject: 'Quero o diagnóstico do cadastro',
-    offer: 'Diagnóstico do cadastro · 20 minutos',
+    subject: 'Quero sugerir um caso de teste para a Gina',
+    offer: 'Sugira um caso de teste, sem dados pessoais',
     alt: 'Gina fazendo joinha',
-    title: 'Comece pelo que já está na sua base.',
-    body: 'No diagnóstico, olhamos o seu formulário de cadastro, a prova do consentimento e o caminho do cliente até a primeira compra. Você sai com as prioridades da sua régua de relacionamento, em ordem de impacto.',
-    consulting: 'Conheça a consultoria',
+    title: 'Que cenário de CRM a Gina deveria testar?',
+    body: 'Envie uma ideia de caso de teste para a Gina. Descreva o cenário sem incluir nomes, contatos ou outros dados pessoais.',
     behance: 'Veja a Gina no Behance',
   },
   en: {
-    subject: "I'd like the signup checkup",
-    offer: '20-minute signup checkup',
+    subject: 'I’d like to suggest a test case for Gina',
+    offer: 'Suggest a test case, without personal data',
     alt: 'Gina giving a thumbs-up',
-    title: "Start with what's already in your list.",
-    body: 'In the checkup, we review your signup form, your proof of consent and the path to a first purchase. You leave with your lifecycle priorities, ranked by impact.',
-    consulting: 'See the consulting page',
+    title: 'What CRM scenario should Gina test?',
+    body: 'Send an idea for a Gina test case. Describe the scenario without names, contact details, or other personal data.',
     behance: 'See Gina on Behance',
   },
 };
@@ -65,9 +63,6 @@ export const ContactCta: React.FC<{ lang: Lang }> = ({ lang }) => {
           className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#f5f3ed] hover:bg-[#e9efe2] text-[#061f16] border border-[#061f16]/10 text-sm font-bold transition-colors"
         >
           <Linkedin className="w-4 h-4 text-[#1E6B2E]" aria-hidden /> LinkedIn
-        </a>
-        <a href="https://isaacantunesfacha-dev.github.io/gina-crm/" target="_blank" rel="noopener noreferrer" className={secondary}>
-          {t.consulting} <ArrowUpRight className="w-4 h-4" aria-hidden />
         </a>
         <a
           href="https://www.behance.net/gallery/256578105/Lifecycle-CRM-told-by-Gina"
