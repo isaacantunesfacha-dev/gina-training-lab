@@ -11,10 +11,9 @@ import {
 } from './src/utils/contextEngineering';
 import { COMPOUND_CHALLENGES } from './src/data/challengesFixtures';
 import { SCENARIOS } from './src/data/scenarios';
-import { createSalesforceReader, createSalesforceTaskWriter, ensureOpenGinaTask, isContactId } from './src/integrations/salesforce/client';
-import { buildOwnerTask } from './src/integrations/salesforce/ownerTask';
-import { DEMO_CONTACTS, DEMO_ORDERS, DEMO_TODAY } from './src/integrations/salesforce/demoData';
-import { buildGinaCustomers } from './src/integrations/salesforce/toGina';
+import { createSalesforceServerGateway } from './src/adapters/salesforceServerGateway';
+import { listCrmCustomers } from './src/application/useCases/listCrmCustomers';
+import { createOwnerTask } from './src/application/useCases/createOwnerTask';
 import { buildEvaluatorMessage, buildGinaScenarioMessage, EVALUATOR_SYSTEM_PROMPT, GINA_SYSTEM_PROMPT } from './src/utils/ginaPrompts';
 
 const findScenario = (id: unknown) => SCENARIOS.find((s) => s.id === id);
@@ -471,93 +470,34 @@ app.get('/api/health', (_req: Request, res: Response) => {
   });
 });
 
-// Gina na Salesforce: só leitura. "demo" usa a base fictícia; "org" lê a org configurada em .env.local.
-const salesforceConfigured = () =>
-  Boolean(process.env.SALESFORCE_INSTANCE_URL && process.env.SALESFORCE_ACCESS_TOKEN);
+// Composition root for Salesforce read/write ports (Clean Architecture boundary).
+const salesforceGateway = createSalesforceServerGateway();
+const salesforceConfigured = () => salesforceGateway.liveReader.isConfigured();
 
 app.get('/api/salesforce/customers', async (req: Request, res: Response) => {
   const source = req.query.source === 'org' ? 'org' : 'demo';
-  try {
-    if (source === 'demo') {
-      return res.json({
-        source,
-        referenceDate: DEMO_TODAY.toISOString().slice(0, 10),
-        customers: buildGinaCustomers(DEMO_CONTACTS, DEMO_ORDERS, DEMO_TODAY),
-      });
+  const result = await listCrmCustomers({ source }, salesforceGateway);
+  if (!result.ok) {
+    if (result.status >= 500 && result.code === 'salesforce_error') {
+      console.error('Erro ao ler a Salesforce:', result.error);
     }
-
-    if (!salesforceConfigured()) {
-      return res.status(503).json({
-        code: 'salesforce_not_configured',
-        error: 'Salesforce não configurada: preencha SALESFORCE_INSTANCE_URL e SALESFORCE_ACCESS_TOKEN em .env.local e reinicie o servidor.',
-      });
-    }
-
-    const reader = createSalesforceReader({
-      instanceUrl: process.env.SALESFORCE_INSTANCE_URL!,
-      accessToken: process.env.SALESFORCE_ACCESS_TOKEN!,
-      apiVersion: process.env.SALESFORCE_API_VERSION || undefined,
-    });
-    const today = new Date();
-    const [contacts, orders] = await Promise.all([reader.listContacts(), reader.listOrders()]);
-    return res.json({
-      source,
-      referenceDate: today.toISOString().slice(0, 10),
-      customers: buildGinaCustomers(contacts, orders, today),
-    });
-  } catch (error: any) {
-    console.error('Erro ao ler a Salesforce:', error?.message);
-    return res.status(502).json({ code: 'salesforce_error', error: error?.message || 'Falha ao ler a Salesforce.' });
+    return res.status(result.status).json({ code: result.code, error: result.error });
   }
+  return res.json(result.data);
 });
 
-// Este processo usa uma única org. Solicitações simultâneas compartilham a mesma escrita.
-const pendingGinaTasks = new Map<string, Promise<string>>();
-
 // Cria a tarefa para o dono aprovar. A tela só manda o id do contato: a decisão
-// é recalculada aqui, a partir da org, e só as decisões que pedem ação viram tarefa.
+// é recalculada no caso de uso, a partir da org, e só decisões que pedem ação viram tarefa.
 app.post('/api/salesforce/tasks', async (req: Request, res: Response) => {
   const source = req.body?.source === 'org' ? 'org' : 'demo';
-  const contactId = req.body?.contactId;
-  const NO_TASK = { code: 'no_task_needed', error: 'Esta decisão não pede ação do dono: nenhuma tarefa criada.' };
-
-  try {
-    if (source === 'demo') {
-      const customer = buildGinaCustomers(DEMO_CONTACTS, DEMO_ORDERS, DEMO_TODAY).find((c) => c.contactId === contactId);
-      if (!customer) return res.status(404).json({ code: 'contact_not_found', error: 'Contato não encontrado.' });
-      const task = buildOwnerTask(customer, DEMO_TODAY);
-      if (!task) return res.status(409).json(NO_TASK);
-      return res.json({ simulated: true, task });
+  const result = await createOwnerTask({ source, contactId: req.body?.contactId }, salesforceGateway);
+  if (!result.ok) {
+    if (result.status >= 500 && result.code === 'salesforce_error') {
+      console.error('Erro ao criar tarefa na Salesforce:', result.error);
     }
-
-    if (!salesforceConfigured()) {
-      return res.status(503).json({ code: 'salesforce_not_configured', error: 'Salesforce não configurada.' });
-    }
-    if (!isContactId(contactId)) {
-      return res.status(400).json({ code: 'invalid_contact', error: 'Id de contato inválido.' });
-    }
-
-    const connection = {
-      instanceUrl: process.env.SALESFORCE_INSTANCE_URL!,
-      accessToken: process.env.SALESFORCE_ACCESS_TOKEN!,
-      apiVersion: process.env.SALESFORCE_API_VERSION || undefined,
-    };
-    const reader = createSalesforceReader(connection);
-    const writer = createSalesforceTaskWriter(connection);
-    const today = new Date();
-    const [contacts, orders] = await Promise.all([reader.listContacts(), reader.listOrders()]);
-    const customer = buildGinaCustomers(contacts, orders, today).find((c) => c.contactId === contactId);
-    if (!customer) return res.status(404).json({ code: 'contact_not_found', error: 'Contato não encontrado na org.' });
-
-    const task = buildOwnerTask(customer, today);
-    if (!task) return res.status(409).json(NO_TASK);
-
-    const result = await ensureOpenGinaTask(writer, task, pendingGinaTasks);
-    return res.json({ ...result, url: writer.taskUrl(result.id), task });
-  } catch (error: any) {
-    console.error('Erro ao criar tarefa na Salesforce:', error?.message);
-    return res.status(502).json({ code: 'salesforce_error', error: error?.message || 'Falha ao criar a tarefa.' });
+    return res.status(result.status).json({ code: result.code, error: result.error });
   }
+  return res.json(result.data);
 });
 
 // IMPORTANTE: Isolamento Lógico de Testes - Purga qualquer tentativa de inclusão de gabarito.
