@@ -11,10 +11,13 @@ import { GinaCharacter } from './components/GinaCharacter';
 import { GinaSpeechBubble } from './components/GinaSpeechBubble';
 import { SCENARIOS } from './data/scenarios';
 import { Scenario, TrainingSession } from './types/crm';
-import { loadTrainingHistory } from './utils/storage';
+import { createLocalStorageHistoryRepository } from './adapters/localStorageHistoryRepository';
+import type { TrainingHistoryRepository } from './application/ports/clientGateway';
 import { ArrowRight, Sparkles, ShieldCheck } from 'lucide-react';
 
-export default function App() {
+const defaultHistoryRepo = createLocalStorageHistoryRepository();
+
+export default function App({ historyRepo = defaultHistoryRepo }: { historyRepo?: TrainingHistoryRepository } = {}) {
   const [currentTab, setCurrentTab] = useState<NavTab>('train');
   const [selectedScenario, setSelectedScenario] = useState<Scenario>(SCENARIOS[0]);
   const [savedSessions, setSavedSessions] = useState<TrainingSession[]>([]);
@@ -22,7 +25,7 @@ export default function App() {
 
   // Load history on mount
   const refreshHistory = () => {
-    setSavedSessions(loadTrainingHistory());
+    setSavedSessions(historyRepo.loadAll());
   };
 
   useEffect(() => {

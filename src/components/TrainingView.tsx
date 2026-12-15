@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Scenario, GinaStructuredResponse, RubricEvaluation } from '../types/crm';
+import type { TrainingClientPort } from '../application/ports/clientGateway';
+import { createHttpTrainingClient } from '../adapters/httpTrainingClient';
 import { GinaCharacter } from './GinaCharacter';
 import { GinaSpeechBubble } from './GinaSpeechBubble';
 import { ManualEvaluationModal } from './ManualEvaluationModal';
@@ -36,6 +38,7 @@ interface TrainingViewProps {
   selectedScenario: Scenario;
   onSelectScenario: (scenario: Scenario) => void;
   onSavedSession: () => void;
+  client?: TrainingClientPort;
 }
 
 export const TrainingView: React.FC<TrainingViewProps> = ({
@@ -43,7 +46,9 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
   selectedScenario,
   onSelectScenario,
   onSavedSession,
+  client,
 }) => {
+  const trainingClient = useMemo(() => client ?? createHttpTrainingClient(), [client]);
   const [mode, setMode] = useState<'gina' | 'practice'>('gina');
 
   // Gina Mode state
@@ -120,29 +125,14 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
     const timeoutId = setTimeout(() => controller.abort(), 25000);
 
     try {
-      const res = await fetch('/api/train/gina-response', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scenario: selectedScenario }),
-        signal: controller.signal,
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        if (errorData.code === 'ai_not_configured') setGinaAiOff(true);
-        throw new Error(errorData.error || errorData.details || `Erro do servidor (${res.status})`);
+      const result = await trainingClient.generateGinaResponse(selectedScenario, controller.signal);
+      if (!result.ok) {
+        if (result.error.code === 'ai_not_configured') setGinaAiOff(true);
+        setGinaError(result.error.message);
+        return;
       }
-
-      const data: GinaStructuredResponse = await res.json();
-      setGinaResponse(data);
+      setGinaResponse(result.data);
       showToast('Resposta da Gina gerada com sucesso.');
-    } catch (err: any) {
-      console.warn('Falha na chamada da API da Gina:', err);
-      if (err.name === 'AbortError') {
-        setGinaError('Tempo limite esgotado (timeout de 25s). A requisição foi cancelada.');
-      } else {
-        setGinaError(err.message || 'Serviço temporariamente indisponível.');
-      }
     } finally {
       clearTimeout(timeoutId);
       setIsGinaLoading(false);
@@ -182,33 +172,15 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
     const timeoutId = setTimeout(() => controller.abort(), 25000);
 
     try {
-      const res = await fetch('/api/train/evaluate-practice', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          scenario: selectedScenario,
-          userSubmission: userText,
-        }),
-        signal: controller.signal,
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        if (errorData.code === 'ai_not_configured') setEvalAiOff(true);
-        throw new Error(errorData.error || errorData.details || `Erro do servidor (${res.status})`);
+      const result = await trainingClient.evaluatePractice(selectedScenario, userText, controller.signal);
+      if (!result.ok) {
+        if (result.error.code === 'ai_not_configured') setEvalAiOff(true);
+        setEvalError(result.error.message);
+        return;
       }
-
-      const data: RubricEvaluation = await res.json();
-      setEvaluation(data);
+      setEvaluation(result.data);
       setRevealedCriteria(true); // Automatically reveal criteria upon completed evaluation
       showToast('Avaliação semântica concluída.');
-    } catch (err: any) {
-      console.warn('Falha na avaliação:', err);
-      if (err.name === 'AbortError') {
-        setEvalError('Tempo limite esgotado (timeout de 25s). Tente novamente.');
-      } else {
-        setEvalError(err.message || 'Serviço de avaliação indisponível no momento.');
-      }
     } finally {
       clearTimeout(timeoutId);
       setIsEvaluating(false);

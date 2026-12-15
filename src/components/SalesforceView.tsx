@@ -3,19 +3,15 @@ import { Cloud, Crown, Database, Lock, RefreshCw, ShieldCheck, AlertTriangle, Cl
 import { GinaCharacter } from './GinaCharacter';
 import type { GinaSalesforceCustomer } from '../integrations/salesforce/toGina';
 import { buildOwnerTask } from '../integrations/salesforce/ownerTask';
-import { buildGinaCustomers } from '../integrations/salesforce/toGina';
-import { DEMO_CONTACTS, DEMO_ORDERS, DEMO_TODAY } from '../integrations/salesforce/demoData';
 import type { GinaMood } from '../types/crm';
-import { ACTION_EN, CLASSIFICATION_EN, CONSENT_EN, consentSourceEn, explainEn, Lang, NUDGE_EN, taskSubjectEn, UI } from './salesforceViewText';
+import type { CrmCustomerSource } from '../application/ports/crmGateway';
+import type { CustomersResponseDto, SalesforceClientPort } from '../application/ports/clientGateway';
+import { createDemoSalesforceClient, createHttpSalesforceClient } from '../adapters/httpSalesforceClient';
+import { ACTION_EN, CLASSIFICATION_EN, CONSENT_EN, consentSourceEn, explainEn, Lang, NUDGE_EN, UI } from './salesforceViewText';
 
-type Source = 'demo' | 'org';
+type Source = CrmCustomerSource;
 type Action = GinaSalesforceCustomer['facts']['recommendedAction'];
-
-interface CustomersResponse {
-  source: Source;
-  referenceDate: string;
-  customers: GinaSalesforceCustomer[];
-}
+type CustomersResponse = CustomersResponseDto;
 
 const ACTION_INFO: Record<Action, { label: string; tone: string; mood: GinaMood; next: string }> = {
   no_message: {
@@ -154,19 +150,20 @@ const OwnerTaskButton: React.FC<{ state?: TaskState; onCreate: () => void; ui: (
   );
 };
 
-/** Demonstração calculada no navegador: as mesmas regras, sem servidor. */
-const localDemo = (): CustomersResponse => ({
-  source: 'demo',
-  referenceDate: DEMO_TODAY.toISOString().slice(0, 10),
-  customers: buildGinaCustomers(DEMO_CONTACTS, DEMO_ORDERS, DEMO_TODAY),
-});
-
 /**
- * @param demoOnly vitrine pública: só a demonstração, calculada no navegador,
- *   sem chamar o servidor e sem a opção de conectar uma org.
+ * Humble View: delegates customer loading and task creation to an injected SalesforceClientPort.
+ * @param demoOnly vitrine pública: usa o adaptador local de demonstração, sem chamar o servidor.
  */
-export const SalesforceView: React.FC<{ demoOnly?: boolean; lang?: Lang }> = ({ demoOnly = false, lang = 'pt' }) => {
+export const SalesforceView: React.FC<{
+  demoOnly?: boolean;
+  lang?: Lang;
+  client?: SalesforceClientPort;
+}> = ({ demoOnly = false, lang = 'pt', client }) => {
   const ui = UI[lang];
+  const gateway = useMemo(
+    () => client ?? (demoOnly ? createDemoSalesforceClient(lang) : createHttpSalesforceClient()),
+    [client, demoOnly, lang],
+  );
   const [source, setSource] = useState<Source>('demo');
   const [data, setData] = useState<CustomersResponse | null>(null);
   const [error, setError] = useState<{ code?: string; message: string } | null>(null);
@@ -175,59 +172,46 @@ export const SalesforceView: React.FC<{ demoOnly?: boolean; lang?: Lang }> = ({ 
   const [tasks, setTasks] = useState<Record<string, TaskState>>({});
 
   const createTask = async (contactId: string) => {
-    if (demoOnly) {
-      const customer = data?.customers.find((c) => c.contactId === contactId);
-      const task = customer && buildOwnerTask(customer, DEMO_TODAY);
-      const subject = task && customer && (lang === 'en' ? taskSubjectEn(customer) : task.Subject);
-      setTasks((prev) => ({ ...prev, [contactId]: { status: 'done', simulated: true, subject: subject || undefined } }));
-      return;
+    if (!demoOnly) {
+      setTasks((prev) => ({ ...prev, [contactId]: { status: 'loading' } }));
     }
-    setTasks((prev) => ({ ...prev, [contactId]: { status: 'loading' } }));
-    try {
-      const res = await fetch('/api/salesforce/tasks', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source, contactId }),
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || `Erro do servidor (${res.status})`);
+    const result = await gateway.createTask(source, contactId);
+    if (!result.ok) {
       setTasks((prev) => ({
         ...prev,
-        [contactId]: { status: 'done', simulated: body.simulated, created: body.created, url: body.url, subject: body.task?.Subject },
+        [contactId]: { status: 'error', message: result.error.message || 'Falha ao criar a tarefa.' },
       }));
-    } catch (err: any) {
-      setTasks((prev) => ({ ...prev, [contactId]: { status: 'error', message: err?.message || 'Falha ao criar a tarefa.' } }));
+      return;
     }
+    setTasks((prev) => ({
+      ...prev,
+      [contactId]: {
+        status: 'done',
+        simulated: result.data.simulated,
+        created: result.data.created,
+        url: result.data.url,
+        subject: result.data.subject,
+      },
+    }));
   };
 
   const load = async (target: Source) => {
     setError(null);
     setTasks({});
-    if (demoOnly) {
-      setData(localDemo());
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/salesforce/customers?source=${target}`);
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setData(null);
-        setError({ code: body.code, message: body.error || `Erro do servidor (${res.status})` });
-        return;
-      }
-      setData(body);
-    } catch (err: any) {
+    if (!demoOnly) setLoading(true);
+    const result = await gateway.loadCustomers(target);
+    if (!result.ok) {
       setData(null);
-      setError({ message: err?.message || 'Falha ao consultar o servidor.' });
-    } finally {
-      setLoading(false);
+      setError({ code: result.error.code, message: result.error.message });
+    } else {
+      setData(result.data);
     }
+    setLoading(false);
   };
 
   useEffect(() => {
     load(source);
-  }, [source]);
+  }, [source, gateway]);
 
   const summary = useMemo(() => {
     const counts = new Map<string, { label: string; tone: string; count: number }>();
