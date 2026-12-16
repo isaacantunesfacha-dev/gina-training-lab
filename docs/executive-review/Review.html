@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gina | Executive review</title><style>*{box-sizing:border-box}
+:root{--ink:#102f29;--green:#096853;--line:#d6ded9;--quiet:#536963;--lime:#d5f7ad}
+body{margin:0;background:#eff2ee;color:var(--ink);font:16px/1.4 "Helvetica Neue",Arial,sans-serif}
+button{cursor:pointer;font:inherit;color:inherit;border:1px solid var(--line);background:white;border-radius:10px;padding:11px 17px;font-weight:500}
+button:focus-visible{outline:3px solid #329cce}
+button:hover{border-color:var(--green)}
+header,.tools,.bar,.row,footer,.person,.status{display:flex;align-items:center;gap:12px}
+header,.bar,.row,footer{justify-content:space-between}
+header{padding:16px 4%;background:#fff;border-bottom:1px solid var(--line)}
+.logo{font:italic 39px Georgia;letter-spacing:-2px}
+small,.label{font:600 12px/1.4 Menlo,monospace;letter-spacing:1.2px;text-transform:uppercase}
+small{color:var(--quiet)}
+.tag{background:#edf1ec;padding:7px 12px;border-radius:7px}
+.wrap{max-width:1520px;margin:auto;padding:2.1% 4%}
+h1,h2,p,h3{margin:0}
+h1{font:normal clamp(34px,3.7vw,60px)/1.15 Georgia;letter-spacing:-1.6px}
+p{color:var(--quiet)}
+.bar{margin-bottom:24px}
+.layout{display:grid;grid-template-columns:1.32fr 1fr;gap:20px}
+section,aside{border-radius:22px;overflow:hidden}
+section{background:radial-gradient(#ccd7d199 1px,transparent 1px) 0 0 / 19px 19px,#fafcf9;border:1px solid var(--line);padding:24px}
+aside{background:var(--ink);padding:30px;color:white;min-height:475px;display:flex;flex-direction:column;gap:19px}
+aside p,aside small{color:#bbd1c9}
+aside h2{font:normal 32px/1.15 Georgia;letter-spacing:-.6px}
+aside .row{border-top:1px solid #ffffff29;padding-top:15px}
+aside .row span{color:#d0dfd8}
+aside button{color:var(--ink);background:var(--lime);border:0}
+aside .alt{color:white;background:transparent;border:1px solid #71918b}
+aside .tools{margin-top:auto;flex-wrap:wrap}
+.tree{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:39px 24px;margin:25px auto 20px}
+.person{position:relative;text-align:left;width:100%;padding:13px;background:white;box-shadow:0 3px 7px #153b2f08;min-height:82px}
+.person:first-of-type{grid-column:1/3;width:calc(50% - 12px);justify-self:center}
+.person:nth-of-type(4){grid-column:1}
+.person strong,.person em{display:block;font-style:normal}
+.person strong{font-size:18px}
+.person em{font-size:14px;color:var(--quiet);font-weight:400}
+.person.active{border-color:#14795d;box-shadow:0 0 0 2px #14795d;background:#effbf2}
+.avatar{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;background:#d7e4fa;color:#234065;font:italic 20px Georgia;flex-shrink:0}
+.person:nth-of-type(2) .avatar{background:#fde3c3;color:#754718}
+.person:nth-of-type(3) .avatar{background:#e8def9;color:#513d77}
+.person:nth-of-type(4) .avatar{background:#ccefdc;color:#174b3a}
+.tree svg{position:absolute;width:100%;height:100%;pointer-events:none}
+path{stroke:#90a89d;stroke-width:1.6;fill:none;vector-effect:non-scaling-stroke}
+path.on{stroke:#0b7859;stroke-width:3}
+.status{font-weight:500;font-size:15px;color:var(--lime)}
+.status.private{color:#ffb8a9}
+.note{font-size:14px}
+.answer{padding:16px 18px;background:#ffffff0e;border-left:3px solid var(--lime);font-size:19px}
+footer{padding:20px 0;gap:24px}
+footer strong{font-size:20px;font-weight:500}
+.steps{display:flex;gap:5px}
+.steps i{width:29px;height:4px;background:#cedbd4}
+.steps .done{background:#13775e}
+#pointer{position:fixed;z-index:5;pointer-events:none;filter:drop-shadow(0 2px 4px #0004);width:30px;height:40px;background:white;clip-path:polygon(0 0,100% 60%,58% 63%,80% 92%,56% 100%,34% 69%,5% 93%)}
+#pointer:before{content:"";position:absolute;inset:4px;background:#142f27;clip-path:inherit}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.bar,footer{align-items:flex-start;flex-direction:column}.bar{gap:16px}.wrap{padding:24px 4%}.person{padding:9px;gap:7px}aside{min-height:0}.steps{display:none}}
+@media(max-width:600px){header small:not(.tag),.avatar{display:none}.person strong{font-size:15px}.person em{font-size:12px}.tree{column-gap:12px}section,aside{padding:16px}.tools{gap:7px}button{padding:10px;font-size:14px}.row{gap:6px}.note{font-size:13px}aside h2{font-size:26px}}
+</style><main id="review"></main><script>(()=>{
+const el=document.querySelector('#review')
+const people=[['Ava Stone','CEO','AS'],['Leo Park','VP of Sales','LP'],['Iris Chen','CFO','IC'],['Morgan Reed','Account owner','MR']]
+const states=['Review team','First read','Access changed','Second read','Compare','Approval','Decision']
+const lines=['Select a person to inspect their access.','Morgan can see both fields in the renewal summary.','The margin is now private. The previous answer is cleared.','Gina checks again. The renewal date stays visible.','Same question. Only the first read included the margin.','Gina needs a person to approve the new task.','Decision recorded for this demo only.']
+let selected=3,stage=0,revoked=false,edited=false,decision=''
+function button(label,action,cls=''){return '<button class="'+cls+'" data-action="'+action+'">'+label+'</button>'}
+function draw(){
+ const access=[false,false,true,!revoked][selected]
+ const name=people[selected][0]
+ const field=(key,val)=>'<div class="row"><span>'+key+'</span><b>'+val+'</b></div>'
+ const allowed='<b class="status">✓ Allowed</b>',blocked='<b class="status private">× Private</b>'
+ const date=edited?'May 3, 2027':'May 5, 2027'
+ const answer='<div class="answer">Renewal is due May 12.'+(access?' Profit margin is 45%.':' Margin withheld by policy.')+'</div>'
+ let panel='<small>Field access &nbsp; / &nbsp; '+name+'</small><h2>Summarize this account for the renewal call.</h2>'+field('Renewal date',allowed)+field('Profit margin',access?allowed:blocked)
+ let actions=''
+ if(stage===0){panel+='<p>Field access is set per person in this simulation.</p>';actions=button('Read as '+name.split(' ')[0],'read')}
+ if(stage===1){panel+=answer;actions=selected===3&&!revoked?button('Make margin private','revoke'):button('Review team','team')}
+ if(stage===2){panel+='<p>Access changed for Morgan Reed. Check the current permissions before answering again.</p>';actions=button('Read again','again')}
+ if(stage===3){panel+=answer;actions=button('Compare reads','compare')}
+ if(stage===4){panel='<small>Access review &nbsp; / &nbsp; Morgan Reed</small><h2>What changed?</h2>'+field('Field','First read → Second read')+field('Renewal date','May 12 → May 12')+field('Profit margin','Allowed → Private')+'<div class="answer">The second answer includes the renewal date and omits the margin.</div>';actions=button('Review task','task')}
+ if(stage===5){panel='<small>Human approval &nbsp; / &nbsp; New task</small><h2>Schedule a renewal call</h2><p>Source · Acme Industrial account record</p>'+field('Renewal date','May 12, 2027')+field('Task owner','Morgan Reed')+field('Proposed due date',date)+field('Internal notes',blocked);actions=button('Approve','approve')+button('Edit date','edit','alt')+button('Reject','reject','alt')}
+ if(stage===6){panel='<small>Simulated decision</small><h2>Task '+decision+'</h2>'+field('Task owner','Morgan Reed')+field('Proposed date',date)+'<div class="answer">No Salesforce records were changed.</div>';actions=button('Start over','reset')}
+ const active=i=>selected===i?'active':''
+ el.innerHTML='<header><div class="tools"><span class="logo">Gina</span><small>Executive review</small></div><div class="tools"><small class="tag">Demo data</small>'+button('Reset','reset')+'</div></header><div class="wrap"><div class="bar"><h1>'+(stage>=5?'Who approves the task?':'Who can see the margin?')+'</h1><p>Acme Industrial &nbsp; / &nbsp; Renewal · May 12, 2027</p></div><div class="layout"><section><div class="row"><small>Reporting structure</small><small>04 people</small></div><div class="tree"><svg viewBox="0 0 100 324" preserveAspectRatio="none" aria-hidden="true"><path class="'+(selected===2?'on':'')+'" d="M50 82V101H76V121"/><path class="'+([1,3].includes(selected)?'on':'')+'" d="M50 82V101H24V121"/><path class="'+(selected===3?'on':'')+'" d="M24 203V242"/></svg>'+people.map(([n,r,a],i)=>'<button class="person '+active(i)+'" aria-pressed="'+(i===selected)+'" data-action="p'+i+'"><span class="avatar">'+a+'</span><span><strong>'+n+'</strong><em>'+r+'</em></span></button>').join('')+'</div><p class="note">Lines show reporting relationships. Field permissions are checked separately.</p></section><aside aria-live="polite">'+panel+'<div class="tools">'+actions+'</div></aside></div><footer><strong>'+lines[stage]+'</strong><div class="steps">'+states.map((_,i)=>'<i class="'+(i<=stage?'done':'')+'"></i>').join('')+'</div></footer></div>'
+}
+function act(a){
+ if(/^p[0-3]$/.test(a)){selected=Number(a[1]);stage=0;edited=false}
+ else if(a==='reset'){selected=3;revoked=edited=false;stage=0;decision=''}
+ else if(a==='edit')edited=!edited
+ else{if(a==='revoke')revoked=true
+ if(a==='approve'||a==='reject')decision=a==='approve'?'approved':'rejected'
+ stage={team:0,read:1,revoke:2,again:3,compare:4,task:5,approve:6,reject:6}[a]}
+ draw()
+}
+el.addEventListener('click',e=>{const b=e.target.closest('button');if(b){act(b.dataset.action);const next=el.querySelector('aside button');if(e.detail===0)next.focus({preventScroll:true});if(innerWidth<=1000)el.querySelector('aside').scrollIntoView({block:'nearest'})}})
+draw()
+})()
+</script></html>

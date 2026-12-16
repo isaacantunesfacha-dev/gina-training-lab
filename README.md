@@ -21,6 +21,12 @@ The [previous handler](https://github.com/isaacantunesfacha-dev/gina-training-la
 
 The [reproduction](src/showcase/runReviewTest.ts) runs both versions against separate empty queues. In this controlled example, the earlier sequence creates two tasks. The current handler shares the pending write and creates one. This protects requests handled by the same Node process for the same org. Multiple servers still need a shared uniqueness guarantee. This experiment measures task counts only. It provides no estimate of incident frequency or financial savings.
 
+### Who can see the margin?
+
+In this companion simulation from Gina RAG, an account owner loses access to the profit margin before a renewal call. Ask the same question twice. What should change in the answer?
+
+[Try the offline demo](docs/executive-review/) · [Watch the 65-second walkthrough](docs/executive-review/Gina-16x9.mp4) · [Review the proposed task](docs/executive-review/Approval.png)
+
 <img src="docs/assets/02-opening.png" width="860" alt="Gina, inside Salesforce: Gina explains who needs attention; the store owner decides the next step inside Salesforce">
 
 <img src="docs/assets/16-system-overview.png" width="860" alt="A visual language of rhythm: History (30 · 30 · 46 days) -> Observed rhythm -> Explanation (Why now?) -> Human decision">
