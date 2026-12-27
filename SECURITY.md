@@ -32,7 +32,7 @@ These rules apply to every change. Reviewers reject changes that break them.
 ### Network boundary
 
 - The local server (`server.ts`) has no authentication. It must bind only to
-  loopback (`127.0.0.1`, `::1` or `localhost`), and `hostGuard` rejects
+  loopback interfaces, and `hostGuard` rejects
   requests whose `Host` header is not a loopback name, which blocks DNS
   rebinding. Never configure `HOST` to a non-loopback address.
 - Rate limiting must be keyed on the connection address, never on

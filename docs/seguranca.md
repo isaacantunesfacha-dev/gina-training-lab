@@ -17,7 +17,7 @@ This document distinguishes between what Gina **guarantees by structural constru
 | **Unprivileged database writes** | `Task` insertion executes via `Database.insert(task, AccessLevel.USER_MODE)`. | `GinaService.cls` |
 | **Hallucinated LLM metrics or policy drift** | Agent instructions prohibit manual math, and all classifications originate exclusively from deterministic TypeScript/Apex engines. | `Gina.agent`, `GinaRules.cls`, `crmMath.ts` |
 | **Apex governor limit exhaustion** | Queries are explicitly bounded to 5,000 contacts and 20,000 orders. | `GinaService.cls` |
-| **Local server DNS rebinding / LAN exposure** | `server.ts` binds exclusively to `127.0.0.1` and validates the `Host` header via `hostGuard` middleware before routing. | `server.ts`, `src/utils/hostGuard.ts` |
+| **Local server DNS rebinding / LAN exposure** | `server.ts` allows only loopback addresses and validates the `Host` header via `hostGuard` middleware before routing. | `server.ts`, `src/utils/hostGuard.ts` |
 
 ## Least-Privilege Permission Architecture
 

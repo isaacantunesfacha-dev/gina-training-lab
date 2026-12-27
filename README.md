@@ -67,7 +67,7 @@ Install locked dependencies (only `esbuild` is permitted to run native binary ch
 pnpm install --frozen-lockfile
 ```
 
-Run the offline checks without credentials, then start the local loopback server (`http://127.0.0.1:3000`):
+Run the offline checks without credentials. Start the server and open the local URL printed in the terminal.
 
 ```bash
 npm test
@@ -256,7 +256,7 @@ All character studies, typographic alignment grids, icon geometry specs, and cas
 ```text
 gina-training-lab/
 ├── README.md                        # Project overview, architecture & evaluation documentation
-├── server.ts                        # Loopback-bound (127.0.0.1) Express API & Salesforce/Gemini connectors
+├── server.ts                        # Local-only Express API & Salesforce/Gemini connectors
 ├── src/
 │   ├── utils/
 │   │   ├── crmMath.ts               # Canonical deterministic CRM lifecycle, RFV & margin engine
