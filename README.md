@@ -13,7 +13,7 @@
 
 Gina helps a store decide when a customer needs attention. The first public test series follows one fictional customer across three independent situations. Two simultaneous requests should create one review task. Withdrawn consent or three unanswered attempts should leave the queue empty.
 
-The browser runs the TypeScript rules against an in-memory queue. To reproduce the results after installation, run `node --import tsx --test scripts/review-test.test.mjs`. The [Salesforce test definition](salesforce/specs/GinaCRM-ngtTestSpec.yaml) covers the native agent separately.
+The browser runs TypeScript rules against an in-memory queue. Run `node --import tsx --test scripts/review-test.test.mjs` after installation. The [English Agentforce specification](salesforce/specs/GinaCRMEnglish.yaml) defines a separate evaluation. Local results do not establish agent performance.
 
 ### What the first test caught
 
@@ -67,10 +67,10 @@ Install locked dependencies (only `esbuild` is permitted to run native binary ch
 pnpm install --frozen-lockfile
 ```
 
-Copy the environment template and start the local loopback server (`http://127.0.0.1:3000`):
+Run the offline checks without credentials, then start the local loopback server (`http://127.0.0.1:3000`):
 
 ```bash
-cp .env.example .env.local
+npm test
 npm run dev
 ```
 
@@ -102,7 +102,7 @@ The local test suite runs without Salesforce credentials. Live connectors requir
 
 <img src="docs/assets/gina-brand-applications.png" width="760" alt="Gina / The Salesforce Chapter: A clearer next step. Customer context, organized. A task for the owner to review.">
 
-Gina separates **policy calculation** from **language explanation** across two identical runtimes—TypeScript ([`src/utils/crmMath.ts`](src/utils/crmMath.ts)) and Salesforce Apex ([`GinaRules.cls`](salesforce/force-app/main/default/classes/GinaRules.cls))—verified to produce identical classifications, actions, and rationales across all 29 test contact profiles:
+The [TypeScript rules](src/utils/crmMath.ts) and [Apex rules](salesforce/force-app/main/default/classes/GinaRules.cls) apply the same lifecycle policy. A historical comparison covered 29 contacts. Repeat the comparison when either implementation changes.
 
 | Layer | TypeScript (Node / React Lab) | Salesforce (Agentforce 2GP) | Responsibility |
 |---|---|---|---|
@@ -218,19 +218,21 @@ In both the welcome-flow analyzer ([`src/welcome/analyzeSignup.ts`](src/welcome/
 
 ## Empirical Evaluation Suite
 
-Selected checks are listed below. `npm test` runs the local checks. The last two suites require a Salesforce org.
+The offline runner now prepares its source archive on a fresh install. It counts passing checks and exits with an error if a suite is incomplete or a check fails. Run `npm run test:local` for the Node tests alone.
+
+This snapshot ran 49 local challenges and 103 Node tests. Run `npm test` to include the source packaging step. The table lists selected suites. The final two require Salesforce. The six stored AI cases are historical records and do not count toward local passes.
 
 | Test Suite | File | Cases | What It Proves |
 |---|---|---|---|
 | **Deterministic Domain Suite** | [`scripts/run-challenges.ts`](scripts/run-challenges.ts) | 21 | Median vs. mean intervals, same-day order deduplication, 10-stage precedence, RFV tie-breaking, negative-margin rejection, holdout control groups. |
 | **Context Engineering & Security Suite** | [`scripts/run-challenges.ts`](scripts/run-challenges.ts) | 28 | Buried prompt injection (`beginning`/`middle`/`end`), zero-width & Bidi stripping, privilege-key purging, consent contradiction detection. |
 | **Public review queue** | [`scripts/review-test.test.mjs`](scripts/review-test.test.mjs) | 3 | Matching decisions and task counts for concurrent requests, revoked consent and three unanswered attempts. |
-| **TypeScript ↔ Salesforce Parity** | [`scripts/salesforce.test.mjs`](scripts/salesforce.test.mjs) | 12 | Decision parity, non-buyer VIP exclusion, existing-task checks, same-process concurrent request coalescing, and SOQL injection rejection (`isContactId`). Concurrency protection is limited to one Node process and one org. |
-| **Welcome & Intake Verification** | [`scripts/welcome.test.mjs`](scripts/welcome.test.mjs) | 9 | Proven vs. unproven opt-in, channel fallback, duplicate detection, and PT/EN parity. |
-| **Runtime & Loopback Hardening** | [`scripts/local-runtime.test.mjs`](scripts/local-runtime.test.mjs) · [`scripts/host-guard.test.mjs`](scripts/host-guard.test.mjs) | 12 | Loopback binding (`127.0.0.1`), DNS rebinding defense (`hostGuard`), `.env.local` isolation, and `/api/download-zip` sanitization. |
+| **Salesforce adapter** | [Local tests](scripts/salesforce.test.mjs) | 12 | Synthetic reads, consent, task eligibility and duplicate prevention within one Node process. These tests do not run Apex. |
+| **Welcome and intake** | [Local tests](scripts/welcome.test.mjs) | 10 | Opt-in evidence, channel fallback, duplicate handling and localized output. |
+| **Runtime and loopback** | [Runtime](scripts/local-runtime.test.mjs) and [host checks](scripts/host-guard.test.mjs) | 16 | Local binding, host validation, route handling and source packaging. |
 | **Static Injection & Bundle Hygiene** | [`scripts/scan-injection.test.mjs`](scripts/scan-injection.test.mjs) · [`scripts/showcase.test.mjs`](scripts/showcase.test.mjs) | 6 | Zero unallowlisted command phrases or hidden Unicode in repo; checks for restricted strings in `dist-showcase/`. |
 | **Salesforce Apex Suite** | `GinaRulesTest` · `GinaActionsTest` · `GinaJourneyTest` | 17 | Historical coverage for package 0.1.0.1 is documented in [test notes](docs/testes.md). Covers isolated rules, real DML under `Gina_Demo` permission sets, FLS denial fail-closed behavior, and multi-date customer journeys. |
-| **Agentforce Agent Suite** | [`salesforce/specs/GinaCRM-ngtTestSpec.yaml`](salesforce/specs/GinaCRM-ngtTestSpec.yaml) | 5 | CRM cases, off-topic scope defense, and prompt-injection defense. Spec only; these five cases have not been run in the Salesforce org. Run separately with `sf agent test run`; `npm run agent:report` formats an existing run report. |
+| **Agentforce specification** | [English cases](salesforce/specs/GinaCRMEnglish.yaml) | 5 | Proposed English prompts and expected decisions. No live run is claimed. The [Portuguese specification](salesforce/specs/GinaCRM-ngtTestSpec.yaml) remains available for historical comparison. |
 
 ---
 

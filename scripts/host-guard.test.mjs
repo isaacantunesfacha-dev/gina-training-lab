@@ -12,7 +12,7 @@ import { serverTestEnv } from './server-test-env.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 let nextPort = 44931;
 
-test('aceita só loopback no cabeçalho Host', () => {
+test('only accepts loopback Host headers', () => {
   for (const host of ['localhost', 'localhost:3000', '127.0.0.1:3000', '[::1]:3000', 'LOCALHOST:3000']) {
     assert.equal(isAllowedHost(host), true, host);
   }
@@ -21,12 +21,12 @@ test('aceita só loopback no cabeçalho Host', () => {
   }
 });
 
-test('HOST configurado também é aceito', () => {
+test('accepts the configured host', () => {
   assert.equal(isAllowedHost('meu-mac.local:3000', ['meu-mac.local']), true);
   assert.equal(isAllowedHost('meu-mac.local:3000'), false);
 });
 
-test('HOST só aceita loopback para escutar', () => {
+test('only binds to a loopback address', () => {
   assert.equal(resolveBindHost(undefined), '127.0.0.1');
   assert.equal(resolveBindHost(''), '127.0.0.1');
   for (const host of ['127.0.0.1', '::1', 'localhost', 'LOCALHOST']) {
@@ -47,7 +47,7 @@ function startServerProcess(env, cwd) {
   return { child, output: () => output };
 }
 
-test('o servidor se recusa a subir com HOST=0.0.0.0', async () => {
+test('rejects HOST=0.0.0.0 on startup', async () => {
   const env = serverTestEnv({ NODE_ENV: 'production', PORT: String(nextPort++), HOST: '0.0.0.0' });
   const cwd = await mkdtemp(path.join(tmpdir(), 'gina-host-'));
   const { child, output } = startServerProcess(env, cwd);
@@ -71,7 +71,7 @@ function request(port, host, address = '127.0.0.1') {
   });
 }
 
-test('o servidor escuta só em 127.0.0.1 e barra Host estranho (DNS rebinding)', async () => {
+test('binds to 127.0.0.1 and rejects DNS rebinding', async () => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'gina-host-'));
   const port = nextPort++;
   const env = serverTestEnv({ NODE_ENV: 'production', PORT: String(port) });

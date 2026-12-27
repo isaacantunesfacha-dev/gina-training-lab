@@ -152,7 +152,7 @@ function main() {
 
   const naoEncontrados = alvos.filter((a) => !fs.existsSync(path.resolve(a)));
   if (naoEncontrados.length) {
-    for (const a of naoEncontrados) console.error(`Caminho não encontrado: ${a}`);
+    for (const a of naoEncontrados) console.error(`Path not found: ${a}`);
     process.exitCode = 1;
     return;
   }
@@ -162,17 +162,17 @@ function main() {
   const permitidos = todos.length - bloqueantes.length;
 
   for (const f of bloqueantes) {
-    console.log(`${f.file} | linha ${f.line} | ${f.kind} | ${f.excerpt}`);
+    console.log(`${f.file} | line ${f.line} | ${f.kind} | ${f.excerpt}`);
   }
 
   if (bloqueantes.length) {
-    console.log(`\n${bloqueantes.length} achado(s) fora da allowlist.`);
+    console.log(`\n${bloqueantes.length} unexpected match(es).`);
     process.exitCode = 1;
   } else {
-    console.log('Nenhum achado fora da allowlist.');
+    console.log('No unexpected matches.');
   }
   if (permitidos) {
-    console.log(`(${permitidos} frase(s) de comando em arquivos da allowlist, esperadas e ignoradas.)`);
+    console.log(`(${permitidos} expected command matches in allowlisted files.)`);
   }
 }
 
