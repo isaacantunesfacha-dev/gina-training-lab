@@ -4,7 +4,6 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
-import { CONTACT_EMAIL as PUBLIC_EMAIL } from '../src/showcase/contact.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const outDir = path.join(root, 'dist-showcase');
@@ -22,8 +21,6 @@ const FORBIDDEN = [
   'expectedCriteria',
   'agentforce.com',
   'orgfarm',
-  'isaacantunesfacha@',
-  '99135',
 ];
 
 // Únicos arquivos que não são código: a imagem de prévia e as poses oficiais da Gina.
@@ -56,7 +53,8 @@ test('public showcase ships only the demos: no source ZIP, keys, prompts or pers
       assert.equal(text.includes(term), false, `${path.relative(outDir, file)} contém "${term}"`);
     }
     const emails = [...text.matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)].map((m) => m[0]).filter((e) => !/\.(js|css|webp|jpg|png)$/.test(e));
-    assert.deepEqual([...new Set(emails)].filter((e) => e !== PUBLIC_EMAIL && !e.endsWith('@exemplo.com')), [], 'só o e-mail público do Isaac');
+    assert.equal(emails.filter(e => !e.endsWith('@exemplo.com')).length, 0, 'unexpected contact address');
+    assert.equal(/mailto:|linkedin[.]com[/]in[/]|wa[.]me[/]/i.test(text), false, 'personal contact link');
   }
 
   const html = await readFile(path.join(outDir, 'showcase.html'), 'utf8');

@@ -1,34 +1,26 @@
 import React from 'react';
-import { ArrowUpRight, Linkedin, Mail } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { Lang } from '../welcome/analyzeSignup';
-import { CONTACT_EMAIL } from './contact';
+import { PROJECT_URL } from './contact';
 
 const TEXT = {
   pt: {
-    subject: 'Quero sugerir um caso de teste para a Gina',
     offer: 'Sugira um caso de teste, sem dados pessoais',
     alt: 'Gina fazendo joinha',
     title: 'Que cenário de CRM a Gina deveria testar?',
-    body: 'Envie uma ideia de caso de teste para a Gina. Descreva o cenário sem incluir nomes, contatos ou outros dados pessoais.',
-    behance: 'Veja a Gina no Behance',
+    body: 'As sugestões no GitHub são públicas. Descreva o cenário sem incluir nomes, contatos ou outros dados pessoais.',
   },
   en: {
-    subject: 'I’d like to suggest a test case for Gina',
     offer: 'Suggest a test case, without personal data',
     alt: 'Gina giving a thumbs-up',
     title: 'What CRM scenario should Gina test?',
-    body: 'Send an idea for a Gina test case. Describe the scenario without names, contact details, or other personal data.',
-    behance: 'See Gina on Behance',
+    body: 'GitHub issues are public. Describe the scenario without names, contact details, or other personal data.',
   },
 };
 
 /** Chamada para contato ao fim da demonstração. Nenhum formulário: a vitrine não coleta dados pessoais. */
 export const ContactCta: React.FC<{ lang: Lang }> = ({ lang }) => {
   const t = TEXT[lang];
-  const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t.subject)}`;
-  const secondary =
-    'inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[#1E6B2E] hover:bg-[#14502a]/5 text-sm font-bold transition-colors';
-
   return (
     <section
       className="bg-[#ffffff] rounded-[24px] p-6 md:p-10 shadow-xs border border-[#061f16]/8 flex flex-col lg:flex-row lg:items-center gap-6"
@@ -51,26 +43,10 @@ export const ContactCta: React.FC<{ lang: Lang }> = ({ lang }) => {
       </div>
       <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 flex-wrap">
         <a
-          href={mailto}
+          href={PROJECT_URL + '/issues/new'} target="_blank" rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#1E6B2E] hover:bg-[#14502a] text-[#f5f3ed] text-sm font-bold transition-colors"
         >
-          <Mail className="w-4 h-4" aria-hidden /> {CONTACT_EMAIL}
-        </a>
-        <a
-          href="https://www.linkedin.com/in/isaacnandes/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#f5f3ed] hover:bg-[#e9efe2] text-[#061f16] border border-[#061f16]/10 text-sm font-bold transition-colors"
-        >
-          <Linkedin className="w-4 h-4 text-[#1E6B2E]" aria-hidden /> LinkedIn
-        </a>
-        <a
-          href="https://www.behance.net/gallery/256578105/Lifecycle-CRM-told-by-Gina"
-          target="_blank"
-          rel="noopener noreferrer"
-          className={secondary}
-        >
-          {t.behance} <ArrowUpRight className="w-4 h-4" aria-hidden />
+          {lang === 'pt' ? 'Sugerir no GitHub' : 'Suggest on GitHub'} <ArrowUpRight className="w-4 h-4" aria-hidden />
         </a>
       </div>
     </section>

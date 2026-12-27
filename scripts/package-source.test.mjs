@@ -16,11 +16,15 @@ test('source ZIP includes current code but excludes secrets, dependencies and ne
     await writeFile(path.join(root, '.env.example'), 'GEMINI_API_KEY=');
     await writeFile(path.join(root, 'old.zip'), 'obsolete');
     await writeFile(path.join(root, 'node_modules', 'dependency.js'), 'exclude');
+    await mkdir(path.join(root, 'temp'));
+    await writeFile(path.join(root, 'temp', 'preview.json'), '{}');
+    await writeFile(path.join(root, 'src', 'private.ts'), 'local draft');
+    await writeFile(path.join(root, 'screenshot.png'), 'local image');
     const output = path.join(root, 'project.zip');
     const result = spawnSync(process.execPath, ['scripts/package-source.mjs', root, output], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     const entries = unzipSync(await readFile(output));
-    assert.deepEqual(Object.keys(entries).sort(), ['.env.example', 'src/App.tsx']);
+    assert.deepEqual(Object.keys(entries).sort(), ['src/App.tsx']);
     assert.equal(strFromU8(entries['src/App.tsx']), 'current-source');
   } finally {
     await rm(root, { recursive: true, force: true });

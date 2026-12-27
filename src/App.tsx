@@ -171,12 +171,12 @@ export default function App({ historyRepo = defaultHistoryRepo }: { historyRepo?
               Laboratório Supervisionado de CRM
             </span>
             <a
-              href="https://www.linkedin.com/in/isaacnandes/"
+              href="https://github.com/isaacantunesfacha-dev/gina-training-lab"
               target="_blank"
               rel="noopener noreferrer"
               className="font-bold hover:underline hover:text-[#14502a] transition-colors"
             >
-              LinkedIn
+              GitHub
             </a>
           </div>
         </div>
