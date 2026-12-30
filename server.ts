@@ -377,6 +377,8 @@ app.post('/api/train/evaluate-practice', async (req: Request, res: Response) => 
     );
 
     const parsed = JSON.parse(response.text || '{}');
+    const sessionId = (req as any).sessionId || getRequestSessionId(req);
+    globalSessionRateLimiter.recordAiCall(sessionId);
 
     // Validação estrita de limites e soma no código (nunca confiar em total inventado)
     const interp = Math.min(20, Math.max(0, Number(parsed.interpretationScore) || 0));

@@ -21,7 +21,7 @@ Each document in this directory addresses a specific architectural, safety, or o
 | `src/utils/crmMath.ts` | Canonical deterministic CRM policy engine in TypeScript (source of truth for purchase rhythm, RFV competition ranking, and unit margin math). |
 | `src/utils/contextEngineering.ts` | Adversarial prompt-injection detector, Unicode normalizer, privilege-key purger, and consent conflict analyzer. |
 | `salesforce/force-app/main/default/classes/` | Deterministic Apex port (`GinaRules`), least-privilege org reader/task writer (`GinaService`), 3 Agentforce `@InvocableMethod` actions, and unit/journey tests. |
-| `salesforce/force-app/main/default/permissionsets/` | `Gina_Demo`: grants minimal read access to custom consent/ignored-contact fields and invocable actions. |
+| `salesforce/force-app/main/default/permissionsets/` | `Gina_Demo`: grants read/edit access to the consent, opt-out and ignored-contact fields, plus the invocable actions. |
 | `salesforce/agent/` | Native Agentforce employee agent definition (`Gina.agent` in Agent Script) and `Gina_Agente` permission set. |
 | `salesforce/sfdx-project.json` | 2GP Managed Package configuration (**Gina Intell**, namespace `ginaintell`). |
 | `playground/` | Six canonical retail lifecycle scenarios (including adversarial consent/injection cases). |

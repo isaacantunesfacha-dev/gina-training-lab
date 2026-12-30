@@ -23,7 +23,7 @@ This document distinguishes between what Gina **guarantees by structural constru
 
 Access in Salesforce is intentionally split across two distinct permission sets:
 
-- `Gina_Demo`: Grants access to the 3 Apex invocable actions and read access to `Gina_WhatsApp_Consent__c`, `Gina_Ignored_Contacts__c`, and `HasOptedOutOfEmail`.
+- `Gina_Demo`: Grants access to the 3 Apex invocable actions and read/edit access to `Gina_WhatsApp_Consent__c`, `Gina_Ignored_Contacts__c`, and `HasOptedOutOfEmail`.
 - `Gina_Agente`: Grants access to the conversational Agentforce employee agent UI.
 
 A user without `Gina_Demo` cannot read the custom consent field; Gina automatically treats this as `missing` consent, suggests zero contacts, and creates zero tasks (formally proven by `GinaActionsTest.withoutReadAccessToConsentTheGinaNeverSuggestsContact`).
