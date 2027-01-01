@@ -84,11 +84,6 @@ scripts/showcase.test.mjs
 scripts/source-files.txt
 scripts/welcome.test.mjs
 server.ts
-showcase-public/gina-complete.png
-showcase-public/gina-connect.png
-showcase-public/gina-head.png
-showcase-public/gina-intake.png
-showcase-public/gina-organize.png
 showcase-public/og-gina-en.jpg
 showcase-public/og-gina.jpg
 showcase.html
