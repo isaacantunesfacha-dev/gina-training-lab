@@ -8,6 +8,14 @@ export type DemoTab = 'tests' | 'seismograph' | 'arena' | 'csv' | 'welcome' | 'r
 type Mode = 'intake' | 'organize' | 'connect' | 'complete';
 
 /** demo null: a etapa faz parte do método, mas ainda não tem demonstração. */
+// Pose da Gina para cada etapa da jornada.
+const MODE_ART: Record<Mode, string> = {
+  intake: '/gina/gina.svg',
+  organize: '/gina/gina-review.svg',
+  connect: '/gina/gina-waiting.svg',
+  complete: '/gina/gina-approved.svg',
+};
+
 const STEP_META: { demo: DemoTab | null; mode: Mode }[] = [
   { demo: 'welcome', mode: 'intake' },
   { demo: 'arena', mode: 'intake' },
@@ -98,12 +106,12 @@ export const JourneyMap: React.FC<{ lang: Lang; onOpenDemo: (tab: DemoTab) => vo
   const t = TEXT[lang];
   return (
     <section
-      className="bg-[#1E6B2E] text-[#f5f3ed] rounded-[24px] p-6 md:p-10 overflow-hidden shadow-xs"
+      className="bg-[#176544] text-[#FAFAF5] rounded-[24px] p-6 md:p-10 overflow-hidden shadow-xs"
       aria-labelledby="jornada-titulo"
     >
       <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
         <img
-          src="/gina-intake.png"
+          src="/gina/gina.svg"
           alt={t.alt}
           width={320}
           height={360}
@@ -111,29 +119,29 @@ export const JourneyMap: React.FC<{ lang: Lang; onOpenDemo: (tab: DemoTab) => vo
           className="w-24 md:w-36 h-auto shrink-0 self-center md:self-auto drop-shadow-[0_12px_24px_rgba(6,31,22,0.35)]"
         />
         <div className="space-y-4 min-w-0">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#d4efbe]">{t.eyebrow}</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#E6F3D2]">{t.eyebrow}</p>
           <h2
             id="jornada-titulo"
-            className="font-['Bagel_Fat_One'] text-3xl sm:text-4xl md:text-5xl leading-[1.08] tracking-tight text-balance"
+            className="font-display text-3xl sm:text-4xl md:text-5xl leading-[1.08] tracking-tight text-balance"
           >
             {t.title}
           </h2>
-          <p className="text-sm md:text-base text-[#e4f5d6] max-w-2xl leading-relaxed">{t.intro}</p>
+          <p className="text-sm md:text-base text-[#E6F3D2] max-w-2xl leading-relaxed">{t.intro}</p>
 
           {/* Direct Launch Buttons for the 3 Signature Labs */}
           <div className="flex flex-wrap gap-2.5 pt-1">
             <button
               type="button"
               onClick={() => onOpenDemo('seismograph')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#f5f3ed] hover:bg-white text-[#061f16] text-xs sm:text-sm font-extrabold shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#FAFAF5] hover:bg-white text-[#0E4334] text-xs sm:text-sm font-extrabold shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
             >
-              <Activity className="w-4 h-4 text-[#1E6B2E]" aria-hidden />
+              <Activity className="w-4 h-4 text-[#176544]" aria-hidden />
               {t.ctaPrimary}
             </button>
             <button
               type="button"
               onClick={() => onOpenDemo('arena')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#061f16] hover:bg-[#0d3325] text-[#9fdc6e] border border-[#7FC453]/40 text-xs sm:text-sm font-extrabold shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0E4334] hover:bg-[#0d3325] text-[#CFE98B] border border-[#89BE3D]/40 text-xs sm:text-sm font-extrabold shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
             >
               <ShieldAlert className="w-4 h-4" aria-hidden />
               {t.ctaArena}
@@ -141,9 +149,9 @@ export const JourneyMap: React.FC<{ lang: Lang; onOpenDemo: (tab: DemoTab) => vo
             <button
               type="button"
               onClick={() => onOpenDemo('csv')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#7FC453]/20 hover:bg-[#7FC453]/30 text-[#f5f3ed] border border-[#d4efbe]/35 text-xs sm:text-sm font-bold transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#89BE3D]/20 hover:bg-[#89BE3D]/30 text-[#FAFAF5] border border-[#E6F3D2]/35 text-xs sm:text-sm font-bold transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
             >
-              <FileSpreadsheet className="w-4 h-4 text-[#9fdc6e]" aria-hidden />
+              <FileSpreadsheet className="w-4 h-4 text-[#CFE98B]" aria-hidden />
               {t.ctaCsv}
             </button>
           </div>
@@ -153,17 +161,17 @@ export const JourneyMap: React.FC<{ lang: Lang; onOpenDemo: (tab: DemoTab) => vo
             {t.proofs.map(([metric, desc]) => (
               <div
                 key={metric + desc}
-                className="rounded-xl bg-[#061f16]/30 border border-[#d4efbe]/20 px-3.5 py-2.5"
+                className="rounded-xl bg-[#0E4334]/30 border border-[#E6F3D2]/20 px-3.5 py-2.5"
               >
-                <dt className="font-mono text-lg font-extrabold tabular-nums text-[#9fdc6e] leading-none">
+                <dt className="font-mono text-lg font-extrabold tabular-nums text-[#CFE98B] leading-none">
                   {metric}
                 </dt>
-                <dd className="mt-1 text-[11px] font-medium text-[#e4f5d6]/90 leading-snug">{desc}</dd>
+                <dd className="mt-1 text-[11px] font-medium text-[#E6F3D2]/90 leading-snug">{desc}</dd>
               </div>
             ))}
           </dl>
 
-          <p className="text-xs md:text-sm text-[#f5f3ed]/90 max-w-2xl leading-relaxed border-l-2 border-[#7FC453] pl-3">
+          <p className="text-xs md:text-sm text-[#FAFAF5]/90 max-w-2xl leading-relaxed border-l-2 border-[#89BE3D] pl-3">
             {t.byline[0]}
             <strong className="font-bold">Isaac Antunes</strong>
             {t.byline[1]}
@@ -177,19 +185,19 @@ export const JourneyMap: React.FC<{ lang: Lang; onOpenDemo: (tab: DemoTab) => vo
           return (
             <li
               key={title}
-              className="relative rounded-2xl bg-[#f5f3ed]/8 border border-[#d4efbe]/20 p-4 md:p-5 flex flex-col gap-2"
+              className="relative rounded-2xl bg-[#FAFAF5]/8 border border-[#E6F3D2]/20 p-4 md:p-5 flex flex-col gap-2"
             >
               <div className="flex items-center gap-3">
                 <span
-                  className="w-8 h-8 shrink-0 rounded-full bg-[#7FC453] text-[#061f16] font-bold text-sm flex items-center justify-center"
+                  className="w-8 h-8 shrink-0 rounded-full bg-[#89BE3D] text-[#0E4334] font-bold text-sm flex items-center justify-center"
                   aria-hidden
                 >
                   {i + 1}
                 </span>
                 <h2 className="font-bold text-base leading-tight flex-1">{title}</h2>
-                <span className="inline-flex items-center gap-1 shrink-0 rounded-full bg-[#061f16]/30 pl-1 pr-2.5 py-0.5 text-[11px] font-bold text-[#d4efbe]">
+                <span className="inline-flex items-center gap-1 shrink-0 rounded-full bg-[#0E4334]/30 pl-1 pr-2.5 py-0.5 text-[11px] font-bold text-[#E6F3D2]">
                   <img
-                    src={`/gina-${mode}.png`}
+                    src={MODE_ART[mode]}
                     alt=""
                     width={20}
                     height={20}
@@ -199,17 +207,17 @@ export const JourneyMap: React.FC<{ lang: Lang; onOpenDemo: (tab: DemoTab) => vo
                   {t.mode[mode]}
                 </span>
               </div>
-              <p className="text-[13px] text-[#e4f5d6] leading-relaxed">{text}</p>
+              <p className="text-[13px] text-[#E6F3D2] leading-relaxed">{text}</p>
               {demo ? (
                 <button
                   type="button"
                   onClick={() => onOpenDemo(demo)}
-                  className="mt-auto self-start inline-flex items-center gap-1 text-xs font-bold text-[#9fdc6e] hover:text-[#f5f3ed] underline-offset-2 hover:underline cursor-pointer"
+                  className="mt-auto self-start inline-flex items-center gap-1 text-xs font-bold text-[#CFE98B] hover:text-[#FAFAF5] underline-offset-2 hover:underline cursor-pointer"
                 >
                   {t.demo[demo]} <ArrowRight className="w-3.5 h-3.5" aria-hidden />
                 </button>
               ) : (
-                <span className="mt-auto self-start text-xs font-bold text-[#d4efbe]/70">{t.noDemo}</span>
+                <span className="mt-auto self-start text-xs font-bold text-[#E6F3D2]/70">{t.noDemo}</span>
               )}
             </li>
           );

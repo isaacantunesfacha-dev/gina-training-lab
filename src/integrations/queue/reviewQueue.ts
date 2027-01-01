@@ -291,23 +291,23 @@ export function renderQueueHtml(result: QueueReport): string {
   * { box-sizing: border-box; }
   body { margin: 0; padding: 24px 16px 48px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f4f7f2; color: #12251b; }
   main { max-width: 760px; margin: 0 auto; }
-  header { background: #14502a; color: #f4f7f2; border-radius: 18px; padding: 20px; margin-bottom: 18px; }
+  header { background: #0E4334; color: #f4f7f2; border-radius: 18px; padding: 20px; margin-bottom: 18px; }
   header h1 { margin: 0 0 6px; font-size: 22px; }
   header p { margin: 0; opacity: .9; font-size: 14px; }
-  h2 { font-size: 16px; margin: 26px 0 10px; text-transform: uppercase; letter-spacing: .06em; color: #14502a; }
+  h2 { font-size: 16px; margin: 26px 0 10px; text-transform: uppercase; letter-spacing: .06em; color: #0E4334; }
   .card { background: #fff; border: 1px solid #dce6da; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
   .card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .card-head h3 { margin: 0; font-size: 17px; }
   .muted { color: #5d6f63; font-size: 12px; }
   .pill { border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
   .pill-high { background: #ffe2d6; color: #8a2d0a; }
-  .pill-normal { background: #e4f2df; color: #14502a; }
+  .pill-normal { background: #e4f2df; color: #0E4334; }
   .meta { color: #5d6f63; font-size: 13px; margin: 6px 0; }
   .task { background: #f4f7f2; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
   ul { padding-left: 20px; }
   li { margin: 6px 0; font-size: 14px; }
   footer { margin-top: 28px; padding: 14px 16px; background: #fff3e6; border: 1px solid #f0d8bc; border-radius: 12px; font-size: 13px; }
-  @media print { body { background: #fff; } header { background: #14502a; } .card { break-inside: avoid; } }
+  @media print { body { background: #fff; } header { background: #0E4334; } .card { break-inside: avoid; } }
 </style>
 </head>
 <body>

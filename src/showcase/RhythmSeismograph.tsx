@@ -113,9 +113,9 @@ const UI = {
     proofFormula: 'Fórmula aplicada ao vivo',
     proofParity: 'Mesma regra linha por linha em:',
     actions: {
-      no_message: { label: 'Silêncio inteligente', badge: 'bg-[#e9efe2] text-[#14502a] border-[#1E6B2E]/25', mood: 'listening' as GinaMood },
+      no_message: { label: 'Silêncio inteligente', badge: 'bg-[#EEF3E2] text-[#0E4334] border-[#176544]/25', mood: 'listening' as GinaMood },
       friendly_nudge: { label: 'Lembrete gentil (revisão humana)', badge: 'bg-amber-100 text-amber-950 border-amber-300', mood: 'drafting' as GinaMood },
-      concierge_human: { label: 'Contato pessoal VIP (sem automação)', badge: 'bg-[#1E6B2E] text-[#f5f3ed] border-[#1E6B2E]', mood: 'heads_up' as GinaMood },
+      concierge_human: { label: 'Contato pessoal VIP (sem automação)', badge: 'bg-[#176544] text-[#FAFAF5] border-[#176544]', mood: 'heads_up' as GinaMood },
       dormancy_rest: { label: 'Descanso obrigatório de 90 dias', badge: 'bg-slate-200 text-slate-900 border-slate-300', mood: 'quiet_hours' as GinaMood },
       refuse_spam: { label: 'Bloqueio absoluto (consentimento)', badge: 'bg-rose-100 text-rose-950 border-rose-300', mood: 'heads_up' as GinaMood },
       request_audience: { label: 'Dados insuficientes', badge: 'bg-amber-100 text-amber-950 border-amber-300', mood: 'heads_up' as GinaMood },
@@ -171,9 +171,9 @@ const UI = {
     proofFormula: 'Live formula evaluation',
     proofParity: 'Identical rule line-for-line in:',
     actions: {
-      no_message: { label: 'Smart silence', badge: 'bg-[#e9efe2] text-[#14502a] border-[#1E6B2E]/25', mood: 'listening' as GinaMood },
+      no_message: { label: 'Smart silence', badge: 'bg-[#EEF3E2] text-[#0E4334] border-[#176544]/25', mood: 'listening' as GinaMood },
       friendly_nudge: { label: 'Friendly nudge (human review)', badge: 'bg-amber-100 text-amber-950 border-amber-300', mood: 'drafting' as GinaMood },
-      concierge_human: { label: 'Personal VIP outreach (no automation)', badge: 'bg-[#1E6B2E] text-[#f5f3ed] border-[#1E6B2E]', mood: 'heads_up' as GinaMood },
+      concierge_human: { label: 'Personal VIP outreach (no automation)', badge: 'bg-[#176544] text-[#FAFAF5] border-[#176544]', mood: 'heads_up' as GinaMood },
       dormancy_rest: { label: 'Mandatory 90-day rest', badge: 'bg-slate-200 text-slate-900 border-slate-300', mood: 'quiet_hours' as GinaMood },
       refuse_spam: { label: 'Absolute block (consent)', badge: 'bg-rose-100 text-rose-950 border-rose-300', mood: 'heads_up' as GinaMood },
       request_audience: { label: 'Insufficient data', badge: 'bg-amber-100 text-amber-950 border-amber-300', mood: 'heads_up' as GinaMood },
@@ -274,11 +274,11 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
 
   const pulseColor =
     decision.recommendedAction === 'no_message'
-      ? '#1E6B2E'
+      ? '#176544'
       : decision.recommendedAction === 'dormancy_rest'
         ? '#475569'
         : decision.recommendedAction === 'concierge_human'
-          ? '#061f16'
+          ? '#0E4334'
           : '#b45309';
 
   // Generate an expressive ECG/pulse path from day 0 up to currentX
@@ -307,21 +307,21 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
       aria-labelledby="seismograph-title"
       className="max-w-[1360px] mx-auto px-4 md:px-8 py-6 md:py-8 space-y-6"
     >
-      <div className="bg-[#ffffff] rounded-[24px] p-5 sm:p-6 md:p-8 border border-[#061f16]/10 shadow-xs space-y-6">
+      <div className="bg-[#ffffff] rounded-[24px] p-5 sm:p-6 md:p-8 border border-[#0E4334]/10 shadow-xs space-y-6">
         {/* Header + Profile Selector */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#1E6B2E]">
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#176544]">
               <Activity className="w-4 h-4 shrink-0" aria-hidden />
               {t.eyebrow}
             </p>
             <h2
               id="seismograph-title"
-              className="font-['Bagel_Fat_One'] text-2xl sm:text-3xl md:text-4xl text-[#061f16] tracking-tight leading-tight"
+              className="font-display text-2xl sm:text-3xl md:text-4xl text-[#0E4334] tracking-tight leading-tight"
             >
               {t.title}
             </h2>
-            <p className="text-sm md:text-base text-[#061f16]/75 leading-relaxed">{t.subtitle}</p>
+            <p className="text-sm md:text-base text-[#0E4334]/75 leading-relaxed">{t.subtitle}</p>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -335,8 +335,8 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
                   aria-pressed={active}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition-[transform,background-color,border-color] duration-150 active:scale-[0.97] cursor-pointer ${
                     active
-                      ? 'bg-[#1E6B2E] text-[#f5f3ed] border-[#1E6B2E] shadow-xs'
-                      : 'bg-[#f5f3ed] text-[#061f16] border-[#061f16]/12 hover:border-[#1E6B2E]/40'
+                      ? 'bg-[#176544] text-[#FAFAF5] border-[#176544] shadow-xs'
+                      : 'bg-[#FAFAF5] text-[#0E4334] border-[#0E4334]/12 hover:border-[#176544]/40'
                   }`}
                 >
                   {p.isVip && <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden />}
@@ -348,18 +348,18 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
         </div>
 
         {/* Profile Story Strip */}
-        <div className="rounded-2xl bg-[#eef6e6] border border-[#1E6B2E]/15 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
-          <p className="text-[#061f16]/90 leading-relaxed">
-            <strong className="font-extrabold text-[#1E6B2E]">{lang === 'en' ? profile.tagEn : profile.tagPt}:</strong>{' '}
+        <div className="rounded-2xl bg-[#EEF3E2] border border-[#176544]/15 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+          <p className="text-[#0E4334]/90 leading-relaxed">
+            <strong className="font-extrabold text-[#176544]">{lang === 'en' ? profile.tagEn : profile.tagPt}:</strong>{' '}
             {lang === 'en' ? profile.storyEn : profile.storyPt}
           </p>
-          <span className="shrink-0 font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-white text-[#14502a] border border-[#1E6B2E]/20 tabular-nums">
+          <span className="shrink-0 font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-white text-[#0E4334] border border-[#176544]/20 tabular-nums">
             gaps: [{gaps.join('d, ')}d]
           </span>
         </div>
 
         {/* Interactive Seismograph Canvas */}
-        <div className="rounded-2xl bg-[#f5f3ed] border border-[#061f16]/10 p-4 md:p-5 space-y-4">
+        <div className="rounded-2xl bg-[#FAFAF5] border border-[#0E4334]/10 p-4 md:p-5 space-y-4">
           <div className="w-full overflow-hidden">
             <svg
               viewBox="0 0 720 190"
@@ -374,7 +374,7 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
                 width={Math.max(0, zone1End - padL)}
                 height={128}
                 rx={8}
-                fill="#1E6B2E"
+                fill="#176544"
                 fillOpacity={0.1}
               />
               <rect
@@ -396,7 +396,7 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
               />
 
               {/* Threshold Lines */}
-              <line x1={zone1End} y1={22} x2={zone1End} y2={160} stroke="#1E6B2E" strokeWidth={1.5} strokeDasharray="4 4" />
+              <line x1={zone1End} y1={22} x2={zone1End} y2={160} stroke="#176544" strokeWidth={1.5} strokeDasharray="4 4" />
               <line x1={zone2End} y1={22} x2={zone2End} y2={160} stroke="#475569" strokeWidth={1.5} strokeDasharray="4 4" />
 
               {/* Legacy Mean 1.5x marker when comparing */}
@@ -418,7 +418,7 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
               )}
 
               {/* Zone Labels */}
-              <text x={padL + 8} y={44} fill="#14502a" fontSize="10.5" fontWeight="700">
+              <text x={padL + 8} y={44} fill="#0E4334" fontSize="10.5" fontWeight="700">
                 {t.zoneQuiet}
               </text>
               <text x={zone1End + 8} y={44} fill="#92400e" fontSize="10.5" fontWeight="700">
@@ -431,7 +431,7 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
               )}
 
               {/* Baseline */}
-              <line x1={padL} y1={112} x2={padL + usableW} y2={112} stroke="#061f16" strokeOpacity={0.14} strokeWidth={1} />
+              <line x1={padL} y1={112} x2={padL + usableW} y2={112} stroke="#0E4334" strokeOpacity={0.14} strokeWidth={1} />
 
               {/* Live Pulse Waveform */}
               <path
@@ -448,16 +448,16 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
               <circle cx={currentX} cy={112} r={7} fill={pulseColor} stroke="#ffffff" strokeWidth={2.5} />
 
               {/* Day Axis Labels */}
-              <text x={padL} y={178} fill="#061f16" fillOpacity={0.7} fontSize="10.5" fontWeight="700">
+              <text x={padL} y={178} fill="#0E4334" fillOpacity={0.7} fontSize="10.5" fontWeight="700">
                 0d
               </text>
-              <text x={zone1End} y={178} textAnchor="middle" fill="#14502a" fontSize="10.5" fontWeight="700">
+              <text x={zone1End} y={178} textAnchor="middle" fill="#0E4334" fontSize="10.5" fontWeight="700">
                 {Math.round(median * 1.5)}d (1.5x)
               </text>
               <text x={zone2End} y={178} textAnchor="middle" fill="#334155" fontSize="10.5" fontWeight="700">
                 {Math.round(median * 3.0)}d (3.0x)
               </text>
-              <text x={padL + usableW} y={178} textAnchor="end" fill="#061f16" fillOpacity={0.7} fontSize="10.5" fontWeight="700">
+              <text x={padL + usableW} y={178} textAnchor="end" fill="#0E4334" fillOpacity={0.7} fontSize="10.5" fontWeight="700">
                 {maxDay}d
               </text>
             </svg>
@@ -468,12 +468,12 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="time-travel-slider"
-                className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#061f16]"
+                className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#0E4334]"
               >
-                <SlidersHorizontal className="w-4 h-4 text-[#1E6B2E]" aria-hidden />
+                <SlidersHorizontal className="w-4 h-4 text-[#176544]" aria-hidden />
                 {t.sliderLabel}
               </label>
-              <span className="font-mono text-lg sm:text-xl font-extrabold tabular-nums text-[#1E6B2E]">
+              <span className="font-mono text-lg sm:text-xl font-extrabold tabular-nums text-[#176544]">
                 +{daysSinceLast} {t.daysUnit}
               </span>
             </div>
@@ -484,27 +484,27 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
               max={profile.maxSliderDays}
               value={daysSinceLast}
               onChange={(e) => setDaysSinceLast(Number(e.target.value))}
-              className="w-full accent-[#1E6B2E] h-2.5 rounded-lg cursor-pointer"
+              className="w-full accent-[#176544] h-2.5 rounded-lg cursor-pointer"
             />
           </div>
 
           {/* Compare Toggle */}
-          <div className="pt-2 border-t border-[#061f16]/10 flex flex-wrap items-center justify-between gap-3">
-            <label className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#061f16] cursor-pointer select-none">
+          <div className="pt-2 border-t border-[#0E4334]/10 flex flex-wrap items-center justify-between gap-3">
+            <label className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#0E4334] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={compareMean}
                 onChange={(e) => setCompareMean(e.target.checked)}
-                className="w-4 h-4 rounded accent-[#1E6B2E] cursor-pointer"
+                className="w-4 h-4 rounded accent-[#176544] cursor-pointer"
               />
-              <Scale className="w-4 h-4 text-[#1E6B2E]" aria-hidden />
+              <Scale className="w-4 h-4 text-[#176544]" aria-hidden />
               {t.compareToggle}
             </label>
             <button
               type="button"
               onClick={() => setShowProof((v) => !v)}
               aria-expanded={showProof}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E6B2E] hover:text-[#061f16] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#176544] hover:text-[#0E4334] transition-colors cursor-pointer"
             >
               <Code2 className="w-4 h-4" aria-hidden />
               {t.proofToggle}
@@ -517,37 +517,37 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
         <div className={`grid grid-cols-1 ${compareMean ? 'lg:grid-cols-12' : ''} gap-4`}>
           {/* Gina Decision Card */}
           <div
-            className={`${compareMean ? 'lg:col-span-7' : ''} rounded-2xl bg-[#eef6e6] border border-[#1E6B2E]/20 p-5 flex flex-col sm:flex-row items-start gap-4`}
+            className={`${compareMean ? 'lg:col-span-7' : ''} rounded-2xl bg-[#EEF3E2] border border-[#176544]/20 p-5 flex flex-col sm:flex-row items-start gap-4`}
           >
             <div className="w-16 h-16 shrink-0 flex items-center justify-center">
               <GinaCharacter mood={actionMeta.mood} size="small" />
             </div>
             <div className="flex-1 space-y-2.5 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#1E6B2E]">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#176544]">
                   {t.ginaEngine}
                 </span>
                 <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${actionMeta.badge}`}>
                   {actionMeta.label}
                 </span>
               </div>
-              <p className="text-sm text-[#061f16] leading-relaxed">
+              <p className="text-sm text-[#0E4334] leading-relaxed">
                 {t.whyNow(decision.classification, decision.ratio, median, daysSinceLast, profile.ignoredContacts)}
               </p>
               <div className="grid grid-cols-3 gap-2 pt-1 text-xs">
-                <div className="rounded-xl bg-white px-3 py-2 border border-[#061f16]/8">
-                  <span className="block text-[10px] font-semibold text-[#061f16]/65">{t.medianLabel}</span>
-                  <strong className="font-mono text-sm font-extrabold tabular-nums text-[#061f16]">{median}d</strong>
+                <div className="rounded-xl bg-white px-3 py-2 border border-[#0E4334]/8">
+                  <span className="block text-[10px] font-semibold text-[#0E4334]/65">{t.medianLabel}</span>
+                  <strong className="font-mono text-sm font-extrabold tabular-nums text-[#0E4334]">{median}d</strong>
                 </div>
-                <div className="rounded-xl bg-white px-3 py-2 border border-[#061f16]/8">
-                  <span className="block text-[10px] font-semibold text-[#061f16]/65">{t.ratioLabel}</span>
-                  <strong className="font-mono text-sm font-extrabold tabular-nums text-[#1E6B2E]">
+                <div className="rounded-xl bg-white px-3 py-2 border border-[#0E4334]/8">
+                  <span className="block text-[10px] font-semibold text-[#0E4334]/65">{t.ratioLabel}</span>
+                  <strong className="font-mono text-sm font-extrabold tabular-nums text-[#176544]">
                     {decision.ratio !== null ? `${decision.ratio.toFixed(2)}x` : '—'}
                   </strong>
                 </div>
-                <div className="rounded-xl bg-white px-3 py-2 border border-[#061f16]/8">
-                  <span className="block text-[10px] font-semibold text-[#061f16]/65">{t.verdictLabel}</span>
-                  <strong className="font-mono text-xs font-extrabold text-[#061f16] break-all">
+                <div className="rounded-xl bg-white px-3 py-2 border border-[#0E4334]/8">
+                  <span className="block text-[10px] font-semibold text-[#0E4334]/65">{t.verdictLabel}</span>
+                  <strong className="font-mono text-xs font-extrabold text-[#0E4334] break-all">
                     {decision.recommendedAction}
                   </strong>
                 </div>
@@ -561,24 +561,24 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
               className={`lg:col-span-5 rounded-2xl p-5 border space-y-3 ${
                 enginesDisagree
                   ? 'bg-rose-50/90 border-rose-300'
-                  : 'bg-[#f5f3ed] border-[#061f16]/10'
+                  : 'bg-[#FAFAF5] border-[#0E4334]/10'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#061f16]/75">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0E4334]/75">
                   {t.legacyEngine}
                 </span>
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
                     enginesDisagree
                       ? 'bg-rose-700 text-white'
-                      : 'bg-[#061f16]/10 text-[#061f16]/80'
+                      : 'bg-[#0E4334]/10 text-[#0E4334]/80'
                   }`}
                 >
                   {enginesDisagree ? t.legacyWrong : t.legacyRight}
                 </span>
               </div>
-              <p className="text-sm font-bold text-[#061f16]">
+              <p className="text-sm font-bold text-[#0E4334]">
                 {meanBucket === 'quiet'
                   ? t.legacyQuiet
                   : meanBucket === 'delay'
@@ -586,12 +586,12 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
                     : t.legacyDormant}
               </p>
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-xl bg-white px-3 py-2 border border-[#061f16]/8">
-                  <span className="block text-[10px] font-semibold text-[#061f16]/65">{t.meanLabel}</span>
+                <div className="rounded-xl bg-white px-3 py-2 border border-[#0E4334]/8">
+                  <span className="block text-[10px] font-semibold text-[#0E4334]/65">{t.meanLabel}</span>
                   <strong className="font-mono text-sm font-extrabold tabular-nums text-rose-800">{mean}d</strong>
                 </div>
-                <div className="rounded-xl bg-white px-3 py-2 border border-[#061f16]/8">
-                  <span className="block text-[10px] font-semibold text-[#061f16]/65">{t.ratioLabel}</span>
+                <div className="rounded-xl bg-white px-3 py-2 border border-[#0E4334]/8">
+                  <span className="block text-[10px] font-semibold text-[#0E4334]/65">{t.ratioLabel}</span>
                   <strong className="font-mono text-sm font-extrabold tabular-nums text-rose-800">
                     {meanRatio.toFixed(2)}x
                   </strong>
@@ -603,32 +603,32 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
 
         {/* Expandable Mathematical Proof & Dual-Runtime Parity Receipt */}
         {showProof && (
-          <div className="rounded-2xl bg-[#061f16] text-[#f5f3ed] p-5 font-mono text-xs space-y-3 border border-[#7FC453]/30">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4efbe]/15 pb-3">
-              <span className="inline-flex items-center gap-2 font-bold text-[#9fdc6e]">
+          <div className="rounded-2xl bg-[#0E4334] text-[#FAFAF5] p-5 font-mono text-xs space-y-3 border border-[#89BE3D]/30">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6F3D2]/15 pb-3">
+              <span className="inline-flex items-center gap-2 font-bold text-[#CFE98B]">
                 <ShieldCheck className="w-4 h-4" aria-hidden />
                 {t.stageText(decision.classification, profile.ignoredContacts)}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#7FC453]/20 text-[#9fdc6e] font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#89BE3D]/20 text-[#CFE98B] font-bold">
                 TS ≡ Salesforce Apex (USER_MODE)
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <p className="text-[#d4efbe]/75">{t.proofFormula}:</p>
-                <p className="text-[#f5f3ed]">
+                <p className="text-[#E6F3D2]/75">{t.proofFormula}:</p>
+                <p className="text-[#FAFAF5]">
                   gaps = [{gaps.join(', ')}] → median = {median}d (mean = {mean}d)
                 </p>
-                <p className="text-[#9fdc6e]">
+                <p className="text-[#CFE98B]">
                   ratio = {daysSinceLast} / {median} ={' '}
                   {decision.ratio !== null ? decision.ratio.toFixed(2) : 'null'}x →{' '}
                   {decision.classification} / {decision.recommendedAction}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-[#d4efbe]/75">{t.proofParity}</p>
-                <p className="text-[#f5f3ed]">1. src/utils/crmMath.ts → evaluateDeterministicCrm()</p>
-                <p className="text-[#f5f3ed]">2. salesforce/.../GinaRules.cls → GinaRules.evaluate()</p>
+                <p className="text-[#E6F3D2]/75">{t.proofParity}</p>
+                <p className="text-[#FAFAF5]">1. src/utils/crmMath.ts → evaluateDeterministicCrm()</p>
+                <p className="text-[#FAFAF5]">2. salesforce/.../GinaRules.cls → GinaRules.evaluate()</p>
               </div>
             </div>
           </div>

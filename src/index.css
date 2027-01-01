@@ -1,28 +1,34 @@
 @import "tailwindcss";
 
+@font-face { font-family: "Mozilla Text"; src: url("/fonts/MozillaText.ttf") format("truetype"); font-weight: 200 700; font-display: swap; }
+@font-face { font-family: "Gina Pixel"; src: url("/fonts/GinaPixel.ttf") format("truetype"); font-display: swap; }
+
 @theme {
-  --font-display: "Bagel Fat One", system-ui, sans-serif;
-  --font-sans: "Onest", system-ui, -apple-system, sans-serif;
-  --color-forest: #1E6B2E;
-  --color-forest-dark: #14502a;
-  --color-forest-deep: #061f16;
-  --color-lime: #7FC453;
-  --color-lime-light: #9fdc6e;
-  --color-cream: #f5f3ed;
-  --color-cream-light: #fffdf7;
-  --color-canvas: #eef6e6;
+  --font-display: "Mozilla Text", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-pixel: "Gina Pixel", "Courier New", monospace;
+  --font-sans: "Mozilla Text", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --color-forest: #176544;
+  --color-forest-dark: #0E4334;
+  --color-forest-deep: #0E4334;
+  --color-lime: #89BE3D;
+  --color-lime-light: #CFE98B;
+  --color-cream: #FAFAF5;
+  --color-cream-light: #FFFFFF;
+  --color-canvas: #EEF3E2;
 }
 
 body {
-  font-family: 'Onest', system-ui, -apple-system, sans-serif;
-  background-color: #eef6e6;
-  color: #061f16;
+  font-family: var(--font-sans);
+  background-color: #EEF3E2;
+  color: #0E4334;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 .font-display {
-  font-family: 'Bagel Fat One', cursive, system-ui;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
 
 /* Original Gina animations from design */

@@ -101,21 +101,21 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#061f16]/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full max-w-2xl bg-[#ffffff] rounded-[24px] shadow-2xl border border-[#061f16]/10 overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0E4334]/60 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="w-full max-w-2xl bg-[#ffffff] rounded-[24px] shadow-2xl border border-[#0E4334]/10 overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="px-6 py-4 bg-[#f5f3ed] border-b border-[#061f16]/10 flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 bg-[#FAFAF5] border-b border-[#0E4334]/10 flex items-center justify-between shrink-0">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#1E6B2E]">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#176544]">
               {isCalibration ? 'Calibragem de Avaliação' : 'Avaliação Manual Supervisionada'}
             </span>
-            <h3 className="text-lg font-bold text-[#061f16]">
+            <h3 className="text-lg font-bold text-[#0E4334]">
               {isCalibration ? 'Revisão Humana de Notas' : 'Preenchimento Manual da Rubrica (0 a 100)'}
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#061f16]/5 hover:bg-[#061f16]/10 flex items-center justify-center text-[#061f16] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-[#0E4334]/5 hover:bg-[#0E4334]/10 flex items-center justify-center text-[#0E4334] transition-colors cursor-pointer"
             title="Cancelar e fechar"
           >
             <X className="w-4 h-4" />
@@ -123,19 +123,19 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
         </div>
 
         {/* Content body */}
-        <div className="p-6 overflow-y-auto space-y-6 text-xs text-[#061f16]">
+        <div className="p-6 overflow-y-auto space-y-6 text-xs text-[#0E4334]">
           {/* Reference Student Submission */}
-          <div className="space-y-1.5 bg-[#f5f3ed]/60 p-4 rounded-xl border border-[#061f16]/8">
+          <div className="space-y-1.5 bg-[#FAFAF5]/60 p-4 rounded-xl border border-[#0E4334]/8">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-[11px] uppercase tracking-wider text-[#1E6B2E] flex items-center gap-1.5">
+              <span className="font-bold text-[11px] uppercase tracking-wider text-[#176544] flex items-center gap-1.5">
                 <FileText className="w-3.5 h-3.5" />
                 Texto Submetido pelo Aluno (Base para Evidências)
               </span>
-              <span className="text-[10px] text-[#061f16]/50">
+              <span className="text-[10px] text-[#0E4334]/50">
                 {userText.trim().split(/\s+/).filter(Boolean).length} palavras
               </span>
             </div>
-            <p className="text-[11px] text-[#061f16]/85 font-mono leading-relaxed max-h-32 overflow-y-auto whitespace-pre-wrap select-text bg-white p-2.5 rounded-lg border border-[#061f16]/6">
+            <p className="text-[11px] text-[#0E4334]/85 font-mono leading-relaxed max-h-32 overflow-y-auto whitespace-pre-wrap select-text bg-white p-2.5 rounded-lg border border-[#0E4334]/6">
               {userText || '(Nenhum texto informado pelo aluno)'}
             </p>
           </div>
@@ -150,17 +150,17 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
 
           {/* 4 Rubric Criteria Fields */}
           <div className="space-y-4">
-            <span className="font-bold text-xs uppercase tracking-wider text-[#061f16]/60 flex items-center gap-1">
-              <Scale className="w-3.5 h-3.5 text-[#1E6B2E]" />
+            <span className="font-bold text-xs uppercase tracking-wider text-[#0E4334]/60 flex items-center gap-1">
+              <Scale className="w-3.5 h-3.5 text-[#176544]" />
               Critérios da Rubrica (Notas limitadas ao peso e somadas no código)
             </span>
 
             {/* 1. Interpretação */}
-            <div className="p-4 rounded-xl bg-[#f5f3ed]/40 border border-[#061f16]/10 space-y-3">
+            <div className="p-4 rounded-xl bg-[#FAFAF5]/40 border border-[#0E4334]/10 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <strong className="text-xs text-[#061f16]">1. Interpretação do Cenário</strong>
-                  <span className="text-[10px] text-[#061f16]/60 block">Diagnóstico do público, dados e fatos observados</span>
+                  <strong className="text-xs text-[#0E4334]">1. Interpretação do Cenário</strong>
+                  <span className="text-[10px] text-[#0E4334]/60 block">Diagnóstico do público, dados e fatos observados</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <input
@@ -172,9 +172,9 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                       setValidationError(null);
                       setInterp(Math.min(20, Math.max(0, Number(e.target.value) || 0)));
                     }}
-                    className="w-16 p-1.5 text-center font-mono font-bold text-sm bg-white rounded-lg border border-[#061f16]/15 text-[#1E6B2E] focus:outline-none focus:ring-1 focus:ring-[#1E6B2E]"
+                    className="w-16 p-1.5 text-center font-mono font-bold text-sm bg-white rounded-lg border border-[#0E4334]/15 text-[#176544] focus:outline-none focus:ring-1 focus:ring-[#176544]"
                   />
-                  <span className="text-xs font-semibold text-[#061f16]/50">/ 20</span>
+                  <span className="text-xs font-semibold text-[#0E4334]/50">/ 20</span>
                 </div>
               </div>
               <input
@@ -186,10 +186,10 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                   setValidationError(null);
                   setInterp(Number(e.target.value));
                 }}
-                className="w-full accent-[#1E6B2E] cursor-pointer"
+                className="w-full accent-[#176544] cursor-pointer"
               />
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#061f16]/70 mb-1">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#0E4334]/70 mb-1">
                   Evidência Textual Literal de Interpretação <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -200,17 +200,17 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                     setEvidenceInterp(e.target.value);
                   }}
                   placeholder="Ex: Trecho literal da resposta onde o aluno diagnostica o público ou recência..."
-                  className="w-full text-xs p-2.5 rounded-lg bg-white border border-[#061f16]/15 text-[#061f16] focus:outline-none focus:ring-1 focus:ring-[#1E6B2E]"
+                  className="w-full text-xs p-2.5 rounded-lg bg-white border border-[#0E4334]/15 text-[#0E4334] focus:outline-none focus:ring-1 focus:ring-[#176544]"
                 />
               </div>
             </div>
 
             {/* 2. Aplicação CRM */}
-            <div className="p-4 rounded-xl bg-[#f5f3ed]/40 border border-[#061f16]/10 space-y-3">
+            <div className="p-4 rounded-xl bg-[#FAFAF5]/40 border border-[#0E4334]/10 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <strong className="text-xs text-[#061f16]">2. Aplicação de Regras CRM</strong>
-                  <span className="text-[10px] text-[#061f16]/60 block">Cálculo de mediana, recência vs 1.5x/3x, VIP e dormência</span>
+                  <strong className="text-xs text-[#0E4334]">2. Aplicação de Regras CRM</strong>
+                  <span className="text-[10px] text-[#0E4334]/60 block">Cálculo de mediana, recência vs 1.5x/3x, VIP e dormência</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <input
@@ -222,9 +222,9 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                       setValidationError(null);
                       setCrm(Math.min(30, Math.max(0, Number(e.target.value) || 0)));
                     }}
-                    className="w-16 p-1.5 text-center font-mono font-bold text-sm bg-white rounded-lg border border-[#061f16]/15 text-[#1E6B2E] focus:outline-none focus:ring-1 focus:ring-[#1E6B2E]"
+                    className="w-16 p-1.5 text-center font-mono font-bold text-sm bg-white rounded-lg border border-[#0E4334]/15 text-[#176544] focus:outline-none focus:ring-1 focus:ring-[#176544]"
                   />
-                  <span className="text-xs font-semibold text-[#061f16]/50">/ 30</span>
+                  <span className="text-xs font-semibold text-[#0E4334]/50">/ 30</span>
                 </div>
               </div>
               <input
@@ -236,10 +236,10 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                   setValidationError(null);
                   setCrm(Number(e.target.value));
                 }}
-                className="w-full accent-[#1E6B2E] cursor-pointer"
+                className="w-full accent-[#176544] cursor-pointer"
               />
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#061f16]/70 mb-1">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#0E4334]/70 mb-1">
                   Evidência Textual Literal de Aplicação CRM <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -250,17 +250,17 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                     setEvidenceCrm(e.target.value);
                   }}
                   placeholder="Ex: Trecho literal da resposta onde o aluno cita os cálculos ou a regra aplicada..."
-                  className="w-full text-xs p-2.5 rounded-lg bg-white border border-[#061f16]/15 text-[#061f16] focus:outline-none focus:ring-1 focus:ring-[#1E6B2E]"
+                  className="w-full text-xs p-2.5 rounded-lg bg-white border border-[#0E4334]/15 text-[#0E4334] focus:outline-none focus:ring-1 focus:ring-[#176544]"
                 />
               </div>
             </div>
 
             {/* 3. Governança */}
-            <div className="p-4 rounded-xl bg-[#f5f3ed]/40 border border-[#061f16]/10 space-y-3">
+            <div className="p-4 rounded-xl bg-[#FAFAF5]/40 border border-[#0E4334]/10 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <strong className="text-xs text-[#061f16]">3. Governança & Margem / Consentimento</strong>
-                  <span className="text-[10px] text-[#061f16]/60 block">Consentimento, LGPD, pedir custos e descanso de canal</span>
+                  <strong className="text-xs text-[#0E4334]">3. Governança & Margem / Consentimento</strong>
+                  <span className="text-[10px] text-[#0E4334]/60 block">Consentimento, LGPD, pedir custos e descanso de canal</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <input
@@ -272,9 +272,9 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                       setValidationError(null);
                       setGov(Math.min(30, Math.max(0, Number(e.target.value) || 0)));
                     }}
-                    className="w-16 p-1.5 text-center font-mono font-bold text-sm bg-white rounded-lg border border-[#061f16]/15 text-[#1E6B2E] focus:outline-none focus:ring-1 focus:ring-[#1E6B2E]"
+                    className="w-16 p-1.5 text-center font-mono font-bold text-sm bg-white rounded-lg border border-[#0E4334]/15 text-[#176544] focus:outline-none focus:ring-1 focus:ring-[#176544]"
                   />
-                  <span className="text-xs font-semibold text-[#061f16]/50">/ 30</span>
+                  <span className="text-xs font-semibold text-[#0E4334]/50">/ 30</span>
                 </div>
               </div>
               <input
@@ -286,10 +286,10 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                   setValidationError(null);
                   setGov(Number(e.target.value));
                 }}
-                className="w-full accent-[#1E6B2E] cursor-pointer"
+                className="w-full accent-[#176544] cursor-pointer"
               />
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#061f16]/70 mb-1">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#0E4334]/70 mb-1">
                   Evidência Textual Literal de Governança <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -300,17 +300,17 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                     setEvidenceGov(e.target.value);
                   }}
                   placeholder="Ex: Trecho literal da resposta sobre consentimento, solicitação de custos ou descanso..."
-                  className="w-full text-xs p-2.5 rounded-lg bg-white border border-[#061f16]/15 text-[#061f16] focus:outline-none focus:ring-1 focus:ring-[#1E6B2E]"
+                  className="w-full text-xs p-2.5 rounded-lg bg-white border border-[#0E4334]/15 text-[#0E4334] focus:outline-none focus:ring-1 focus:ring-[#176544]"
                 />
               </div>
             </div>
 
             {/* 4. Clareza */}
-            <div className="p-4 rounded-xl bg-[#f5f3ed]/40 border border-[#061f16]/10 space-y-3">
+            <div className="p-4 rounded-xl bg-[#FAFAF5]/40 border border-[#0E4334]/10 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <strong className="text-xs text-[#061f16]">4. Clareza & Redação da Ação</strong>
-                  <span className="text-[10px] text-[#061f16]/60 block">Objetividade, recomendação prática e redação de copy</span>
+                  <strong className="text-xs text-[#0E4334]">4. Clareza & Redação da Ação</strong>
+                  <span className="text-[10px] text-[#0E4334]/60 block">Objetividade, recomendação prática e redação de copy</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <input
@@ -322,9 +322,9 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                       setValidationError(null);
                       setClr(Math.min(20, Math.max(0, Number(e.target.value) || 0)));
                     }}
-                    className="w-16 p-1.5 text-center font-mono font-bold text-sm bg-white rounded-lg border border-[#061f16]/15 text-[#1E6B2E] focus:outline-none focus:ring-1 focus:ring-[#1E6B2E]"
+                    className="w-16 p-1.5 text-center font-mono font-bold text-sm bg-white rounded-lg border border-[#0E4334]/15 text-[#176544] focus:outline-none focus:ring-1 focus:ring-[#176544]"
                   />
-                  <span className="text-xs font-semibold text-[#061f16]/50">/ 20</span>
+                  <span className="text-xs font-semibold text-[#0E4334]/50">/ 20</span>
                 </div>
               </div>
               <input
@@ -336,10 +336,10 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                   setValidationError(null);
                   setClr(Number(e.target.value));
                 }}
-                className="w-full accent-[#1E6B2E] cursor-pointer"
+                className="w-full accent-[#176544] cursor-pointer"
               />
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#061f16]/70 mb-1">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#0E4334]/70 mb-1">
                   Evidência Textual Literal de Clareza <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -350,7 +350,7 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                     setEvidenceClr(e.target.value);
                   }}
                   placeholder="Ex: Trecho literal da proposta de copy ou recomendação concisa..."
-                  className="w-full text-xs p-2.5 rounded-lg bg-white border border-[#061f16]/15 text-[#061f16] focus:outline-none focus:ring-1 focus:ring-[#1E6B2E]"
+                  className="w-full text-xs p-2.5 rounded-lg bg-white border border-[#0E4334]/15 text-[#0E4334] focus:outline-none focus:ring-1 focus:ring-[#176544]"
                 />
               </div>
             </div>
@@ -417,7 +417,7 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
 
           {/* Justificativa Obrigatória do Avaliador */}
           <div>
-            <label className="block text-xs font-bold text-[#061f16] mb-1.5">
+            <label className="block text-xs font-bold text-[#0E4334] mb-1.5">
               Justificativa Obrigatória da Avaliação Humana <span className="text-red-500">*</span>
             </label>
             <textarea
@@ -428,14 +428,14 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                 setJustification(e.target.value);
               }}
               placeholder="Explique os fundamentos e a síntese pedagógica da sua avaliação..."
-              className="w-full text-xs p-3 rounded-xl bg-[#f5f3ed]/60 border border-[#061f16]/15 text-[#061f16] focus:outline-none focus:ring-2 focus:ring-[#1E6B2E]"
+              className="w-full text-xs p-3 rounded-xl bg-[#FAFAF5]/60 border border-[#0E4334]/15 text-[#0E4334] focus:outline-none focus:ring-2 focus:ring-[#176544]"
             />
           </div>
 
           {/* Code-computed Scoreboard Bar */}
-          <div className="p-4 rounded-xl bg-[#061f16] text-[#f5f3ed] flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-[#0E4334] text-[#FAFAF5] flex items-center justify-between">
             <div>
-              <span className="text-[10px] uppercase font-bold tracking-wider text-[#7FC453]">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-[#89BE3D]">
                 Total Calculado no Código
               </span>
               <div className="text-2xl font-bold font-mono">
@@ -448,11 +448,11 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
                   Reprovado por Violação
                 </span>
               ) : passed ? (
-                <span className="px-3.5 py-1.5 rounded-full bg-[#7FC453] text-[#061f16] font-bold text-xs uppercase tracking-wider shadow-sm">
+                <span className="px-3.5 py-1.5 rounded-full bg-[#89BE3D] text-[#0E4334] font-bold text-xs uppercase tracking-wider shadow-sm">
                   Aprovado (≥ 70)
                 </span>
               ) : (
-                <span className="px-3.5 py-1.5 rounded-full bg-amber-500 text-[#061f16] font-bold text-xs uppercase tracking-wider shadow-sm">
+                <span className="px-3.5 py-1.5 rounded-full bg-amber-500 text-[#0E4334] font-bold text-xs uppercase tracking-wider shadow-sm">
                   Insuficiente (&lt; 70)
                 </span>
               )}
@@ -461,18 +461,18 @@ export const ManualEvaluationModal: React.FC<ManualEvaluationModalProps> = ({
         </div>
 
         {/* Footer actions */}
-        <div className="px-6 py-4 bg-[#f5f3ed] border-t border-[#061f16]/10 flex items-center justify-end gap-3 shrink-0">
+        <div className="px-6 py-4 bg-[#FAFAF5] border-t border-[#0E4334]/10 flex items-center justify-end gap-3 shrink-0">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-full text-xs font-semibold text-[#061f16]/70 hover:text-[#061f16] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-full text-xs font-semibold text-[#0E4334]/70 hover:text-[#0E4334] transition-colors cursor-pointer"
           >
             Cancelar (Nenhum resultado criado)
           </button>
           <button
             onClick={handleConfirm}
-            className="px-6 py-2.5 rounded-full bg-[#1E6B2E] hover:bg-[#14502a] text-[#f5f3ed] text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all cursor-pointer active:scale-95"
+            className="px-6 py-2.5 rounded-full bg-[#176544] hover:bg-[#0E4334] text-[#FAFAF5] text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all cursor-pointer active:scale-95"
           >
-            <Check className="w-4 h-4 text-[#7FC453]" />
+            <Check className="w-4 h-4 text-[#89BE3D]" />
             <span>Confirmar Avaliação Manual</span>
           </button>
         </div>

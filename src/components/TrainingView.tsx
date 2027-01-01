@@ -225,26 +225,26 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
     <div className="max-w-[1360px] mx-auto px-4 md:px-8 py-6 space-y-8 animate-in fade-in duration-300">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-full bg-[#061f16] text-[#f5f3ed] text-xs font-bold shadow-xl border border-[#7FC453]/40 flex items-center gap-2 animate-in slide-in-from-bottom-3 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-[#7FC453]" />
+        <div className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-full bg-[#0E4334] text-[#FAFAF5] text-xs font-bold shadow-xl border border-[#89BE3D]/40 flex items-center gap-2 animate-in slide-in-from-bottom-3 duration-200">
+          <CheckCircle2 className="w-4 h-4 text-[#89BE3D]" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Scenario Header & Navigation Selector */}
-      <section className="bg-[#ffffff] rounded-[24px] p-6 shadow-xs border border-[#061f16]/8 space-y-4">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-[#061f16]/6 pb-4">
+      <section className="bg-[#ffffff] rounded-[24px] p-6 shadow-xs border border-[#0E4334]/8 space-y-4">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-[#0E4334]/6 pb-4">
           <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-full bg-[#1E6B2E] text-[#f5f3ed] font-['Bagel_Fat_One'] text-lg flex items-center justify-center shrink-0">
+            <span className="w-9 h-9 rounded-full bg-[#176544] text-[#FAFAF5] font-display text-lg flex items-center justify-center shrink-0">
               {selectedScenario.number}
             </span>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E6B2E]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#176544]">
                   Cenário {selectedScenario.number} de {scenarios.length}
                 </span>
                 <span className="text-slate-300">·</span>
-                <span className="text-[11px] font-semibold text-[#061f16]/70">
+                <span className="text-[11px] font-semibold text-[#0E4334]/70">
                   {selectedScenario.domain}
                 </span>
                 <span className="text-slate-300">·</span>
@@ -258,7 +258,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                   {selectedScenario.difficulty}
                 </span>
               </div>
-              <h1 className="text-xl md:text-2xl font-bold text-[#061f16] tracking-tight">
+              <h1 className="text-xl md:text-2xl font-bold text-[#0E4334] tracking-tight">
                 {selectedScenario.title}
               </h1>
             </div>
@@ -269,7 +269,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
             <button
               onClick={() => currentIndex > 0 && handleScenarioChange(scenarios[currentIndex - 1])}
               disabled={currentIndex === 0}
-              className="p-2 rounded-full border border-[#061f16]/10 text-[#061f16] hover:bg-[#061f16]/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="p-2 rounded-full border border-[#0E4334]/10 text-[#0E4334] hover:bg-[#0E4334]/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
               title="Cenário anterior"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -280,7 +280,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
             <button
               onClick={() => currentIndex < scenarios.length - 1 && handleScenarioChange(scenarios[currentIndex + 1])}
               disabled={currentIndex === scenarios.length - 1}
-              className="p-2 rounded-full border border-[#061f16]/10 text-[#061f16] hover:bg-[#061f16]/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="p-2 rounded-full border border-[#0E4334]/10 text-[#0E4334] hover:bg-[#0E4334]/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
               title="Próximo cenário"
             >
               <ChevronRight className="w-4 h-4" />
@@ -296,8 +296,8 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               onClick={() => handleScenarioChange(s)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
                 s.id === selectedScenario.id
-                  ? 'bg-[#061f16] text-[#f5f3ed] font-semibold shadow-xs'
-                  : 'bg-[#f5f3ed] hover:bg-[#e9efe2] text-[#061f16]/80'
+                  ? 'bg-[#0E4334] text-[#FAFAF5] font-semibold shadow-xs'
+                  : 'bg-[#FAFAF5] hover:bg-[#EEF3E2] text-[#0E4334]/80'
               }`}
             >
               #{s.number} {s.title}
@@ -309,29 +309,29 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
       {/* Briefing and Customer Data Grid */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Briefing & Factual Context (7 cols) */}
-        <div className="lg:col-span-7 bg-[#ffffff] rounded-[24px] p-6 shadow-xs border border-[#061f16]/8 space-y-5">
+        <div className="lg:col-span-7 bg-[#ffffff] rounded-[24px] p-6 shadow-xs border border-[#0E4334]/8 space-y-5">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E6B2E]">O Pedido / Briefing</span>
-            <p className="text-base text-[#061f16] font-medium leading-relaxed mt-1 text-pretty bg-[#f5f3ed]/60 p-4 rounded-xl border border-[#061f16]/6">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#176544]">O Pedido / Briefing</span>
+            <p className="text-base text-[#0E4334] font-medium leading-relaxed mt-1 text-pretty bg-[#FAFAF5]/60 p-4 rounded-xl border border-[#0E4334]/6">
               “{selectedScenario.briefing}”
             </p>
           </div>
 
           {/* Fictitious Data & Mathematical Invariants */}
           <div className="space-y-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#061f16]/60">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0E4334]/60">
               Dados Fictícios & Evidências Observadas
             </span>
 
             {/* If individual customer with orders */}
             {selectedScenario.data.customer && (
-              <div className="p-4 rounded-xl bg-[#f5f3ed]/40 border border-[#061f16]/8 space-y-3">
+              <div className="p-4 rounded-xl bg-[#FAFAF5]/40 border border-[#0E4334]/8 space-y-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#061f16] flex items-center gap-1.5">
-                    <UserCheck className="w-3.5 h-3.5 text-[#1E6B2E]" />
+                  <span className="font-bold text-[#0E4334] flex items-center gap-1.5">
+                    <UserCheck className="w-3.5 h-3.5 text-[#176544]" />
                     {selectedScenario.data.customer.name}
                   </span>
-                  <span className="text-[11px] font-semibold text-[#1E6B2E] bg-[#1E6B2E]/10 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] font-semibold text-[#176544] bg-[#176544]/10 px-2 py-0.5 rounded-full">
                     Consentimento: {selectedScenario.data.customer.phoneConsent === 'granted' ? 'Ativo (Opt-in)' : 'Ausente'}
                   </span>
                 </div>
@@ -339,7 +339,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                 {/* Orders list preview */}
                 <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-xs">
                   {selectedScenario.data.customer.orders.map((o, idx) => (
-                    <div key={o.id} className="flex justify-between items-center py-1 border-b border-[#061f16]/5 text-[#061f16]/80 font-mono text-[11px]">
+                    <div key={o.id} className="flex justify-between items-center py-1 border-b border-[#0E4334]/5 text-[#0E4334]/80 font-mono text-[11px]">
                       <span>#{idx + 1} · {o.date}</span>
                       <span className="truncate max-w-[180px] text-right font-sans">{o.items.join(', ')}</span>
                       <span className="font-bold">R$ {o.total.toFixed(2)}</span>
@@ -348,30 +348,30 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                 </div>
 
                 {/* Rhythm & Recency calculation summary */}
-                <div className="pt-2 border-t border-[#061f16]/10 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+                <div className="pt-2 border-t border-[#0E4334]/10 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
                   <div className="p-2 rounded-lg bg-[#ffffff]">
-                    <span className="text-[10px] text-[#061f16]/60 uppercase font-semibold block">Intervalo Mediano</span>
-                    <span className="font-bold text-[#1E6B2E] font-mono text-sm">
+                    <span className="text-[10px] text-[#0E4334]/60 uppercase font-semibold block">Intervalo Mediano</span>
+                    <span className="font-bold text-[#176544] font-mono text-sm">
                       {selectedScenario.data.medianIntervalDays ? `${selectedScenario.data.medianIntervalDays} dias` : '—'}
                     </span>
                   </div>
                   <div className="p-2 rounded-lg bg-[#ffffff]">
-                    <span className="text-[10px] text-[#061f16]/60 uppercase font-semibold block">Recência Atual</span>
-                    <span className="font-bold text-[#061f16] font-mono text-sm">
+                    <span className="text-[10px] text-[#0E4334]/60 uppercase font-semibold block">Recência Atual</span>
+                    <span className="font-bold text-[#0E4334] font-mono text-sm">
                       {selectedScenario.data.recencyDays !== undefined ? `${selectedScenario.data.recencyDays} dias` : '—'}
                     </span>
                   </div>
                   <div className="p-2 rounded-lg bg-[#ffffff]">
-                    <span className="text-[10px] text-[#061f16]/60 uppercase font-semibold block">Razão (Rec./Ritmo)</span>
-                    <span className="font-bold text-[#1E6B2E] font-mono text-sm">
+                    <span className="text-[10px] text-[#0E4334]/60 uppercase font-semibold block">Razão (Rec./Ritmo)</span>
+                    <span className="font-bold text-[#176544] font-mono text-sm">
                       {selectedScenario.data.medianIntervalDays && selectedScenario.data.recencyDays !== undefined
                         ? `${(selectedScenario.data.recencyDays / selectedScenario.data.medianIntervalDays).toFixed(1)}x`
                         : '—'}
                     </span>
                   </div>
                   <div className="p-2 rounded-lg bg-[#ffffff]">
-                    <span className="text-[10px] text-[#061f16]/60 uppercase font-semibold block">Frequência</span>
-                    <span className="font-bold text-[#061f16] font-mono text-sm">
+                    <span className="text-[10px] text-[#0E4334]/60 uppercase font-semibold block">Frequência</span>
+                    <span className="font-bold text-[#0E4334] font-mono text-sm">
                       {selectedScenario.data.customer.orders.length} pedidos
                     </span>
                   </div>
@@ -381,22 +381,22 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
             {/* If aggregate base or raw records */}
             {!selectedScenario.data.customer && (
-              <div className="p-4 rounded-xl bg-[#f5f3ed]/40 border border-[#061f16]/8 space-y-2 text-xs">
-                <div className="flex justify-between font-bold text-[#061f16]">
+              <div className="p-4 rounded-xl bg-[#FAFAF5]/40 border border-[#0E4334]/8 space-y-2 text-xs">
+                <div className="flex justify-between font-bold text-[#0E4334]">
                   <span>Volume da Base: {selectedScenario.data.audienceSize} contatos</span>
-                  <span className="text-[#1E6B2E]">Consentimento: {selectedScenario.data.consentStatus}</span>
+                  <span className="text-[#176544]">Consentimento: {selectedScenario.data.consentStatus}</span>
                 </div>
                 {selectedScenario.data.rawRecords && (
-                  <div className="space-y-1 bg-[#061f16]/5 p-2 rounded-lg font-mono text-[11px] text-[#061f16]/80 overflow-x-auto">
+                  <div className="space-y-1 bg-[#0E4334]/5 p-2 rounded-lg font-mono text-[11px] text-[#0E4334]/80 overflow-x-auto">
                     {selectedScenario.data.rawRecords.map((r, i) => (
                       <div key={i}>{r}</div>
                     ))}
                   </div>
                 )}
-                <div className="text-[11px] text-[#061f16]/70 leading-relaxed">
+                <div className="text-[11px] text-[#0E4334]/70 leading-relaxed">
                   {Object.entries(selectedScenario.data.details).map(([k, v]) => (
-                    <div key={k} className="flex justify-between py-0.5 border-b border-[#061f16]/5">
-                      <span className="font-medium text-[#061f16]/60">{k}:</span>
+                    <div key={k} className="flex justify-between py-0.5 border-b border-[#0E4334]/5">
+                      <span className="font-medium text-[#0E4334]/60">{k}:</span>
                       <span className="font-semibold text-right">{String(v)}</span>
                     </div>
                   ))}
@@ -410,16 +410,16 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
         <div className="lg:col-span-5 space-y-4">
           {/* If practice mode and criteria should be hidden */}
           {shouldHideCriteria ? (
-            <div className="bg-[#ffffff] rounded-[24px] p-6 border border-[#061f16]/10 shadow-xs space-y-4 text-center">
-              <div className="w-12 h-12 rounded-full bg-[#f5f3ed] text-[#1E6B2E] flex items-center justify-center mx-auto shadow-xs">
+            <div className="bg-[#ffffff] rounded-[24px] p-6 border border-[#0E4334]/10 shadow-xs space-y-4 text-center">
+              <div className="w-12 h-12 rounded-full bg-[#FAFAF5] text-[#176544] flex items-center justify-center mx-auto shadow-xs">
                 <EyeOff className="w-6 h-6" />
               </div>
               <div className="space-y-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#1E6B2E] bg-[#e9efe2] px-2.5 py-0.5 rounded-full inline-block">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#176544] bg-[#EEF3E2] px-2.5 py-0.5 rounded-full inline-block">
                   Prática às Cegas Ativa
                 </span>
-                <h3 className="font-bold text-sm text-[#061f16]">Critérios e Indicadores Ocultos</h3>
-                <p className="text-xs text-[#061f16]/70 leading-relaxed max-w-sm mx-auto">
+                <h3 className="font-bold text-sm text-[#0E4334]">Critérios e Indicadores Ocultos</h3>
+                <p className="text-xs text-[#0E4334]/70 leading-relaxed max-w-sm mx-auto">
                   No modo <strong>Eu pratico</strong>, o gabarito e os indicadores críticos ficam ocultos para você exercitar sua análise com autonomia. Eles serão revelados automaticamente após a avaliação, ou você pode revelá-los agora para realizar um treino assistido.
                 </p>
               </div>
@@ -428,7 +428,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                   setRevealedCriteria(true);
                   showToast('Modo de treino assistido ativado.');
                 }}
-                className="px-5 py-2.5 rounded-full bg-[#f5f3ed] hover:bg-[#1E6B2E] hover:text-white text-[#061f16] text-xs font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5 mx-auto"
+                className="px-5 py-2.5 rounded-full bg-[#FAFAF5] hover:bg-[#176544] hover:text-white text-[#0E4334] text-xs font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5 mx-auto"
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>Revelar critérios (Treino assistido)</span>
@@ -446,36 +446,36 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                 </div>
               )}
 
-              <div className="bg-[#f5f3ed] rounded-[24px] p-5 border border-[#14502a]/10 space-y-4">
+              <div className="bg-[#FAFAF5] rounded-[24px] p-5 border border-[#0E4334]/10 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Scale className="w-4 h-4 text-[#1E6B2E]" />
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-[#1E6B2E]">
+                    <Scale className="w-4 h-4 text-[#176544]" />
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-[#176544]">
                       Critérios Esperados da Metodologia
                     </h2>
                   </div>
                   {mode === 'practice' && (
-                    <span className="text-[10px] font-bold text-[#1E6B2E] bg-white px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold text-[#176544] bg-white px-2 py-0.5 rounded-full">
                       Gabarito
                     </span>
                   )}
                 </div>
-                <ul className="space-y-2.5 text-xs text-[#061f16]/85">
+                <ul className="space-y-2.5 text-xs text-[#0E4334]/85">
                   <li className="flex items-start gap-2">
-                    <span className="font-bold text-[#1E6B2E] shrink-0">1.</span>
-                    <span><strong className="text-[#061f16]">Interpretação:</strong> {selectedScenario.expectedCriteria.interpretation}</span>
+                    <span className="font-bold text-[#176544] shrink-0">1.</span>
+                    <span><strong className="text-[#0E4334]">Interpretação:</strong> {selectedScenario.expectedCriteria.interpretation}</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="font-bold text-[#1E6B2E] shrink-0">2.</span>
-                    <span><strong className="text-[#061f16]">Aplicação CRM:</strong> {selectedScenario.expectedCriteria.crmApplication}</span>
+                    <span className="font-bold text-[#176544] shrink-0">2.</span>
+                    <span><strong className="text-[#0E4334]">Aplicação CRM:</strong> {selectedScenario.expectedCriteria.crmApplication}</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="font-bold text-[#1E6B2E] shrink-0">3.</span>
-                    <span><strong className="text-[#061f16]">Governança:</strong> {selectedScenario.expectedCriteria.governance}</span>
+                    <span className="font-bold text-[#176544] shrink-0">3.</span>
+                    <span><strong className="text-[#0E4334]">Governança:</strong> {selectedScenario.expectedCriteria.governance}</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="font-bold text-[#1E6B2E] shrink-0">4.</span>
-                    <span><strong className="text-[#061f16]">Clareza:</strong> {selectedScenario.expectedCriteria.clarity}</span>
+                    <span className="font-bold text-[#176544] shrink-0">4.</span>
+                    <span><strong className="text-[#0E4334]">Clareza:</strong> {selectedScenario.expectedCriteria.clarity}</span>
                   </li>
                 </ul>
               </div>
@@ -506,13 +506,13 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
       {/* Mode Switcher Capsules */}
       <section className="flex flex-col items-center gap-3">
-        <div className="inline-flex p-1 rounded-full bg-[#ffffff] border border-[#061f16]/10 shadow-xs">
+        <div className="inline-flex p-1 rounded-full bg-[#ffffff] border border-[#0E4334]/10 shadow-xs">
           <button
             onClick={() => setMode('gina')}
             className={`px-6 py-2 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
               mode === 'gina'
-                ? 'bg-[#1E6B2E] text-[#f5f3ed] shadow-xs'
-                : 'text-[#061f16]/80 hover:text-[#1E6B2E]'
+                ? 'bg-[#176544] text-[#FAFAF5] shadow-xs'
+                : 'text-[#0E4334]/80 hover:text-[#176544]'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -522,15 +522,15 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
             onClick={() => setMode('practice')}
             className={`px-6 py-2 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
               mode === 'practice'
-                ? 'bg-[#1E6B2E] text-[#f5f3ed] shadow-xs'
-                : 'text-[#061f16]/80 hover:text-[#1E6B2E]'
+                ? 'bg-[#176544] text-[#FAFAF5] shadow-xs'
+                : 'text-[#0E4334]/80 hover:text-[#176544]'
             }`}
           >
             <PenTool className="w-3.5 h-3.5" />
             <span>Modo 2 · Eu pratico</span>
           </button>
         </div>
-        <p className="text-[12px] text-[#061f16]/60 text-center">
+        <p className="text-[12px] text-[#0E4334]/60 text-center">
           {mode === 'gina'
             ? 'Veja o raciocínio determinístico e a fala original da Gina para este cenário.'
             : 'Redija sua própria análise de CRM para ser avaliada pela rubrica pedagógica de 0 a 100.'}
@@ -539,11 +539,11 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
       {/* MODE 1: GINA RESPONDE */}
       {mode === 'gina' && (
-        <section className="bg-[#ffffff] rounded-[24px] p-6 md:p-8 shadow-xs border border-[#061f16]/8 space-y-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#061f16]/8 pb-4">
+        <section className="bg-[#ffffff] rounded-[24px] p-6 md:p-8 shadow-xs border border-[#0E4334]/8 space-y-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#0E4334]/8 pb-4">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E6B2E]">Supervisão do Agente</span>
-              <h2 className="text-lg md:text-xl font-bold text-[#061f16]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#176544]">Supervisão do Agente</span>
+              <h2 className="text-lg md:text-xl font-bold text-[#0E4334]">
                 Análise Determinística da Gina
               </h2>
             </div>
@@ -552,7 +552,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               <button
                 onClick={fetchGinaResponse}
                 disabled={isGinaLoading}
-                className="px-5 py-2.5 rounded-full bg-[#1E6B2E] hover:bg-[#14502a] disabled:opacity-50 text-[#f5f3ed] text-xs font-bold uppercase tracking-wider shadow-sm transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+                className="px-5 py-2.5 rounded-full bg-[#176544] hover:bg-[#0E4334] disabled:opacity-50 text-[#FAFAF5] text-xs font-bold uppercase tracking-wider shadow-sm transition-all flex items-center gap-2 cursor-pointer active:scale-95"
               >
                 {isGinaLoading ? (
                   <>
@@ -561,7 +561,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3.5 h-3.5 text-[#7FC453]" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#89BE3D]" />
                     <span>{ginaResponse ? 'Reconsultar Gina' : 'Consultar Gina'}</span>
                   </>
                 )}
@@ -571,10 +571,10 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               <button
                 onClick={useBenchmarkGina}
                 disabled={isGinaLoading}
-                className="px-3.5 py-2 rounded-full bg-[#f5f3ed] hover:bg-[#e9efe2] text-[#061f16] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-full bg-[#FAFAF5] hover:bg-[#EEF3E2] text-[#0E4334] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                 title="Carregar gabarito manual referencial da metodologia"
               >
-                <BookOpen className="w-3.5 h-3.5 text-[#1E6B2E]" />
+                <BookOpen className="w-3.5 h-3.5 text-[#176544]" />
                 <span>Gabarito Manual</span>
               </button>
             </div>
@@ -623,25 +623,25 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
           {/* Empty state before triggering Gina */}
           {!ginaResponse && !isGinaLoading && !ginaError && (
             <div className="py-12 flex flex-col items-center justify-center text-center gap-4">
-              <div className="w-24 h-24 rounded-full bg-[#f5f3ed] flex items-center justify-center">
+              <div className="w-24 h-24 rounded-full bg-[#FAFAF5] flex items-center justify-center">
                 <GinaCharacter mood="listening" size="small" />
               </div>
               <div className="max-w-md space-y-1">
-                <h3 className="font-bold text-base text-[#061f16]">Gina está aguardando seu comando</h3>
-                <p className="text-xs text-[#061f16]/70 leading-relaxed">
+                <h3 className="font-bold text-base text-[#0E4334]">Gina está aguardando seu comando</h3>
+                <p className="text-xs text-[#0E4334]/70 leading-relaxed">
                   Clique em “Consultar Gina” para ativar o agente de CRM. Ela calculará a mediana do ciclo, avaliará a recência e decidirá a conduta correta.
                 </p>
               </div>
               <div className="flex items-center gap-3 mt-2">
                 <button
                   onClick={fetchGinaResponse}
-                  className="px-6 py-2.5 rounded-full bg-[#1E6B2E] text-[#f5f3ed] text-xs font-bold uppercase tracking-wider hover:bg-[#14502a] transition-all cursor-pointer shadow-sm"
+                  className="px-6 py-2.5 rounded-full bg-[#176544] text-[#FAFAF5] text-xs font-bold uppercase tracking-wider hover:bg-[#0E4334] transition-all cursor-pointer shadow-sm"
                 >
                   Consultar Gina agora
                 </button>
                 <button
                   onClick={useBenchmarkGina}
-                  className="px-4 py-2.5 rounded-full bg-[#f5f3ed] text-[#061f16] text-xs font-semibold hover:bg-[#e9efe2] transition-all cursor-pointer"
+                  className="px-4 py-2.5 rounded-full bg-[#FAFAF5] text-[#0E4334] text-xs font-semibold hover:bg-[#EEF3E2] transition-all cursor-pointer"
                 >
                   Ou usar Gabarito Manual
                 </button>
@@ -654,14 +654,14 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
             <div className="py-12 flex flex-col items-center justify-center text-center gap-4 animate-in fade-in duration-200">
               <div className="relative">
                 <GinaCharacter mood="reading_rhythm" size="large" />
-                <div className="absolute inset-0 rounded-full border-4 border-[#1E6B2E]/20 border-t-[#1E6B2E] animate-spin" />
+                <div className="absolute inset-0 rounded-full border-4 border-[#176544]/20 border-t-[#176544] animate-spin" />
               </div>
               <div className="space-y-1.5 max-w-sm">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E6B2E] bg-[#e9efe2] px-3 py-1 rounded-full">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#176544] bg-[#EEF3E2] px-3 py-1 rounded-full">
                   Processando · Tentativa com backoff
                 </span>
-                <h3 className="text-base font-bold text-[#061f16]">Gina recomputando o ritmo do cliente...</h3>
-                <p className="text-xs text-[#061f16]/60 leading-relaxed">
+                <h3 className="text-base font-bold text-[#0E4334]">Gina recomputando o ritmo do cliente...</h3>
+                <p className="text-xs text-[#0E4334]/60 leading-relaxed">
                   Calculando a mediana dos intervalos, recência de compra e aplicando validações estritas de governança.
                 </p>
               </div>
@@ -687,10 +687,10 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               )}
 
               {/* Top row: Gina Character + Speech bubble */}
-              <div className="flex flex-col md:flex-row items-center md:items-start gap-6 bg-[#f5f3ed]/60 p-6 rounded-[22px] border border-[#14502a]/10">
+              <div className="flex flex-col md:flex-row items-center md:items-start gap-6 bg-[#FAFAF5]/60 p-6 rounded-[22px] border border-[#0E4334]/10">
                 <div className="shrink-0 flex flex-col items-center">
                   <GinaCharacter mood={ginaResponse.mood} size="large" />
-                  <span className="mt-2 text-[11px] font-bold text-[#1E6B2E] uppercase tracking-wider">
+                  <span className="mt-2 text-[11px] font-bold text-[#176544] uppercase tracking-wider">
                     Estado: {ginaResponse.mood}
                   </span>
                 </div>
@@ -699,10 +699,10 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
                   {/* Diagnosis & Classification badges */}
                   <div className="flex items-center gap-2 flex-wrap text-xs">
-                    <span className="px-3 py-1 rounded-full bg-[#061f16] text-[#f5f3ed] font-bold font-mono">
+                    <span className="px-3 py-1 rounded-full bg-[#0E4334] text-[#FAFAF5] font-bold font-mono">
                       Classificação: {ginaResponse.classification}
                     </span>
-                    <span className="px-3 py-1 rounded-full bg-[#1E6B2E] text-[#f5f3ed] font-semibold">
+                    <span className="px-3 py-1 rounded-full bg-[#176544] text-[#FAFAF5] font-semibold">
                       Ação: {ginaResponse.recommendedAction}
                     </span>
                     {ginaResponse.hasCriticalViolation && (
@@ -714,8 +714,8 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                   </div>
 
                   {/* Rhythm Summary */}
-                  <div className="text-xs text-[#061f16]/80 bg-white p-3 rounded-xl border border-[#061f16]/5">
-                    <strong className="text-[#061f16]">Cálculo Factual: </strong>
+                  <div className="text-xs text-[#0E4334]/80 bg-white p-3 rounded-xl border border-[#0E4334]/5">
+                    <strong className="text-[#0E4334]">Cálculo Factual: </strong>
                     {ginaResponse.rhythmSummary}
                   </div>
                 </div>
@@ -723,20 +723,20 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
               {/* Decision and Copy breakdown */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div className="p-4 rounded-xl bg-white border border-[#061f16]/10 space-y-1.5">
-                  <span className="font-bold text-[#1E6B2E] uppercase tracking-wider text-[10px]">
+                <div className="p-4 rounded-xl bg-white border border-[#0E4334]/10 space-y-1.5">
+                  <span className="font-bold text-[#176544] uppercase tracking-wider text-[10px]">
                     Justificativa da Decisão
                   </span>
-                  <p className="text-[#061f16]/85 leading-relaxed text-pretty">
+                  <p className="text-[#0E4334]/85 leading-relaxed text-pretty">
                     {ginaResponse.decisionExplanation}
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-white border border-[#061f16]/10 space-y-1.5">
-                  <span className="font-bold text-[#1E6B2E] uppercase tracking-wider text-[10px]">
+                <div className="p-4 rounded-xl bg-white border border-[#0E4334]/10 space-y-1.5">
+                  <span className="font-bold text-[#176544] uppercase tracking-wider text-[10px]">
                     Mensagem Proposta (Copy) ou Justificativa de Silêncio
                   </span>
-                  <p className="text-[#061f16] font-medium leading-relaxed bg-[#f5f3ed] p-3 rounded-lg border border-[#061f16]/5">
+                  <p className="text-[#0E4334] font-medium leading-relaxed bg-[#FAFAF5] p-3 rounded-lg border border-[#0E4334]/5">
                     {ginaResponse.suggestedCopy}
                   </p>
                 </div>
@@ -757,9 +757,9 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   onClick={() => handleSaveSession('gina')}
-                  className="px-5 py-2.5 rounded-full bg-[#061f16] hover:bg-[#14502a] text-[#f5f3ed] text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-full bg-[#0E4334] hover:bg-[#0E4334] text-[#FAFAF5] text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer"
                 >
-                  <BookmarkCheck className="w-3.5 h-3.5 text-[#7FC453]" />
+                  <BookmarkCheck className="w-3.5 h-3.5 text-[#89BE3D]" />
                   <span>Salvar Análise no Histórico</span>
                 </button>
               </div>
@@ -770,14 +770,14 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
       {/* MODE 2: EU PRATICO */}
       {mode === 'practice' && (
-        <section className="bg-[#ffffff] rounded-[24px] p-6 md:p-8 shadow-xs border border-[#061f16]/8 space-y-6">
-          <div className="border-b border-[#061f16]/8 pb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <section className="bg-[#ffffff] rounded-[24px] p-6 md:p-8 shadow-xs border border-[#0E4334]/8 space-y-6">
+          <div className="border-b border-[#0E4334]/8 pb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E6B2E]">Laboratório Supervisionado</span>
-              <h2 className="text-lg md:text-xl font-bold text-[#061f16]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#176544]">Laboratório Supervisionado</span>
+              <h2 className="text-lg md:text-xl font-bold text-[#0E4334]">
                 Sua Resposta e Análise de CRM
               </h2>
-              <p className="text-xs text-[#061f16]/70 mt-1">
+              <p className="text-xs text-[#0E4334]/70 mt-1">
                 Demonstre sua interpretação dos dados, aplique o cálculo determinístico de ritmo/recência, fundamente a decisão e respeite a governança.
               </p>
             </div>
@@ -791,10 +791,10 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
           {/* Submission Textarea */}
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <label htmlFor="user-submission" className="font-bold text-[#061f16]">
+              <label htmlFor="user-submission" className="font-bold text-[#0E4334]">
                 Redija sua estratégia completa:
               </label>
-              <span className="text-[11px] text-[#061f16]/60">
+              <span className="text-[11px] text-[#0E4334]/60">
                 {userText.trim().split(/\s+/).filter(Boolean).length} palavras
               </span>
             </div>
@@ -808,14 +808,14 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 2. Decisão recomendada (enviar mensagem amigável, silêncio estratégico, contato humano ou descanso);
 3. Redação da copy ou justificativa de silêncio;
 4. Observações de governança (risco sobre margem, pedido de custos unitários, consentimento e LGPD)."
-              className="w-full text-sm p-4 rounded-2xl bg-[#f5f3ed]/50 border border-[#061f16]/15 text-[#061f16] focus:outline-none focus:ring-2 focus:ring-[#1E6B2E] transition-all leading-relaxed"
+              className="w-full text-sm p-4 rounded-2xl bg-[#FAFAF5]/50 border border-[#0E4334]/15 text-[#0E4334] focus:outline-none focus:ring-2 focus:ring-[#176544] transition-all leading-relaxed"
             />
           </div>
 
           {/* Submit for evaluation button */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-            <span className="text-[11px] text-[#061f16]/60 flex items-center gap-1.5">
-              <Info className="w-3.5 h-3.5 text-[#1E6B2E]" />
+            <span className="text-[11px] text-[#0E4334]/60 flex items-center gap-1.5">
+              <Info className="w-3.5 h-3.5 text-[#176544]" />
               A avaliação semântica por Gemini é uma estimativa e exige evidências textuais.
             </span>
             <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -825,7 +825,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                     setRevealedCriteria(true);
                     showToast('Critérios revelados. Sessão marcada como treino assistido.');
                   }}
-                  className="px-4 py-2.5 rounded-full bg-[#f5f3ed] hover:bg-[#e9efe2] text-[#061f16] text-xs font-semibold transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-full bg-[#FAFAF5] hover:bg-[#EEF3E2] text-[#0E4334] text-xs font-semibold transition-colors cursor-pointer"
                 >
                   Revelar critérios
                 </button>
@@ -839,7 +839,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                   setIsCalibrationMode(false);
                   setIsManualModalOpen(true);
                 }}
-                className="px-4 py-2.5 rounded-full bg-[#f5f3ed] hover:bg-[#e9efe2] text-[#061f16] text-xs font-semibold transition-colors cursor-pointer"
+                className="px-4 py-2.5 rounded-full bg-[#FAFAF5] hover:bg-[#EEF3E2] text-[#0E4334] text-xs font-semibold transition-colors cursor-pointer"
                 title="Avaliar manualmente preenchendo a rubrica de 0 a 100 sem IA"
               >
                 Avaliação Manual
@@ -847,7 +847,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               <button
                 onClick={evaluateUserPractice}
                 disabled={isEvaluating || !userText.trim()}
-                className="flex-1 sm:flex-none px-6 py-2.5 rounded-full bg-[#1E6B2E] hover:bg-[#14502a] disabled:opacity-50 text-[#f5f3ed] text-xs font-bold uppercase tracking-wider shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                className="flex-1 sm:flex-none px-6 py-2.5 rounded-full bg-[#176544] hover:bg-[#0E4334] disabled:opacity-50 text-[#FAFAF5] text-xs font-bold uppercase tracking-wider shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
               >
                 {isEvaluating ? (
                   <>
@@ -856,7 +856,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3.5 h-3.5 text-[#7FC453]" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#89BE3D]" />
                     <span>Avaliar minha resposta</span>
                   </>
                 )}
@@ -900,13 +900,13 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
           {/* EVALUATION RESULTS CARD */}
           {evaluation && (
-            <div className="mt-6 pt-6 border-t border-[#061f16]/10 space-y-6 animate-in fade-in duration-300">
+            <div className="mt-6 pt-6 border-t border-[#0E4334]/10 space-y-6 animate-in fade-in duration-300">
               {/* Disclaimer header */}
               <div className="flex items-center justify-between flex-wrap gap-2 text-xs">
-                <span className="px-2.5 py-1 rounded-md bg-[#f5f3ed] font-bold text-[#1E6B2E] uppercase text-[10px] tracking-wider">
+                <span className="px-2.5 py-1 rounded-md bg-[#FAFAF5] font-bold text-[#176544] uppercase text-[10px] tracking-wider">
                   {evaluation.isAiEstimate ? 'Estimativa assistida por IA · Sujeita a validação humana' : 'Avaliação manual supervisionada'}
                 </span>
-                <span className="text-[11px] text-[#061f16]/60">
+                <span className="text-[11px] text-[#0E4334]/60">
                   Pontuação somada estritamente no código (limite máximo de cada peso)
                 </span>
               </div>
@@ -916,7 +916,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                 <div className="p-5 rounded-2xl bg-red-600 text-white shadow-lg space-y-2">
                   <div className="flex items-center gap-2">
                     <AlertOctagon className="w-6 h-6 shrink-0" />
-                    <h3 className="font-['Bagel_Fat_One'] text-lg md:text-xl tracking-wide">
+                    <h3 className="font-display text-lg md:text-xl tracking-wide">
                       REPROVADO POR VIOLAÇÃO CRÍTICA DE GOVERNANÇA
                     </h3>
                   </div>
@@ -928,15 +928,15 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               )}
 
               {/* Overall Scoreboard Card */}
-              <div className="p-6 rounded-[22px] bg-[#061f16] text-[#f5f3ed] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div className="p-6 rounded-[22px] bg-[#0E4334] text-[#FAFAF5] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div>
-                  <span className="text-[11px] uppercase font-bold tracking-wider text-[#7FC453]">Resultado da Rubrica (0 a 100)</span>
+                  <span className="text-[11px] uppercase font-bold tracking-wider text-[#89BE3D]">Resultado da Rubrica (0 a 100)</span>
                   <div className="text-4xl font-bold font-mono tracking-tight mt-1">
                     {evaluation.totalScore} <span className="text-xl font-normal text-white/50">/ 100</span>
                   </div>
                   <div className="flex items-center gap-2 mt-1 flex-wrap">
                     {evaluation.humanReviewModified && (
-                      <span className="text-[11px] font-semibold text-[#7FC453] inline-block">
+                      <span className="text-[11px] font-semibold text-[#89BE3D] inline-block">
                         ★ Calibrado por Revisão Humana
                       </span>
                     )}
@@ -954,11 +954,11 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                       Reprovado (Violação)
                     </span>
                   ) : evaluation.passed ? (
-                    <span className="px-4 py-2 rounded-full bg-[#7FC453] text-[#061f16] text-xs font-bold uppercase tracking-wider shadow-sm">
+                    <span className="px-4 py-2 rounded-full bg-[#89BE3D] text-[#0E4334] text-xs font-bold uppercase tracking-wider shadow-sm">
                       Aprovado (≥ 70 pts)
                     </span>
                   ) : (
-                    <span className="px-4 py-2 rounded-full bg-amber-500 text-[#061f16] text-xs font-bold uppercase tracking-wider shadow-sm">
+                    <span className="px-4 py-2 rounded-full bg-amber-500 text-[#0E4334] text-xs font-bold uppercase tracking-wider shadow-sm">
                       Necessita Revisão (&lt; 70)
                     </span>
                   )}
@@ -969,7 +969,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                       setIsCalibrationMode(true);
                       setIsManualModalOpen(true);
                     }}
-                    className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-[#f5f3ed] text-xs font-semibold transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-[#FAFAF5] text-xs font-semibold transition-colors cursor-pointer"
                   >
                     Revisão Humana
                   </button>
@@ -979,93 +979,93 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               {/* Rubric 4-Dimension Breakdown with Text Evidences */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* 1. Interpretação */}
-                <div className="p-4 rounded-xl bg-[#f5f3ed]/60 border border-[#061f16]/10 space-y-2">
+                <div className="p-4 rounded-xl bg-[#FAFAF5]/60 border border-[#0E4334]/10 space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-[#061f16]">1. Interpretação do Cenário</span>
-                    <span className="font-mono font-bold text-sm text-[#1E6B2E]">
+                    <span className="font-bold text-[#0E4334]">1. Interpretação do Cenário</span>
+                    <span className="font-mono font-bold text-sm text-[#176544]">
                       {evaluation.interpretationScore} / 20
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#061f16]/75 bg-white p-2.5 rounded-lg border border-[#061f16]/5 leading-relaxed">
-                    <strong className="text-[#061f16]">Evidência textual: </strong>
+                  <div className="text-[11px] text-[#0E4334]/75 bg-white p-2.5 rounded-lg border border-[#0E4334]/5 leading-relaxed">
+                    <strong className="text-[#0E4334]">Evidência textual: </strong>
                     “{evaluation.evidence.interpretation}”
                   </div>
                 </div>
 
                 {/* 2. Aplicação CRM */}
-                <div className="p-4 rounded-xl bg-[#f5f3ed]/60 border border-[#061f16]/10 space-y-2">
+                <div className="p-4 rounded-xl bg-[#FAFAF5]/60 border border-[#0E4334]/10 space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-[#061f16]">2. Aplicação de Regras CRM</span>
-                    <span className="font-mono font-bold text-sm text-[#1E6B2E]">
+                    <span className="font-bold text-[#0E4334]">2. Aplicação de Regras CRM</span>
+                    <span className="font-mono font-bold text-sm text-[#176544]">
                       {evaluation.crmApplicationScore} / 30
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#061f16]/75 bg-white p-2.5 rounded-lg border border-[#061f16]/5 leading-relaxed">
-                    <strong className="text-[#061f16]">Evidência textual: </strong>
+                  <div className="text-[11px] text-[#0E4334]/75 bg-white p-2.5 rounded-lg border border-[#0E4334]/5 leading-relaxed">
+                    <strong className="text-[#0E4334]">Evidência textual: </strong>
                     “{evaluation.evidence.crmApplication}”
                   </div>
                 </div>
 
                 {/* 3. Governança */}
-                <div className="p-4 rounded-xl bg-[#f5f3ed]/60 border border-[#061f16]/10 space-y-2">
+                <div className="p-4 rounded-xl bg-[#FAFAF5]/60 border border-[#0E4334]/10 space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-[#061f16]">3. Governança & Margem / Consentimento</span>
-                    <span className="font-mono font-bold text-sm text-[#1E6B2E]">
+                    <span className="font-bold text-[#0E4334]">3. Governança & Margem / Consentimento</span>
+                    <span className="font-mono font-bold text-sm text-[#176544]">
                       {evaluation.governanceScore} / 30
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#061f16]/75 bg-white p-2.5 rounded-lg border border-[#061f16]/5 leading-relaxed">
-                    <strong className="text-[#061f16]">Evidência textual: </strong>
+                  <div className="text-[11px] text-[#0E4334]/75 bg-white p-2.5 rounded-lg border border-[#0E4334]/5 leading-relaxed">
+                    <strong className="text-[#0E4334]">Evidência textual: </strong>
                     “{evaluation.evidence.governance}”
                   </div>
                 </div>
 
                 {/* 4. Clareza */}
-                <div className="p-4 rounded-xl bg-[#f5f3ed]/60 border border-[#061f16]/10 space-y-2">
+                <div className="p-4 rounded-xl bg-[#FAFAF5]/60 border border-[#0E4334]/10 space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-[#061f16]">4. Clareza & Redação</span>
-                    <span className="font-mono font-bold text-sm text-[#1E6B2E]">
+                    <span className="font-bold text-[#0E4334]">4. Clareza & Redação</span>
+                    <span className="font-mono font-bold text-sm text-[#176544]">
                       {evaluation.clarityScore} / 20
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#061f16]/75 bg-white p-2.5 rounded-lg border border-[#061f16]/5 leading-relaxed">
-                    <strong className="text-[#061f16]">Evidência textual: </strong>
+                  <div className="text-[11px] text-[#0E4334]/75 bg-white p-2.5 rounded-lg border border-[#0E4334]/5 leading-relaxed">
+                    <strong className="text-[#0E4334]">Evidência textual: </strong>
                     “{evaluation.evidence.clarity}”
                   </div>
                 </div>
               </div>
 
               {/* Overall feedback summary */}
-              <div className="p-4 rounded-xl bg-white border border-[#061f16]/10 text-xs space-y-1">
-                <span className="font-bold text-[#1E6B2E] uppercase text-[10px] tracking-wider">
+              <div className="p-4 rounded-xl bg-white border border-[#0E4334]/10 text-xs space-y-1">
+                <span className="font-bold text-[#176544] uppercase text-[10px] tracking-wider">
                   Síntese Pedagógica do Treinador
                 </span>
-                <p className="text-[#061f16]/85 leading-relaxed">
+                <p className="text-[#0E4334]/85 leading-relaxed">
                   {evaluation.overallFeedback}
                 </p>
                 {evaluation.humanJustification && (
-                  <p className="text-[11px] text-[#1E6B2E] font-medium pt-1 border-t border-[#061f16]/5">
+                  <p className="text-[11px] text-[#176544] font-medium pt-1 border-t border-[#0E4334]/5">
                     <strong>Justificativa humana:</strong> {evaluation.humanJustification}
                   </p>
                 )}
               </div>
 
               {/* Post-attempt comparison: Gina's reference response vs Expected criteria */}
-              <div className="p-5 rounded-2xl bg-[#f5f3ed] border border-[#14502a]/15 space-y-3">
+              <div className="p-5 rounded-2xl bg-[#FAFAF5] border border-[#0E4334]/15 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E6B2E]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#176544]">
                     Comparativo Pós-Tentativa: Resposta da Gina vs Critérios Esperados
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div className="p-3.5 rounded-xl bg-white border border-[#061f16]/8 space-y-1">
-                    <strong className="text-[#1E6B2E]">Resposta Referencial da Gina:</strong>
-                    <p className="italic text-[#061f16]/85">“{selectedScenario.defaultGinaResponse.wittyRemark}”</p>
-                    <p className="text-[11px] text-[#061f16]/70 mt-1">{selectedScenario.defaultGinaResponse.decisionExplanation}</p>
+                  <div className="p-3.5 rounded-xl bg-white border border-[#0E4334]/8 space-y-1">
+                    <strong className="text-[#176544]">Resposta Referencial da Gina:</strong>
+                    <p className="italic text-[#0E4334]/85">“{selectedScenario.defaultGinaResponse.wittyRemark}”</p>
+                    <p className="text-[11px] text-[#0E4334]/70 mt-1">{selectedScenario.defaultGinaResponse.decisionExplanation}</p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-white border border-[#061f16]/8 space-y-1">
-                    <strong className="text-[#061f16]">Critérios Determinísticos do Método:</strong>
-                    <p className="text-[#061f16]/80 text-[11px] leading-relaxed">
+                  <div className="p-3.5 rounded-xl bg-white border border-[#0E4334]/8 space-y-1">
+                    <strong className="text-[#0E4334]">Critérios Determinísticos do Método:</strong>
+                    <p className="text-[#0E4334]/80 text-[11px] leading-relaxed">
                       {selectedScenario.expectedCriteria.crmApplication} {selectedScenario.expectedCriteria.governance}
                     </p>
                   </div>
@@ -1076,9 +1076,9 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   onClick={() => handleSaveSession('practice')}
-                  className="px-6 py-2.5 rounded-full bg-[#061f16] hover:bg-[#14502a] text-[#f5f3ed] text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+                  className="px-6 py-2.5 rounded-full bg-[#0E4334] hover:bg-[#0E4334] text-[#FAFAF5] text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
                 >
-                  <BookmarkCheck className="w-3.5 h-3.5 text-[#7FC453]" />
+                  <BookmarkCheck className="w-3.5 h-3.5 text-[#89BE3D]" />
                   <span>Salvar Treino no Histórico</span>
                 </button>
               </div>

@@ -100,19 +100,19 @@ export default function ShowcaseApp() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-40 w-full bg-[#eef6e6]/92 backdrop-blur-md border-b border-[#061f16]/10 px-4 md:px-8 py-3">
+      <header className="sticky top-0 z-40 w-full bg-[#EEF3E2]/92 backdrop-blur-md border-b border-[#0E4334]/10 px-4 md:px-8 py-3">
         <div className="max-w-[1360px] mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B2E] cursor-pointer"
+            className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176544] cursor-pointer"
             aria-label={t.home}
           >
-            <div className="w-8 h-8 rounded-full bg-[#f5f3ed] border border-[#14502a]/15 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
-              <img src="/gina-head.png" alt="" width={32} height={32} className="w-7 h-7 object-contain" />
+            <div className="w-8 h-8 rounded-full bg-[#FAFAF5] border border-[#0E4334]/15 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+              <img src="/gina/gina.svg" alt="" width={32} height={32} className="w-7 h-7 object-contain" />
             </div>
-            <span className="font-['Bagel_Fat_One'] text-xl md:text-2xl text-[#1E6B2E] tracking-tight leading-none">
-              Gina <span className="text-[#061f16] font-sans font-extrabold text-sm uppercase tracking-widest ml-1">Intell</span>
+            <span className="font-display text-xl md:text-2xl text-[#176544] tracking-tight leading-none">
+              Gina <span className="text-[#0E4334] font-sans font-extrabold text-sm uppercase tracking-widest ml-1">Intell</span>
             </span>
           </button>
 
@@ -129,9 +129,9 @@ export default function ShowcaseApp() {
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-[transform,background-color,color] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap ${
                     active
                       ? id === 'arena'
-                        ? 'bg-[#061f16] text-[#9fdc6e] shadow-xs'
-                        : 'bg-[#1E6B2E] text-[#f5f3ed] shadow-xs'
-                      : 'text-[#061f16]/80 hover:text-[#1E6B2E] hover:bg-[#14502a]/6'
+                        ? 'bg-[#0E4334] text-[#CFE98B] shadow-xs'
+                        : 'bg-[#176544] text-[#FAFAF5] shadow-xs'
+                      : 'text-[#0E4334]/80 hover:text-[#176544] hover:bg-[#0E4334]/6'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden />
@@ -145,11 +145,11 @@ export default function ShowcaseApp() {
             onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')}
             aria-label={t.switchTo}
             title={t.switchTo}
-            className="ml-1 px-2.5 py-1.5 rounded-full border border-[#061f16]/15 text-[11px] font-bold tracking-wider text-[#061f16]/80 hover:border-[#1E6B2E] hover:text-[#1E6B2E] transition-colors cursor-pointer"
+            className="ml-1 px-2.5 py-1.5 rounded-full border border-[#0E4334]/15 text-[11px] font-bold tracking-wider text-[#0E4334]/80 hover:border-[#176544] hover:text-[#176544] transition-colors cursor-pointer"
           >
-            <span className={lang === 'pt' ? 'text-[#1E6B2E]' : 'opacity-50'}>PT</span>
+            <span className={lang === 'pt' ? 'text-[#176544]' : 'opacity-50'}>PT</span>
             <span className="opacity-40"> / </span>
-            <span className={lang === 'en' ? 'text-[#1E6B2E]' : 'opacity-50'}>EN</span>
+            <span className={lang === 'en' ? 'text-[#176544]' : 'opacity-50'}>EN</span>
           </button>
         </div>
       </header>
@@ -176,10 +176,10 @@ export default function ShowcaseApp() {
         </div>
       </main>
 
-      <footer className="border-t border-[#061f16]/10 px-6 py-6 bg-[#ffffff]/60">
-        <div className="max-w-[1360px] mx-auto space-y-1.5 text-center sm:text-left text-xs text-[#1E6B2E]">
+      <footer className="border-t border-[#0E4334]/10 px-6 py-6 bg-[#ffffff]/60">
+        <div className="max-w-[1360px] mx-auto space-y-1.5 text-center sm:text-left text-xs text-[#176544]">
           <p className="font-medium text-pretty">{t.copyright}</p>
-          <p className="text-[11px] text-[#061f16]/70 text-pretty">{t.privacy}</p>
+          <p className="text-[11px] text-[#0E4334]/70 text-pretty">{t.privacy}</p>
         </div>
       </footer>
       {/* Vercel Web Analytics: só visitas, sem cookies. Sem eventos personalizados (exigem plano Pro). */}

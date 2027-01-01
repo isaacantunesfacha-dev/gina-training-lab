@@ -145,16 +145,16 @@ const QueueRow: React.FC<{ item: QueueItem; tone: 'action' | 'silent' | 'blocked
   const pillClass =
     tone === 'action'
       ? item.priority === 'High'
-        ? 'bg-[#1E6B2E] text-[#f5f3ed]'
+        ? 'bg-[#176544] text-[#FAFAF5]'
         : 'bg-amber-100 text-amber-950'
       : tone === 'blocked'
         ? 'bg-rose-100 text-rose-950'
-        : 'bg-[#e9efe2] text-[#14502a]';
+        : 'bg-[#EEF3E2] text-[#0E4334]';
 
   return (
-    <li className="rounded-xl bg-[#f5f3ed] border border-[#061f16]/8 p-3.5 space-y-1.5">
+    <li className="rounded-xl bg-[#FAFAF5] border border-[#0E4334]/8 p-3.5 space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-bold text-sm text-[#061f16]">{item.name}</span>
+        <span className="font-bold text-sm text-[#0E4334]">{item.name}</span>
         <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${pillClass}`}>
           {tone === 'action'
             ? item.priority === 'High'
@@ -163,12 +163,12 @@ const QueueRow: React.FC<{ item: QueueItem; tone: 'action' | 'silent' | 'blocked
             : item.classification}
         </span>
       </div>
-      <p className="font-mono text-[11px] text-[#061f16]/70 tabular-nums">
+      <p className="font-mono text-[11px] text-[#0E4334]/70 tabular-nums">
         {item.medianIntervalDays !== null ? `${item.medianIntervalDays}d` : '—'} ·{' '}
         {item.recencyDays}d · {item.ratio !== null ? `${item.ratio.toFixed(2)}x` : '—'} ·{' '}
         consent: {item.consent}
       </p>
-      <p className="text-xs text-[#061f16]/80 leading-relaxed">{item.reason}</p>
+      <p className="text-xs text-[#0E4334]/80 leading-relaxed">{item.reason}</p>
     </li>
   );
 };
@@ -239,27 +239,27 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
       aria-labelledby="csv-lab-title"
       className="max-w-[1360px] mx-auto px-4 md:px-8 py-6 md:py-8 space-y-6"
     >
-      <div className="bg-[#ffffff] rounded-[24px] p-5 sm:p-6 md:p-8 border border-[#061f16]/10 shadow-xs space-y-6">
+      <div className="bg-[#ffffff] rounded-[24px] p-5 sm:p-6 md:p-8 border border-[#0E4334]/10 shadow-xs space-y-6">
         {/* Header + Zero-Network Badge */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#1E6B2E]">
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#176544]">
               <FileSpreadsheet className="w-4 h-4 shrink-0" aria-hidden />
               {t.eyebrow}
             </p>
             <h2
               id="csv-lab-title"
-              className="font-['Bagel_Fat_One'] text-2xl sm:text-3xl md:text-4xl text-[#061f16] tracking-tight leading-tight"
+              className="font-display text-2xl sm:text-3xl md:text-4xl text-[#0E4334] tracking-tight leading-tight"
             >
               {t.title}
             </h2>
-            <p className="text-sm md:text-base text-[#061f16]/75 leading-relaxed">{t.subtitle}</p>
+            <p className="text-sm md:text-base text-[#0E4334]/75 leading-relaxed">{t.subtitle}</p>
           </div>
 
-          <div className="inline-flex items-center gap-2 self-start lg:self-auto px-3.5 py-2 rounded-full bg-[#061f16] text-[#9fdc6e] text-xs font-mono font-bold">
+          <div className="inline-flex items-center gap-2 self-start lg:self-auto px-3.5 py-2 rounded-full bg-[#0E4334] text-[#CFE98B] text-xs font-mono font-bold">
             <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden />
             <span>{t.privacyBadge}</span>
-            <span className="text-[#f5f3ed]/70 tabular-nums">({elapsedMs} {t.speedUnit})</span>
+            <span className="text-[#FAFAF5]/70 tabular-nums">({elapsedMs} {t.speedUnit})</span>
           </div>
         </div>
 
@@ -287,8 +287,8 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
             }}
             className={`lg:col-span-7 rounded-2xl border-2 border-dashed p-5 flex flex-col sm:flex-row items-center gap-4 transition-colors cursor-pointer ${
               isDragging
-                ? 'border-[#1E6B2E] bg-[#eef6e6]'
-                : 'border-[#061f16]/20 bg-[#f5f3ed]/70 hover:border-[#1E6B2E]/60'
+                ? 'border-[#176544] bg-[#EEF3E2]'
+                : 'border-[#0E4334]/20 bg-[#FAFAF5]/70 hover:border-[#176544]/60'
             }`}
           >
             <input
@@ -298,18 +298,18 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
               className="hidden"
               onChange={(e) => void handleFile(e.target.files?.[0])}
             />
-            <div className="w-12 h-12 rounded-2xl bg-[#1E6B2E] text-[#f5f3ed] flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#176544] text-[#FAFAF5] flex items-center justify-center shrink-0">
               <Upload className="w-5 h-5" aria-hidden />
             </div>
             <div className="text-center sm:text-left space-y-1">
-              <p className="text-sm font-bold text-[#061f16]">{t.dropTitle}</p>
-              <p className="text-xs text-[#061f16]/70">{t.dropHint}</p>
+              <p className="text-sm font-bold text-[#0E4334]">{t.dropTitle}</p>
+              <p className="text-xs text-[#0E4334]/70">{t.dropHint}</p>
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl bg-[#eef6e6] border border-[#1E6B2E]/15 p-4 flex flex-col justify-between gap-3">
+          <div className="lg:col-span-5 rounded-2xl bg-[#EEF3E2] border border-[#176544]/15 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-2">
-              <p className="text-xs font-bold text-[#14502a]">{t.samplePrefix}</p>
+              <p className="text-xs font-bold text-[#0E4334]">{t.samplePrefix}</p>
               <div className="flex flex-wrap gap-2">
                 {SAMPLES.map((s) => (
                   <button
@@ -319,8 +319,8 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
                     aria-pressed={activeSampleId === s.id}
                     className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer ${
                       activeSampleId === s.id
-                        ? 'bg-[#1E6B2E] text-[#f5f3ed] border-[#1E6B2E]'
-                        : 'bg-white text-[#061f16] border-[#061f16]/12 hover:border-[#1E6B2E]/40'
+                        ? 'bg-[#176544] text-[#FAFAF5] border-[#176544]'
+                        : 'bg-white text-[#0E4334] border-[#0E4334]/12 hover:border-[#176544]/40'
                     }`}
                   >
                     {lang === 'en' ? s.labelEn : s.labelPt}
@@ -329,12 +329,12 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
               </div>
             </div>
 
-            <label className="inline-flex items-start gap-2 text-xs font-semibold text-[#061f16] cursor-pointer select-none pt-2 border-t border-[#1E6B2E]/15">
+            <label className="inline-flex items-start gap-2 text-xs font-semibold text-[#0E4334] cursor-pointer select-none pt-2 border-t border-[#176544]/15">
               <input
                 type="checkbox"
                 checked={requireProof}
                 onChange={(e) => setRequireProof(e.target.checked)}
-                className="mt-0.5 w-4 h-4 accent-[#1E6B2E] cursor-pointer"
+                className="mt-0.5 w-4 h-4 accent-[#176544] cursor-pointer"
               />
               <span>{t.requireProofLabel}</span>
             </label>
@@ -343,20 +343,20 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
 
         {/* Inverted Hero Metrics */}
         <dl className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-2xl bg-[#061f16] text-[#f5f3ed] p-4 border border-[#7FC453]/30">
-            <dt className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9fdc6e]">
+          <div className="rounded-2xl bg-[#0E4334] text-[#FAFAF5] p-4 border border-[#89BE3D]/30">
+            <dt className="inline-flex items-center gap-1.5 text-xs font-bold text-[#CFE98B]">
               <VolumeX className="w-3.5 h-3.5" aria-hidden />
               {t.sparedLabel}
             </dt>
-            <dd className="mt-1 text-3xl font-extrabold tabular-nums text-[#f5f3ed]">{sparedCount}</dd>
-            <p className="mt-1 text-[11px] text-[#d4efbe]/80">{t.sparedHint}</p>
+            <dd className="mt-1 text-3xl font-extrabold tabular-nums text-[#FAFAF5]">{sparedCount}</dd>
+            <p className="mt-1 text-[11px] text-[#E6F3D2]/80">{t.sparedHint}</p>
           </div>
-          <div className="rounded-2xl bg-[#eef6e6] p-4 border border-[#1E6B2E]/20">
-            <dt className="text-xs font-bold text-[#14502a]">{t.actionableLabel}</dt>
-            <dd className="mt-1 text-3xl font-extrabold tabular-nums text-[#1E6B2E]">
+          <div className="rounded-2xl bg-[#EEF3E2] p-4 border border-[#176544]/20">
+            <dt className="text-xs font-bold text-[#0E4334]">{t.actionableLabel}</dt>
+            <dd className="mt-1 text-3xl font-extrabold tabular-nums text-[#176544]">
               {queue.actionable.length}
             </dd>
-            <p className="mt-1 text-[11px] text-[#061f16]/70">{t.actionableHint}</p>
+            <p className="mt-1 text-[11px] text-[#0E4334]/70">{t.actionableHint}</p>
           </div>
           <div className="rounded-2xl bg-rose-50 p-4 border border-rose-200">
             <dt className="text-xs font-bold text-rose-900">{t.blockedLabel}</dt>
@@ -365,18 +365,18 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
             </dd>
             <p className="mt-1 text-[11px] text-rose-900/75">{t.blockedHint}</p>
           </div>
-          <div className="rounded-2xl bg-[#f5f3ed] p-4 border border-[#061f16]/10">
-            <dt className="text-xs font-bold text-[#061f16]/75">{t.evaluatedLabel}</dt>
-            <dd className="mt-1 text-3xl font-extrabold tabular-nums text-[#061f16]">
+          <div className="rounded-2xl bg-[#FAFAF5] p-4 border border-[#0E4334]/10">
+            <dt className="text-xs font-bold text-[#0E4334]/75">{t.evaluatedLabel}</dt>
+            <dd className="mt-1 text-3xl font-extrabold tabular-nums text-[#0E4334]">
               {queue.customerCount}
             </dd>
-            <p className="mt-1 text-[11px] font-mono text-[#061f16]/65">{queue.referenceDate}</p>
+            <p className="mt-1 text-[11px] font-mono text-[#0E4334]/65">{queue.referenceDate}</p>
           </div>
         </dl>
 
         {/* Export Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <p className="text-xs font-bold text-[#1E6B2E] inline-flex items-center gap-1.5">
+          <p className="text-xs font-bold text-[#176544] inline-flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden />
             {t.invariantNote}
           </p>
@@ -384,7 +384,7 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
             <button
               type="button"
               onClick={() => void copySummary()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1E6B2E] hover:bg-[#14502a] text-[#f5f3ed] text-xs font-bold transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#176544] hover:bg-[#0E4334] text-[#FAFAF5] text-xs font-bold transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5" aria-hidden /> : <Copy className="w-3.5 h-3.5" aria-hidden />}
               {copied ? t.copied : t.copyWa}
@@ -392,9 +392,9 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
             <button
               type="button"
               onClick={downloadHtml}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#f5f3ed] hover:bg-[#e9efe2] text-[#061f16] border border-[#061f16]/12 text-xs font-bold transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FAFAF5] hover:bg-[#EEF3E2] text-[#0E4334] border border-[#0E4334]/12 text-xs font-bold transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-[#1E6B2E]" aria-hidden />
+              <Download className="w-3.5 h-3.5 text-[#176544]" aria-hidden />
               {t.downloadHtml}
             </button>
           </div>
@@ -403,12 +403,12 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
         {/* 3 Decision Piles */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Actionable */}
-          <div className="rounded-2xl border border-[#1E6B2E]/20 p-4 space-y-3 bg-white">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1E6B2E]">
+          <div className="rounded-2xl border border-[#176544]/20 p-4 space-y-3 bg-white">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#176544]">
               {t.colActionable} ({queue.actionable.length})
             </h3>
             {queue.actionable.length === 0 ? (
-              <p className="text-xs text-[#061f16]/70">{t.emptyActionable}</p>
+              <p className="text-xs text-[#0E4334]/70">{t.emptyActionable}</p>
             ) : (
               <ul className="space-y-2.5">
                 {queue.actionable.map((item) => (
@@ -419,12 +419,12 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
           </div>
 
           {/* Silent */}
-          <div className="rounded-2xl border border-[#061f16]/10 p-4 space-y-3 bg-white">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#061f16]/75">
+          <div className="rounded-2xl border border-[#0E4334]/10 p-4 space-y-3 bg-white">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0E4334]/75">
               {t.colSilent} ({queue.silent.length})
             </h3>
             {queue.silent.length === 0 ? (
-              <p className="text-xs text-[#061f16]/70">{t.emptySilent}</p>
+              <p className="text-xs text-[#0E4334]/70">{t.emptySilent}</p>
             ) : (
               <ul className="space-y-2.5">
                 {queue.silent.map((item) => (
@@ -440,7 +440,7 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
               {t.colBlocked} ({queue.blocked.length})
             </h3>
             {queue.blocked.length === 0 ? (
-              <p className="text-xs text-[#061f16]/70">{t.emptyBlocked}</p>
+              <p className="text-xs text-[#0E4334]/70">{t.emptyBlocked}</p>
             ) : (
               <ul className="space-y-2.5">
                 {queue.blocked.map((item) => (

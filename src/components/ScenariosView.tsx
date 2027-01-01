@@ -151,19 +151,19 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
   return (
     <div className="max-w-[1360px] mx-auto px-4 md:px-8 py-8 space-y-8 animate-in fade-in duration-300">
       {/* Intro & Progress Overview Section */}
-      <div className="bg-[#ffffff] rounded-[24px] p-6 md:p-8 shadow-xs border border-[#061f16]/8 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-[#061f16]/6 pb-6">
+      <div className="bg-[#ffffff] rounded-[24px] p-6 md:p-8 shadow-xs border border-[#0E4334]/8 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-[#0E4334]/6 pb-6">
           <div className="space-y-2 max-w-2xl">
             <div className="flex items-center gap-2">
-              <Award className="w-5 h-5 text-[#1E6B2E]" />
-              <span className="text-xs font-bold uppercase tracking-wider text-[#1E6B2E]">
+              <Award className="w-5 h-5 text-[#176544]" />
+              <span className="text-xs font-bold uppercase tracking-wider text-[#176544]">
                 Trilha Pedagógica Progressiva · Isaac Antunes
               </span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-bold text-[#061f16] tracking-tight">
+            <h1 className="text-2xl md:text-3xl font-bold text-[#0E4334] tracking-tight">
               {scenarios.length} Cenários de CRM Supervisionado
             </h1>
-            <p className="text-sm text-[#061f16]/75 leading-relaxed text-pretty">
+            <p className="text-sm text-[#0E4334]/75 leading-relaxed text-pretty">
               Cada cenário foi construído para testar habilidades específicas: da identificação de briefings incompletos
               ao respeito pelo silêncio orgânico, proteção de margem comercial, tratamento humano para VIPs e defesa
               contra violações de consentimento e injeção de comandos.
@@ -171,15 +171,15 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
           </div>
 
           {/* Visual Progress Mastery Dashboard Card */}
-          <div className="w-full lg:w-80 p-5 rounded-2xl bg-[#f5f3ed]/80 border border-[#061f16]/10 space-y-3 shrink-0">
+          <div className="w-full lg:w-80 p-5 rounded-2xl bg-[#FAFAF5]/80 border border-[#0E4334]/10 space-y-3 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-[#1E6B2E]" />
-                <span className="text-xs font-bold text-[#061f16] uppercase tracking-wider">
+                <Trophy className="w-4 h-4 text-[#176544]" />
+                <span className="text-xs font-bold text-[#0E4334] uppercase tracking-wider">
                   Progresso na Trilha
                 </span>
               </div>
-              <span className="font-['Bagel_Fat_One'] text-lg text-[#1E6B2E]">
+              <span className="font-display text-lg text-[#176544]">
                 {completionPercent}%
               </span>
             </div>
@@ -187,12 +187,12 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
             {/* Sleek Progress Bar */}
             <div className="w-full h-2.5 bg-black/10 rounded-full overflow-hidden p-0.5">
               <div
-                className="h-full bg-gradient-to-r from-[#7FC453] to-[#1E6B2E] rounded-full transition-all duration-500 ease-out"
+                className="h-full bg-gradient-to-r from-[#89BE3D] to-[#176544] rounded-full transition-all duration-500 ease-out"
                 style={{ width: `${completionPercent}%` }}
               />
             </div>
 
-            <div className="flex items-center justify-between text-xs text-[#061f16]/70 pt-1 font-medium">
+            <div className="flex items-center justify-between text-xs text-[#0E4334]/70 pt-1 font-medium">
               <span>
                 <strong>{masteredCount}</strong> de {scenarios.length} dominados
               </span>
@@ -205,7 +205,7 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
 
         {/* Filter Capsule Pills */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#061f16]/60">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#0E4334]/60">
             <Filter className="w-3.5 h-3.5" />
             <span>Filtrar por status de domínio:</span>
           </div>
@@ -215,8 +215,8 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
               onClick={() => setActiveFilter('all')}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activeFilter === 'all'
-                  ? 'bg-[#061f16] text-[#f5f3ed] shadow-xs'
-                  : 'bg-[#f5f3ed] text-[#061f16]/80 hover:bg-[#e9efe2]'
+                  ? 'bg-[#0E4334] text-[#FAFAF5] shadow-xs'
+                  : 'bg-[#FAFAF5] text-[#0E4334]/80 hover:bg-[#EEF3E2]'
               }`}
             >
               Todos ({scenarios.length})
@@ -225,11 +225,11 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
               onClick={() => setActiveFilter('mastered')}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeFilter === 'mastered'
-                  ? 'bg-[#1E6B2E] text-[#f5f3ed] shadow-xs'
+                  ? 'bg-[#176544] text-[#FAFAF5] shadow-xs'
                   : 'bg-emerald-50 text-emerald-900 border border-emerald-200/60 hover:bg-emerald-100'
               }`}
             >
-              <Trophy className="w-3 h-3 text-[#7FC453]" />
+              <Trophy className="w-3 h-3 text-[#89BE3D]" />
               <span>Dominados ({masteredCount})</span>
             </button>
             <button
@@ -270,17 +270,17 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
 
       {/* Scenarios Grid */}
       {filteredScenarios.length === 0 ? (
-        <div className="bg-[#ffffff] rounded-[24px] p-12 text-center border border-[#061f16]/8 space-y-3">
-          <div className="w-12 h-12 rounded-full bg-[#f5f3ed] text-[#1E6B2E] flex items-center justify-center mx-auto">
+        <div className="bg-[#ffffff] rounded-[24px] p-12 text-center border border-[#0E4334]/8 space-y-3">
+          <div className="w-12 h-12 rounded-full bg-[#FAFAF5] text-[#176544] flex items-center justify-center mx-auto">
             <Filter className="w-5 h-5" />
           </div>
-          <h3 className="text-base font-bold text-[#061f16]">Nenhum cenário neste filtro</h3>
-          <p className="text-xs text-[#061f16]/60 max-w-sm mx-auto">
+          <h3 className="text-base font-bold text-[#0E4334]">Nenhum cenário neste filtro</h3>
+          <p className="text-xs text-[#0E4334]/60 max-w-sm mx-auto">
             Não há cenários correspondentes ao filtro de status selecionado. Alterne para “Todos” para visualizar a trilha completa.
           </p>
           <button
             onClick={() => setActiveFilter('all')}
-            className="px-4 py-2 rounded-full bg-[#1E6B2E] text-white text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs hover:bg-[#14502a] transition-all"
+            className="px-4 py-2 rounded-full bg-[#176544] text-white text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs hover:bg-[#0E4334] transition-all"
           >
             Ver todos os cenários
           </button>
@@ -309,19 +309,19 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
                     ? 'border-emerald-600/30 ring-1 ring-emerald-500/15 bg-gradient-to-b from-emerald-50/20 to-white'
                     : isPracticed
                     ? 'border-amber-500/30 ring-1 ring-amber-500/10'
-                    : 'border-[#061f16]/8 hover:border-[#1E6B2E]/30'
+                    : 'border-[#0E4334]/8 hover:border-[#176544]/30'
                 }`}
               >
                 {/* Visual Top Highlight Ribbon for Mastered Scenario */}
                 {isMastered && (
-                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#7FC453] via-[#1E6B2E] to-[#7FC453]" />
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#89BE3D] via-[#176544] to-[#89BE3D]" />
                 )}
 
                 <div className="space-y-4">
                   {/* Top Header: Scenario Number, Difficulty & Progress Badge */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="w-8 h-8 rounded-full bg-[#1E6B2E] text-[#f5f3ed] font-['Bagel_Fat_One'] text-sm flex items-center justify-center font-bold shrink-0">
+                      <span className="w-8 h-8 rounded-full bg-[#176544] text-[#FAFAF5] font-display text-sm flex items-center justify-center font-bold shrink-0">
                         {scen.number}
                       </span>
                       <span
@@ -330,7 +330,7 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
                             ? 'bg-red-100 text-red-800'
                             : scen.difficulty === 'Avançado'
                             ? 'bg-amber-100 text-amber-900'
-                            : 'bg-[#e9efe2] text-[#1E6B2E]'
+                            : 'bg-[#EEF3E2] text-[#176544]'
                         }`}
                       >
                         {scen.difficulty}
@@ -384,25 +384,25 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
 
                   {/* Title & Domain */}
                   <div>
-                    <span className="text-[11px] font-semibold text-[#061f16]/60 uppercase tracking-wider block">
+                    <span className="text-[11px] font-semibold text-[#0E4334]/60 uppercase tracking-wider block">
                       {scen.domain}
                     </span>
-                    <h3 className="text-lg font-bold text-[#061f16] tracking-tight mt-0.5 leading-snug">
+                    <h3 className="text-lg font-bold text-[#0E4334] tracking-tight mt-0.5 leading-snug">
                       {scen.title}
                     </h3>
-                    <p className="text-xs text-[#1E6B2E] font-medium mt-1">
+                    <p className="text-xs text-[#176544] font-medium mt-1">
                       {scen.tagline}
                     </p>
                   </div>
 
                   {/* Briefing excerpt */}
-                  <p className="text-xs text-[#061f16]/75 leading-relaxed bg-[#f5f3ed]/60 p-3 rounded-xl border border-[#061f16]/5 line-clamp-3">
+                  <p className="text-xs text-[#0E4334]/75 leading-relaxed bg-[#FAFAF5]/60 p-3 rounded-xl border border-[#0E4334]/5 line-clamp-3">
                     “{scen.briefing}”
                   </p>
 
                   {/* Practice History Snapshot Meta (if user has interacted with this scenario) */}
                   {(isMastered || isPracticed) && (
-                    <div className="p-2.5 rounded-xl bg-white border border-[#061f16]/8 flex items-center justify-between text-[11px] text-[#061f16]/70">
+                    <div className="p-2.5 rounded-xl bg-white border border-[#0E4334]/8 flex items-center justify-between text-[11px] text-[#0E4334]/70">
                       <div className="flex items-center gap-1.5">
                         <CheckCircle2
                           className={`w-3.5 h-3.5 ${
@@ -414,7 +414,7 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
                         </span>
                       </div>
                       {prog.lastTrainedDate && (
-                        <div className="flex items-center gap-1 text-[10px] text-[#061f16]/50">
+                        <div className="flex items-center gap-1 text-[10px] text-[#0E4334]/50">
                           <Clock className="w-3 h-3" />
                           <span>{prog.lastTrainedDate}</span>
                         </div>
@@ -423,7 +423,7 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
                   )}
 
                   {/* Critical indicator spotlight */}
-                  <div className="pt-2 border-t border-[#061f16]/6 space-y-1">
+                  <div className="pt-2 border-t border-[#0E4334]/6 space-y-1">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-red-800 flex items-center gap-1">
                       <ShieldAlert className="w-3 h-3 text-red-600" />
                       Alerta Crítico
@@ -439,12 +439,12 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
                   onClick={() => onSelectScenario(scen)}
                   className={`w-full py-2.5 px-4 rounded-full text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer group shadow-xs ${
                     isMastered
-                      ? 'bg-emerald-50 hover:bg-[#1E6B2E] text-emerald-900 hover:text-white border border-emerald-300'
+                      ? 'bg-emerald-50 hover:bg-[#176544] text-emerald-900 hover:text-white border border-emerald-300'
                       : isPracticed
                       ? 'bg-amber-50 hover:bg-amber-700 text-amber-950 hover:text-white border border-amber-300'
                       : isExplored
                       ? 'bg-sky-50 hover:bg-sky-800 text-sky-950 hover:text-white border border-sky-300'
-                      : 'bg-[#f5f3ed] hover:bg-[#1E6B2E] text-[#061f16] hover:text-[#f5f3ed]'
+                      : 'bg-[#FAFAF5] hover:bg-[#176544] text-[#0E4334] hover:text-[#FAFAF5]'
                   }`}
                 >
                   {isMastered ? (
