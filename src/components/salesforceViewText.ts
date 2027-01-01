@@ -1,3 +1,4 @@
+import { reasonEn, subjectEn } from '../integrations/queue/english';
 import type { GinaSalesforceCustomer } from '../integrations/salesforce/toGina';
 
 /**
@@ -70,62 +71,21 @@ export const NUDGE_EN: Partial<Record<Classification, { label: string; next: str
   oneoff_delayed: { label: 'Nudge a 2nd purchase', next: 'Gina suggests a reason to come back; your team decides if and when to send it.' },
 };
 
-export const CLASSIFICATION_EN: Record<Classification, string> = {
-  in_rhythm: 'In rhythm',
-  delay: 'Late',
-  dormant: 'Dormant',
-  new_customer: 'New customer',
-  oneoff_delayed: 'One-time buyer, late',
-  vip_delayed: 'VIP, late',
-  incomplete_data: 'Not enough data',
-  governance_violation: 'Consent block',
-  invalid_input: 'Invalid record',
+export { CLASSIFICATION_EN, CONSENT_EN } from '../integrations/queue/messages';
+
+export const consentSourceEn = (source: string) => {
+  switch (source) {
+    case 'opt-out de e-mail sem leitura': return 'email opt-out unavailable';
+    case 'HasOptedOutOfEmail': return 'email opt-out';
+    case 'Gina_WhatsApp_Consent__c': return 'WhatsApp consent';
+    default: return 'no consent on record';
+  }
 };
 
-export const CONSENT_EN = { granted: 'Consent', missing: 'No consent', revoked: 'Opt-out' } as const;
-
-export const consentSourceEn = (source: string) => (source === 'sem registro de consentimento' ? 'no consent on record' : source);
-
-/** A mesma explicação do motor de regras, escrita em inglês a partir dos números. */
 export function explainEn(customer: GinaSalesforceCustomer): string {
-  const { classification, recencyDays: r, medianIntervalDays: m, ratio } = customer.facts;
-  const rhythm = m !== null && ratio !== null ? `their usual ${m}-day rhythm (${ratio}x)` : 'their usual rhythm';
-  switch (classification) {
-    case 'governance_violation':
-      return customer.consent === 'revoked'
-        ? 'They opted out. Nothing goes out, not even for a VIP.'
-        : 'No documented prior consent. Ask for explicit permission on a separate channel before any contact.';
-    case 'in_rhythm':
-      return `Last purchase ${r} days ago, within 1.5x of ${rhythm}. They're in rhythm: no message. Less noise, more relevance.`;
-    case 'delay':
-      return `Last purchase ${r} days ago, between 1.5x and 3x of ${rhythm}. Late window: a friendly reminder based on their history, no aggressive discount.`;
-    case 'dormant':
-      return ratio !== null && ratio > 3
-        ? `Last purchase ${r} days ago, past 3x of ${rhythm}. Dormant: 90 days of rest, no automated messages.`
-        : "They've ignored 3 or more recent messages. Dormancy comes first: 90 days of rest so it doesn't turn into spam or an opt-out.";
-    case 'vip_delayed':
-      return `Top third in frequency and spend, last purchase ${r} days ago, at ${rhythm}. Personal contact from someone at the shop, no automation.`;
-    case 'new_customer':
-      return `First purchase ${r} days ago (30 days or less). New customer: time for a welcome.`;
-    case 'oneoff_delayed':
-      return `A single purchase ${r} days ago, over 30 days. Give them a reason for a second purchase.`;
-    case 'incomplete_data':
-      return 'Not enough purchase history to read a rhythm yet.';
-    case 'invalid_input':
-      return 'Invalid record: fix it in Salesforce before deciding.';
-  }
+  return reasonEn({ ...customer.facts, consent: customer.consent });
 }
 
-/** Assunto da tarefa em inglês, para a prévia da vitrine. */
 export function taskSubjectEn(customer: GinaSalesforceCustomer): string {
-  const { recommendedAction, classification } = customer.facts;
-  const title =
-    recommendedAction === 'concierge_human'
-      ? 'personal contact with a VIP'
-      : classification === 'new_customer'
-        ? 'approve the welcome'
-        : classification === 'oneoff_delayed'
-          ? 'approve the 2nd-purchase nudge'
-          : 'approve the friendly reminder';
-  return `Gina: ${title} · ${customer.name}`;
+  return subjectEn(customer.facts.classification, customer.name);
 }

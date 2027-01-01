@@ -95,3 +95,14 @@ test('every public page is served with a strict CSP and no inline script or styl
     assert.doesNotMatch(html, /<style[\s>]|\sstyle="|\son[a-z]+="/i, `${path.basename(file)} has inline style or handlers`);
   }
 });
+
+test('English lab screens render without internal codes or Portuguese interface labels', async () => {
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  for (const name of ['ReviewLab', 'RhythmSeismograph', 'AdversarialArena', 'CsvDropLab', 'WelcomeView', 'SalesforceView']) {
+    const dir = name.endsWith('View') ? 'components' : 'showcase';
+    const component = (await import(`../src/${dir}/${name}.tsx`))[name];
+    const html = renderToStaticMarkup(createElement(component, { lang: 'en', demoOnly: true }));
+    assert.doesNotMatch(html, /lista_feira_externa|loja_fisica|whatsapp_nao_verificado|friendly_nudge|recommendedAction:|governance_violation|dormancy_rest|in_rhythm|clientes avaliados|sem consentimento|falha ao criar|prova de consentimento|contatos sem pedidos/i, name);
+  }
+});

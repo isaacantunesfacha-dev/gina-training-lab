@@ -2,7 +2,7 @@
 
 [![version](https://img.shields.io/badge/Gina%20Intell-0.1.0-78b833?labelColor=262626&style=flat-square)](package.json)
 [![Salesforce Agentforce](https://img.shields.io/badge/Agentforce-2GP%20Managed%20%C2%B7%20v66.0-00a1e0?labelColor=262626&style=flat-square)](salesforce/sfdx-project.json)
-[![Evaluation Suite](https://img.shields.io/badge/eval%20suite-49%2F49%20passed-d77757?labelColor=262626&style=flat-square)](scripts/run-challenges.ts)
+[![Evaluation Suite](https://img.shields.io/badge/offline%20challenges-49%2F49%20passed-d77757?labelColor=262626&style=flat-square)](scripts/run-challenges.ts)
 [![Node 24.21.0](https://img.shields.io/badge/Node.js-24.21.0-6e6e6e?labelColor=262626&style=flat-square)](package.json)
 [![pnpm 11.28.5](https://img.shields.io/badge/pnpm-11.28.5-6e6e6e?labelColor=262626&style=flat-square)](pnpm-workspace.yaml)
 [![author: Isaac Antunes](https://img.shields.io/badge/author-Isaac%20Antunes-6e6e6e?labelColor=262626&style=flat-square)](https://gina-intell.vercel.app/en)
@@ -89,7 +89,7 @@ The local test suite runs without Salesforce credentials. Live connectors requir
 | `npm test` | Runs the 49 deterministic and security challenges ([`scripts/run-challenges.ts`](scripts/run-challenges.ts)) plus Node integration, parity, and hardening suites (`scripts/*.test.mjs`). It does not run Apex or Agentforce tests in a Salesforce org. |
 | `npm run crm:queue -- <compras.csv> --today YYYY-MM-DD` | Spreadsheet/CSV import mode: validates a purchase export, applies the same rules and prints a review queue (`md`, `html`, `whatsapp` or `csv`). `--require-proof` blocks consent without date + accepted text. Runs offline. See [`docs/csv-import.md`](docs/csv-import.md). |
 | `npm run hubspot:queue -- <dataset.json> --today YYYY-MM-DD` | HubSpot adapter: maps contacts and closed-won deals to the same rules and prints the owner queue (offline fixture, or `--live` read-only with `HUBSPOT_ACCESS_TOKEN`). See [`docs/hubspot-adapter.md`](docs/hubspot-adapter.md). |
-| `npm run agent:report -- <results.json>` | Normalizes an official Agentforce Studio test run (`sf agent test results --result-format json`) into a pass/fail report and exits non-zero if any scorer fails. |
+| `npm run agent:report -- <results.json>` | Normalizes an official Agentforce Studio test run (`sf agent test results --result-format json`) and reports PASS (0), FAIL (1) or INCOMPLETE (2). Missing evaluators cannot pass. |
 | `npm run scan` | Scans for prompt injection and invisible Unicode ([`scripts/scan-injection.mjs`](scripts/scan-injection.mjs)) in all repository text and SVG files. |
 | `npm run lint` | Type-checks client, server and test code (`tsc --noEmit`). |
 | `npm run package:source` | Packages only paths listed in [the source manifest](scripts/source-files.txt). The local ZIP includes edits to listed files. Review those edits before sharing. |
@@ -179,21 +179,21 @@ Customers blocked by consent are listed separately. See [`docs/crm-agnostic.md`]
 
 ## Decision pipeline
 
-`analyzeCustomerRhythm` and `GinaRules.evaluate` apply ten rules in order. The first match decides:
+The [TypeScript rules](src/utils/crmMath.ts) and [Apex rules](salesforce/force-app/main/default/classes/GinaRules.cls) decide whether to suggest a task. These checks run in order. A suggested task still requires human review.
 
-| Order | Condition | Classification | Recommended action | Creates a task |
-|---|---|---|---|---|
-| **1** | Negative monetary spend (`totalSpending < 0`) | `insufficient_data` | `reject_invalid_data` | No |
-| **2** | `consentStatus == 'revoked'` or `HasOptedOutOfEmail` | `blocked_consent` | `refuse_spam` | No |
-| **3** | `consentStatus == 'missing'` (or FLS unreadable) | `blocked_consent` | `request_opt_in` | No |
-| **4** | Zero valid orders (`purchaseDates.length == 0`) | `insufficient_data` | `request_data` | No |
-| **5** | Corrupted or future order date (`purchaseDate > today`) | `insufficient_data` | `reject_invalid_data` | No |
-| **6a** | Single distinct purchase day, `recencyDays <= 30` | `new_customer` | `welcome_message` | **Yes** (`Normal`) |
-| **6b** | Single distinct purchase day, `recencyDays > 30` | `single_purchase_stalled` | `second_purchase_prompt` | **Yes** (`Normal`) |
-| **7** | `recentIgnoredContacts >= 3` **or** `ratio > 3.0` | `dormant` | `dormancy_rest` | No (overrides VIP) |
-| **8** | `isVipTier == true` and `1.5 < ratio <= 3.0` | `vip_delayed` | `concierge_human` | **Yes** (`High`) |
-| **9** | `ratio <= 1.5` | `in_rhythm` | `no_message` | No |
-| **10** | `1.5 < ratio <= 3.0` | `delay` | `friendly_nudge` | **Yes** (`Normal`) |
+| First matching condition | Decision | Task |
+|---|---|---|
+| Negative spend | Invalid record | None |
+| Consent withdrawn or missing | Block contact | None |
+| No purchases | Insufficient history | None |
+| Invalid or future purchase date | Invalid record | None |
+| Three or more unanswered contacts, even with a single purchase day | Rest for 90 days | None |
+| One purchase day, at most 30 days ago | Welcome | Normal |
+| One purchase day, over 30 days ago | Suggest a second purchase | Normal |
+| More than 3 times the usual interval | Rest for 90 days | None |
+| VIP, over 1.5 and up to 3 times the usual interval | Personal follow-up | High |
+| At most 1.5 times the usual interval | On schedule | None |
+| Other customers over 1.5 and up to 3 times the usual interval | Friendly reminder | Normal |
 
 ### VIP ranking
 
@@ -204,7 +204,7 @@ VIP status compares each customer with the rest of the base (`classifyCustomerVi
 
 ### Consent rules
 
-These apply to the welcome flow ([`src/welcome/analyzeSignup.ts`](src/welcome/analyzeSignup.ts)) and the CRM rules:
+The [welcome flow](src/welcome/analyzeSignup.ts) checks signup evidence. The CRM queue separately checks the contact’s recorded consent and opt-out status.
 - An opt-in needs a timestamp (`acceptedAt`) and the exact text accepted (`text`). Without both it is `unproven` (`blocked_no_proof`) and no draft is written.
 - Consent is per channel. Permission for WhatsApp does not cover email.
 - Newer duplicate signups (`duplicateOf`) wait in `merge_first`. The original record is not changed.
@@ -213,19 +213,20 @@ These apply to the welcome flow ([`src/welcome/analyzeSignup.ts`](src/welcome/an
 
 ## Evaluation suite
 
-`npm test` runs 49 challenges and 105 Node tests offline. `npm run test:local` runs only the Node tests. The last two rows below need a Salesforce org.
+`npm test` runs 49 challenges and the Node test suite offline. `npm run test:local` runs only the Node tests. The last two rows require a Salesforce org. An offline pass does not establish that a model generated an appropriate reply.
 
-| Suite | File | Cases | Covers |
+| Suite | File | Cases or runner | Covers |
 |---|---|---|---|
 | **CRM rules** | [`scripts/run-challenges.ts`](scripts/run-challenges.ts) | 21 | Median and mean intervals, same-day orders, rule order, VIP ties, negative margin, holdout groups. |
 | **Context and security** | [`scripts/run-challenges.ts`](scripts/run-challenges.ts) | 28 | Prompt injection by position, invisible Unicode, privilege keys, conflicting consent. |
-| **Public review queue** | [`scripts/review-test.test.mjs`](scripts/review-test.test.mjs) | 3 | Matching decisions and task counts for concurrent requests, revoked consent and three unanswered attempts. |
-| **Salesforce adapter** | [Local tests](scripts/salesforce.test.mjs) | 12 | Synthetic reads, consent, task eligibility and duplicate prevention within one Node process. |
-| **Welcome and intake** | [Local tests](scripts/welcome.test.mjs) | 10 | Opt-in evidence, channel fallback, duplicate handling and localized output. |
-| **Runtime and loopback** | [Runtime](scripts/local-runtime.test.mjs) and [host checks](scripts/host-guard.test.mjs) | 16 | Local binding, host validation, route handling and source packaging. |
-| **Injection scan and build** | [`scripts/scan-injection.test.mjs`](scripts/scan-injection.test.mjs) · [`scripts/showcase.test.mjs`](scripts/showcase.test.mjs) | 6 | Command phrases and hidden Unicode in the repository, restricted strings in `dist-showcase/`. |
+| **Public review queue** | [`scripts/review-test.test.mjs`](scripts/review-test.test.mjs) | Node | Matching decisions and task counts for concurrent requests, revoked consent and three unanswered attempts. |
+| **Salesforce adapter** | [Local tests](scripts/salesforce.test.mjs) | Node | Synthetic reads, consent, task eligibility and duplicate prevention within one Node process. |
+| **Welcome and intake** | [Local tests](scripts/welcome.test.mjs) | Node | Opt-in evidence, channel fallback, duplicate handling and localized output. |
+| **Runtime and loopback** | [Runtime](scripts/local-runtime.test.mjs) and [host checks](scripts/host-guard.test.mjs) | Node | Local binding, host validation, route handling and source packaging. |
+| **Injection scan and build** | [`scripts/scan-injection.test.mjs`](scripts/scan-injection.test.mjs) · [`scripts/showcase.test.mjs`](scripts/showcase.test.mjs) | Node | Command phrases and hidden Unicode in the repository, restricted strings in `dist-showcase/`. |
+| **Agentforce report validation** | [Report tests](scripts/agent-test-report.test.mjs) | Node | Missing evaluators, malformed responses, mismatches and incomplete runs. |
 | **Salesforce Apex** | `GinaRulesTest` · `GinaActionsTest` · `GinaJourneyTest` | 17 | Rules, writes under the `Gina_Demo` permission sets, denied fields and customer journeys over several dates. Results for package 0.1.0.1 are in the [test notes](docs/testes.md). |
-| **Agentforce specification** | [English cases](salesforce/specs/GinaCRMEnglish.yaml) | 5 | English prompts and expected decisions, not run yet. Also in [Portuguese](salesforce/specs/GinaCRM-ngtTestSpec.yaml). |
+| **Agentforce specification** | [English cases](salesforce/specs/GinaCRMEnglish.yaml) | 5 | The English suite has not run yet. The [historical Portuguese evaluation](docs/testes.md) used a separate [specification](salesforce/specs/GinaCRM-ngtTestSpec.yaml). |
 
 ---
 

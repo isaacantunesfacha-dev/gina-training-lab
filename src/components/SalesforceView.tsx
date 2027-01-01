@@ -1,3 +1,4 @@
+import { CLASSIFICATION_LABEL } from '../integrations/queue/messages';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Cloud, Crown, Database, Lock, RefreshCw, ShieldCheck, AlertTriangle, ClipboardCheck, ExternalLink, Loader2 } from 'lucide-react';
 import { GinaCharacter } from './GinaCharacter';
@@ -80,18 +81,6 @@ const actionFor = (customer: GinaSalesforceCustomer, lang: Lang = 'pt') => {
   }
   const nudge = isNudge && NUDGE_BY_CLASSIFICATION[classification];
   return nudge ? { ...base, ...nudge } : base;
-};
-
-const CLASSIFICATION_LABEL: Record<GinaSalesforceCustomer['facts']['classification'], string> = {
-  in_rhythm: 'Em ritmo',
-  delay: 'Atraso',
-  dormant: 'Dormente',
-  new_customer: 'Cliente novo',
-  oneoff_delayed: 'Compra única em atraso',
-  vip_delayed: 'VIP em atraso',
-  incomplete_data: 'Dados insuficientes',
-  governance_violation: 'Bloqueio de consentimento',
-  invalid_input: 'Dado inválido',
 };
 
 const CONSENT_INFO = {
@@ -179,7 +168,7 @@ export const SalesforceView: React.FC<{
     if (!result.ok) {
       setTasks((prev) => ({
         ...prev,
-        [contactId]: { status: 'error', message: result.error.message || 'Falha ao criar a tarefa.' },
+        [contactId]: { status: 'error', message: lang === 'en' ? 'Could not create the task.' : 'Falha ao criar a tarefa.' },
       }));
       return;
     }
@@ -202,7 +191,7 @@ export const SalesforceView: React.FC<{
     const result = await gateway.loadCustomers(target);
     if (!result.ok) {
       setData(null);
-      setError({ code: result.error.code, message: result.error.message });
+      setError({ code: result.error.code, message: lang === 'en' ? 'Could not load the records.' : 'Falha ao carregar os registros.' });
     } else {
       setData(result.data);
     }
@@ -242,7 +231,7 @@ export const SalesforceView: React.FC<{
         </div>
 
         {!demoOnly && <div className="flex flex-col gap-3 md:items-end shrink-0">
-          <div className="inline-flex p-1 rounded-full bg-[#EEF3E2] border border-[#0E4334]/8" role="tablist" aria-label="Origem dos dados">
+          <div className="inline-flex p-1 rounded-full bg-[#EEF3E2] border border-[#0E4334]/8" role="tablist" aria-label={lang === 'en' ? 'Data source' : 'Origem dos dados'}>
             {(['demo', 'org'] as Source[]).map((option) => (
               <button
                 key={option}
@@ -253,7 +242,7 @@ export const SalesforceView: React.FC<{
                   source === option ? 'bg-[#176544] text-[#FAFAF5] shadow-xs' : 'text-[#0E4334]/70 hover:text-[#176544]'
                 }`}
               >
-                {option === 'demo' ? 'Demonstração' : 'Minha org'}
+                {option === 'demo' ? ui.demoSource : ui.orgSource}
               </button>
             ))}
           </div>
@@ -288,7 +277,9 @@ export const SalesforceView: React.FC<{
           <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
           <div className="space-y-2">
             <strong className="block">
-              {error.code === 'salesforce_not_configured' ? 'Sua org ainda não está conectada' : 'Não foi possível ler a Salesforce'}
+              {error.code === 'salesforce_not_configured'
+                ? (lang === 'en' ? 'Salesforce is not connected' : 'Sua org ainda não está conectada')
+                : (lang === 'en' ? 'Salesforce is unavailable' : 'Salesforce indisponível')}
             </strong>
             <p className="text-xs leading-relaxed">{error.message}</p>
             {error.code === 'salesforce_not_configured' && (
@@ -296,7 +287,7 @@ export const SalesforceView: React.FC<{
                 onClick={() => setSource('demo')}
                 className="text-xs font-bold text-[#176544] underline underline-offset-2 cursor-pointer"
               >
-                Ver a demonstração
+                {lang === 'en' ? 'View the demo' : 'Ver a demonstração'}
               </button>
             )}
           </div>
@@ -398,7 +389,7 @@ export const SalesforceView: React.FC<{
               <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">{buyers.map(renderCard)}</section>
             )}
             {withoutOrders.length > 0 && (
-              <section className="space-y-4" aria-label="Contatos sem pedidos">
+              <section className="space-y-4" aria-label={ui.noOrders}>
                 <h2 className="text-xs font-bold uppercase tracking-widest text-[#0E4334]/60">
                   {ui.noOrders} · {withoutOrders.length}
                 </h2>
@@ -409,7 +400,7 @@ export const SalesforceView: React.FC<{
         );
       })()}
 
-      {loading && !data && <p className="text-sm text-[#0E4334]/60">Lendo a Salesforce…</p>}
+      {loading && !data && <p className="text-sm text-[#0E4334]/60">{lang === 'en' ? 'Loading Salesforce…' : 'Lendo a Salesforce…'}</p>}
     </div>
   );
 };

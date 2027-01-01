@@ -9,23 +9,18 @@
 
 import { buildOwnerTask, type OwnerTask } from '../salesforce/ownerTask';
 import type { GinaSalesforceCustomer } from '../salesforce/toGina';
+import { labels, type Notice } from './messages';
 import { toEnglish } from './english';
 
-export interface QueueWarning {
-  line: number | null;
-  message: string;
-}
-
-export interface QueueIssue {
-  line: number | null;
-  message: string;
-}
+export type QueueIssue = Notice & { line: number | null };
+export type QueueWarning = QueueIssue;
 
 export interface QueueItem {
   customerId: string;
   name: string;
   consent: 'granted' | 'missing' | 'revoked';
-  classification: string;
+  classification: GinaSalesforceCustomer['facts']['classification'];
+  ignoredContactsCount?: number;
   recommendedAction: string;
   medianIntervalDays: number | null;
   recencyDays: number;
@@ -66,6 +61,7 @@ function toQueueItem(customer: GinaSalesforceCustomer, today: Date): QueueItem {
     name: customer.name,
     consent: customer.consent,
     classification: customer.facts.classification,
+    ignoredContactsCount: customer.facts.ignoredContactsCount,
     recommendedAction: customer.facts.recommendedAction,
     medianIntervalDays: customer.facts.medianIntervalDays,
     recencyDays: customer.facts.recencyDays,
@@ -279,27 +275,29 @@ export type ReportLang = keyof typeof REPORT_TEXT;
 export function renderQueueHtml(source: QueueReport, lang: ReportLang = 'pt'): string {
   const result = lang === 'en' ? toEnglish(source) : source;
   const t = REPORT_TEXT[lang];
+  const l = labels[lang];
   const { queue } = result;
   const actionCards = queue.actionable.map((item) => `
       <article class="card">
         <div class="card-head">
-          <span class="pill ${item.priority === 'High' ? 'pill-high' : 'pill-normal'}">${escapeHtml(item.priority ?? '—')}</span>
+          <span class="pill ${item.priority === 'High' ? 'pill-high' : 'pill-normal'}">${escapeHtml(item.priority === 'High' ? l.high : l.normal)}</span>
           <h3>${escapeHtml(item.name)}</h3>
           <span class="muted">${escapeHtml(item.customerId)}</span>
         </div>
-        <p class="meta">${escapeHtml(item.classification)} · ${escapeHtml(item.recommendedAction)} · ${t.consent}: ${escapeHtml(item.consent)}</p>
+        <p class="meta">${escapeHtml(l.classification[item.classification])} · ${t.consent}: ${escapeHtml(l.consent[item.consent])}</p>
         <p class="meta">${t.rhythm} ${escapeHtml(item.medianIntervalDays ?? '—')} ${t.days} · ${t.recency} ${item.recencyDays} ${t.days}${item.ratio === null ? '' : ` · ${t.ratio} ${item.ratio.toFixed(2)}`}</p>
         <p>${escapeHtml(item.reason)}</p>
         ${item.task ? `<p class="task"><strong>${t.task}:</strong> ${escapeHtml(item.task.Subject)}</p>` : ''}
       </article>`).join('');
 
   const blocked = queue.blocked.map((item) =>
-    `<li><strong>${escapeHtml(item.name)}</strong> (${escapeHtml(item.consent)}) — ${escapeHtml(item.reason)}</li>`,
+    `<li><strong>${escapeHtml(item.name)}</strong> (${escapeHtml(l.consent[item.consent])}) — ${escapeHtml(item.reason)}</li>`,
   ).join('');
   const silent = queue.silent.map((item) =>
-    `<li><strong>${escapeHtml(item.name)}</strong> — ${escapeHtml(item.classification)} (${escapeHtml(item.recommendedAction)})</li>`,
+    `<li><strong>${escapeHtml(item.name)}</strong> — ${escapeHtml(l.classification[item.classification])}</li>`,
   ).join('');
-  const warnings = [...queue.warnings.map((warning) => escapeHtml(warning.message)), ...result.errors.map((error) => escapeHtml(error.message))]
+  const warnings = [...result.errors, ...queue.warnings].map(entry => escapeHtml(entry.message))
+    .concat(queue.dataIssues.map(item => escapeHtml(`${item.name}: ${item.reason}`)))
     .map((message) => `<li>${message}</li>`)
     .join('');
 
@@ -364,8 +362,9 @@ export function renderQueueHtml(source: QueueReport, lang: ReportLang = 'pt'): s
  * It intentionally lists only the top items so the message stays readable.
  */
 export function renderQueueWhatsApp(source: QueueReport, limit = 8, lang: ReportLang = 'pt'): string {
-  const { queue } = lang === 'en' ? toEnglish(source) : source;
+  const { queue, errors } = lang === 'en' ? toEnglish(source) : source;
   const t = REPORT_TEXT[lang];
+  const l = labels[lang];
   const lines: string[] = [];
   lines.push(`*Gina — ${t.title} ${queue.referenceDate}*`);
   lines.push(`${queue.customerCount} ${lang === 'pt' ? 'clientes avaliados' : t.evaluated} · ${queue.actionable.length} ${t.needAction} · ${queue.blocked.length} ${t.blockedCount}`);
@@ -376,8 +375,8 @@ export function renderQueueWhatsApp(source: QueueReport, limit = 8, lang: Report
     lines.push(`*${t.actionShort}:*`);
     queue.actionable.slice(0, limit).forEach((item, index) => {
       const why = item.priority === 'High'
-        ? `${item.classification} · ${t.high}`
-        : item.classification;
+        ? `${l.classification[item.classification]} · ${t.high}`
+        : l.classification[item.classification];
       lines.push(`${index + 1}. ${item.name} — ${why}${item.task ? ` · ${item.task.Subject.replace(/^Gina:\s*/, '')}` : ''}`);
     });
     if (queue.actionable.length > limit) {
@@ -388,10 +387,13 @@ export function renderQueueWhatsApp(source: QueueReport, limit = 8, lang: Report
     lines.push('');
     lines.push(`*${t.blocked}:*`);
     queue.blocked.slice(0, limit).forEach((item) => {
-      lines.push(`- ${item.name} (${item.consent})`);
+      lines.push(`- ${item.name} (${l.consent[item.consent]})`);
     });
   }
   lines.push('');
+  if (errors.length || queue.dataIssues.length) {
+    lines.push(`${l.check}: ${errors.length + queue.dataIssues.length}`);
+  }
   lines.push(`_${t.invariant} ${t.decide}_`);
   return `${lines.join('\n')}\n`;
 }

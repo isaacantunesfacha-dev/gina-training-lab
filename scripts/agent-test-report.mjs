@@ -11,7 +11,7 @@
  *     --test-runner agentforce-studio --result-format json > results.json
  *
  * and prints one row per test case/scorer plus a final summary, exiting
- * non-zero when any scorer fails. It is intentionally dependency-free.
+ * 1 for a failed check or 2 for incomplete evidence. It is intentionally dependency-free.
  */
 import { readFileSync } from 'node:fs';
 
@@ -21,13 +21,19 @@ if (!file) {
   process.exit(2);
 }
 
-const rawData = JSON.parse(readFileSync(file, 'utf8'));
+let rawData;
+try {
+  rawData = JSON.parse(readFileSync(file === '-' ? 0 : file, 'utf8'));
+} catch {
+  console.error('INCOMPLETE: unreadable results file');
+  process.exit(2);
+}
 // `sf agent test run --json` wraps the result; `sf agent test results --json`
 // returns it at the top level. Accept both.
-const data = rawData.result ?? rawData;
+const data = rawData?.result ?? rawData ?? {};
 const cases = Array.isArray(data.testCases) ? data.testCases : [];
 if (cases.length === 0) {
-  console.error('No testCases found in', file);
+  console.error('INCOMPLETE: no test cases');
   process.exit(2);
 }
 
@@ -43,87 +49,58 @@ const normalizeList = (value) => {
     .sort();
 };
 
-const parseResponse = (raw) => {
-  if (typeof raw !== 'string') return raw ?? {};
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return { status: 'Unparsed', reasoning: String(raw).slice(0, 200) };
+function evaluate(raw) {
+  let value = raw;
+  if (typeof raw === 'string') {
+    try { value = JSON.parse(raw); } catch { return 'INCOMPLETE'; }
   }
-};
-
-const scorerVerdict = (scorerName, parsed) => {
-  if (parsed && parsed.status) {
-    return { pass: String(parsed.status).toLowerCase() === 'pass', detail: parsed.status };
+  if (value?.agentResponse?.type === 'FailureMessage' || value?.value?.messageType === 'Failure') return 'FAIL';
+  const status = String(value?.status ?? '').toUpperCase();
+  if (status === 'FAIL') return 'FAIL';
+  if (status && status !== 'PASS') return 'INCOMPLETE';
+  if (value?.expectedValue == null && value?.actualValue == null) {
+    return status === 'PASS' ? 'PASS' : 'INCOMPLETE';
   }
-  // NGT evaluators surface infrastructure failures as a FailureMessage envelope
-  // instead of a Pass/Fail status. Treat them as failures, not "unknown".
-  const failureMessage = parsed?.agentResponse?.type === 'FailureMessage'
-    ? parsed.agentResponse?.value?.message
-    : parsed?.value?.messageType === 'Failure'
-      ? parsed.value?.message
-      : null;
-  if (failureMessage) {
-    return { pass: false, detail: `evaluator error: ${String(failureMessage).slice(0, 160)}` };
-  }
-  if (parsed && (parsed.actualValue !== undefined || parsed.expectedValue !== undefined)) {
-    const expected = normalizeList(parsed.expectedValue);
-    const actual = normalizeList(parsed.actualValue);
-    const pass = expected.length === 0 && actual.length === 0
-      ? true
-      : JSON.stringify(expected) === JSON.stringify(actual);
-    return {
-      pass,
-      detail: `expected ${JSON.stringify(expected)} / actual ${JSON.stringify(actual)}`,
-    };
-  }
-  if (parsed && parsed.evaluationType) {
-    const status = parsed.status ?? 'Unknown';
-    return { pass: String(status).toLowerCase() === 'pass', detail: String(status) };
-  }
-  return { pass: false, detail: 'no verdict in scorer payload' };
-};
-
-let failed = 0;
-const rows = [];
-
-cases.forEach((testCase, caseIndex) => {
-  const userInput = testCase.userInput
-    ?? testCase.input?.utterance
-    ?? testCase.inputs?.[0]?.utterance
-    ?? '(unknown input)';
-  const scorers = Array.isArray(testCase.testScorerResults) ? testCase.testScorerResults : [];
-
-  scorers.forEach((scorer) => {
-    const parsed = parseResponse(scorer.scorerResponse);
-    const verdict = scorerVerdict(scorer.scorerName, parsed);
-    if (!verdict.pass) failed += 1;
-    rows.push({
-      case: caseIndex + 1,
-      input: userInput,
-      scorer: scorer.scorerName,
-      verdict: verdict.pass ? 'PASS' : 'FAIL',
-      detail: verdict.detail,
-    });
-  });
-});
-
-const width = Math.max(9, ...rows.map((row) => row.scorer.length));
-console.log('\nAgentforce test results\n' + '='.repeat(24));
-for (const row of rows) {
-  console.log(
-    `#${String(row.case).padStart(2)} ${row.verdict.padEnd(4)} ${row.scorer.padEnd(width)} ${row.detail}`,
-  );
+  if (value.expectedValue == null || value.actualValue == null) return 'INCOMPLETE';
+  const expected = normalizeList(value.expectedValue);
+  const actual = normalizeList(value.actualValue);
+  return JSON.stringify(expected) === JSON.stringify(actual) ? 'PASS' : 'FAIL';
 }
 
+let failed = 0;
+let incomplete = 0;
 const summary = data.summary ?? {};
+if (summary.totalNumberOfTestCases != null && Number(summary.totalNumberOfTestCases) !== cases.length) {
+  console.error('INCOMPLETE: case count differs from summary');
+  incomplete++;
+}
+
+console.log('Agentforce test results');
+for (const [index, testCase] of cases.entries()) {
+  const scorers = testCase?.testScorerResults;
+  if (!Array.isArray(scorers) || !scorers.length) {
+    console.log(`#${index + 1} INCOMPLETE: no scorers`);
+    incomplete++;
+    continue;
+  }
+  for (const scorer of scorers) {
+    const named = typeof scorer?.scorerName === 'string' && scorer.scorerName.trim();
+    const verdict = named ? evaluate(scorer.scorerResponse) : 'INCOMPLETE';
+    if (verdict === 'FAIL') failed++;
+    if (verdict === 'INCOMPLETE') incomplete++;
+    console.log(`#${index + 1} ${verdict} ${named || 'Missing scorer name'}`);
+  }
+}
+
 const percent = (key) => (summary[key] === undefined ? 'n/a' : `${summary[key]}%`);
 console.log('\nSummary');
 console.log('-------');
 console.log(`topic match:      ${percent('topicPassPercent')}`);
 console.log(`action match:     ${percent('actionPassPercent')}`);
 console.log(`outcome eval:     ${percent('outcomeEvalPassPercent')}`);
-console.log(`test cases:       ${summary.totalNumberOfTestCases ?? cases.length}`);
+console.log(`test cases:       ${cases.length}`);
 console.log(`failing scorers:  ${failed}`);
 
-process.exit(failed === 0 ? 0 : 1);
+console.log(`incomplete checks: ${incomplete}`);
+console.log(`Result: ${failed ? 'FAIL' : incomplete ? 'INCOMPLETE' : 'PASS'}`);
+process.exitCode = failed ? 1 : incomplete ? 2 : 0;

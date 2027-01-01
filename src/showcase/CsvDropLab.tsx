@@ -1,3 +1,4 @@
+import { labels } from '../integrations/queue/messages';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   Check,
@@ -34,19 +35,19 @@ const SAMPLES: CsvSample[] = [
     labelEn: 'Pet shop (with consent proof)',
     referenceDate: '2026-10-19',
     csv: [
-      'cliente_id,nome,telefone,consentimento,prova_consentimento_at,prova_consentimento_texto,data_compra,valor,contatos_ignorados',
-      'pet-01,Marina Rocha,+5511900001001,sim,2026-07-01,"Aceito lembretes de ração no WhatsApp",2026-08-01,240.00,0',
-      'pet-01,Marina Rocha,+5511900001001,sim,2026-07-01,"Aceito lembretes de ração no WhatsApp",2026-08-21,245.00,0',
-      'pet-01,Marina Rocha,+5511900001001,sim,2026-07-01,"Aceito lembretes de ração no WhatsApp",2026-09-10,250.00,0',
-      'pet-02,Lucas Prado,+5511900001002,sim,2026-08-10,"Aceito WhatsApp",2026-09-05,120.00,0',
-      'pet-02,Lucas Prado,+5511900001002,sim,2026-08-10,"Aceito WhatsApp",2026-09-20,125.00,0',
-      'pet-02,Lucas Prado,+5511900001002,sim,2026-08-10,"Aceito WhatsApp",2026-10-08,130.00,0',
-      'pet-03,Beatriz Nunes,+5511900001003,sim,,"",2026-08-15,310.00,0',
-      'pet-03,Beatriz Nunes,+5511900001003,sim,,"",2026-09-05,315.00,0',
+      'customer_id,name,phone,consent,consent_proof_at,consent_proof_text,purchase_date,amount,ignored_contacts',
+      'pet-01,Marina Rocha,+5511900001001,granted,2026-07-01,"WhatsApp pet food reminders",2026-08-01,240.00,0',
+      'pet-01,Marina Rocha,+5511900001001,granted,2026-07-01,"WhatsApp pet food reminders",2026-08-21,245.00,0',
+      'pet-01,Marina Rocha,+5511900001001,granted,2026-07-01,"WhatsApp pet food reminders",2026-09-10,250.00,0',
+      'pet-02,Lucas Prado,+5511900001002,granted,2026-08-10,"WhatsApp reminders",2026-09-05,120.00,0',
+      'pet-02,Lucas Prado,+5511900001002,granted,2026-08-10,"WhatsApp reminders",2026-09-20,125.00,0',
+      'pet-02,Lucas Prado,+5511900001002,granted,2026-08-10,"WhatsApp reminders",2026-10-08,130.00,0',
+      'pet-03,Beatriz Nunes,+5511900001003,granted,,"",2026-08-15,310.00,0',
+      'pet-03,Beatriz Nunes,+5511900001003,granted,,"",2026-09-05,315.00,0',
       'pet-04,Carlos Teixeira,+5511900001004,opt_out,,"",2026-08-01,490.00,0',
       'pet-04,Carlos Teixeira,+5511900001004,opt_out,,"",2026-09-01,510.00,0',
-      'pet-05,Sofia Almeida,+5511900001005,sim,2026-05-01,"Aceito avisos de banho",2026-06-01,95.00,0',
-      'pet-05,Sofia Almeida,+5511900001005,sim,2026-05-01,"Aceito avisos de banho",2026-06-15,95.00,0',
+      'pet-05,Sofia Almeida,+5511900001005,granted,2026-05-01,"Grooming reminders",2026-06-01,95.00,0',
+      'pet-05,Sofia Almeida,+5511900001005,granted,2026-05-01,"Grooming reminders",2026-06-15,95.00,0',
     ].join('\n'),
   },
   {
@@ -161,13 +162,13 @@ const QueueRow: React.FC<{ item: QueueItem; tone: 'action' | 'silent' | 'blocked
             ? item.priority === 'High'
               ? UI[lang].priorityHigh
               : UI[lang].priorityNormal
-            : item.classification}
+            : labels[lang].classification[item.classification]}
         </span>
       </div>
       <p className="font-mono text-[11px] text-[#0E4334]/70 tabular-nums">
         {item.medianIntervalDays !== null ? `${item.medianIntervalDays}d` : '—'} ·{' '}
         {item.recencyDays}d · {item.ratio !== null ? `${item.ratio.toFixed(2)}x` : '—'} ·{' '}
-        consent: {item.consent}
+        {labels[lang].consentTitle}: {labels[lang].consent[item.consent]}
       </p>
       <p className="text-xs text-[#0E4334]/80 leading-relaxed">{item.reason}</p>
     </li>
@@ -196,7 +197,8 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
     return { result: parsed, elapsedMs: elapsed };
   }, [csvText, referenceDate, requireProof]);
 
-  const { queue } = lang === 'en' ? toEnglish(result) : result;
+  const { queue, errors } = lang === 'en' ? toEnglish(result) : result;
+  const notices = [...errors, ...queue.warnings];
   const sparedCount = queue.silent.length + queue.blocked.length;
 
   const loadSample = (sample: CsvSample) => {
@@ -453,18 +455,22 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
         </div>
 
         {/* Audit Warnings */}
-        {queue.warnings.length > 0 && (
-          <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2">
-            <p className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-950">
-              <ShieldAlert className="w-4 h-4" aria-hidden />
-              {t.warningsTitle} ({queue.warnings.length})
-            </p>
-            <ul className="space-y-1 text-xs text-amber-950/90 list-disc pl-5">
-              {queue.warnings.map((w, i) => (
-                <li key={i}>{w.message}</li>
-              ))}
-            </ul>
-          </div>
+        {(notices.length > 0 || queue.dataIssues.length > 0) && (
+          <section role="status">
+            {result.skippedRows > 0 && <p>{lang === 'en' ? 'Rows skipped' : 'Linhas ignoradas'}: {result.skippedRows}</p>}
+            <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2">
+              <p className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-950">
+                <ShieldAlert className="w-4 h-4" aria-hidden />
+                {t.warningsTitle} ({notices.length + queue.dataIssues.length})
+              </p>
+              <ul className="space-y-1 text-xs text-amber-950/90 list-disc pl-5">
+                {queue.dataIssues.map(item => <li key={item.customerId}>{item.name}: {item.reason}</li>)}
+                {notices.map((w, i) => (
+                  <li key={i}>{w.line !== null && `${lang === 'en' ? 'Row' : 'Linha'} ${w.line}: `}{w.message}</li>
+                ))}
+              </ul>
+            </div>
+          </section>
         )}
       </div>
     </section>

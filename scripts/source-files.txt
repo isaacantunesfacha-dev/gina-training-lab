@@ -56,6 +56,7 @@ salesforce/sfdx-project.json
 salesforce/specs/GinaCRM-ngtTestSpec.yaml
 salesforce/specs/GinaCRMEnglish.yaml
 scripts/agent-test-report.mjs
+scripts/agent-test-report.test.mjs
 scripts/clean-architecture.test.mjs
 scripts/crm-consent.test.mjs
 scripts/crm-csv-queue.mjs
@@ -116,6 +117,7 @@ src/integrations/csv/purchaseCsv.ts
 src/integrations/hubspot/client.ts
 src/integrations/hubspot/toGina.ts
 src/integrations/queue/english.ts
+src/integrations/queue/messages.ts
 src/integrations/queue/reviewQueue.ts
 src/integrations/salesforce/client.ts
 src/integrations/salesforce/demoData.ts

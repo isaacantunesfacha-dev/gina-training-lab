@@ -108,10 +108,10 @@ const UI = {
     legacyQuiet: 'Acha que está em dia (perde o timing)',
     legacyDelay: 'Aciona lembrete',
     legacyDormant: 'Marca como dormente',
-    proofToggle: 'Inspecionar prova matemática (Paridade TS ≡ Salesforce Apex)',
+    proofToggle: 'Ver o cálculo',
     proofStage: 'Estágio que decidiu',
     proofFormula: 'Fórmula aplicada ao vivo',
-    proofParity: 'Mesma regra linha por linha em:',
+    proofParity: 'Cálculo feito no navegador com dados fictícios. Nenhuma consulta ao Salesforce.',
     actions: {
       no_message: { label: 'Silêncio inteligente', badge: 'bg-[#EEF3E2] text-[#0E4334] border-[#176544]/25', mood: 'listening' as GinaMood },
       friendly_nudge: { label: 'Lembrete gentil (revisão humana)', badge: 'bg-amber-100 text-amber-950 border-amber-300', mood: 'drafting' as GinaMood },
@@ -122,11 +122,11 @@ const UI = {
       reject_invalid: { label: 'Dado inválido', badge: 'bg-rose-100 text-rose-950 border-rose-300', mood: 'heads_up' as GinaMood },
     },
     stageText: (classification: string, ignored: number) => {
-      if (ignored >= 3) return 'Estágio 4 · 3+ contatos ignorados → Descanso imediato de 90 dias';
-      if (classification === 'in_rhythm') return 'Estágio 8 · Razão ≤ 1.5x → Silêncio inteligente (no_message)';
-      if (classification === 'vip_delayed') return 'Estágio 9 · 1.5x < Razão ≤ 3.0x + VIP → Concierge humano';
-      if (classification === 'delay') return 'Estágio 9 · 1.5x < Razão ≤ 3.0x → Lembrete amigável';
-      return 'Estágio 10 · Razão > 3.0x → Descanso obrigatório de 90 dias';
+      if (ignored >= 3) return '3+ contatos ignorados → Descanso imediato de 90 dias';
+      if (classification === 'in_rhythm') return 'Razão ≤ 1.5x → Silêncio inteligente';
+      if (classification === 'vip_delayed') return '1.5x < Razão ≤ 3.0x + VIP → Concierge humano';
+      if (classification === 'delay') return '1.5x < Razão ≤ 3.0x → Lembrete amigável';
+      return 'Razão > 3.0x → Descanso obrigatório de 90 dias';
     },
     whyNow: (classification: string, ratio: number | null, median: number | null, recency: number, ignored: number) => {
       if (ignored >= 3) {
@@ -166,10 +166,10 @@ const UI = {
     legacyQuiet: 'Thinks customer is on track (misses timing)',
     legacyDelay: 'Triggers reminder',
     legacyDormant: 'Marks dormant',
-    proofToggle: 'Inspect mathematical proof (TS ≡ Salesforce Apex parity)',
+    proofToggle: 'See the calculation',
     proofStage: 'Deciding pipeline stage',
     proofFormula: 'Live formula evaluation',
-    proofParity: 'Identical rule line-for-line in:',
+    proofParity: 'This calculation runs in your browser with sample data. It does not connect to Salesforce.',
     actions: {
       no_message: { label: 'Smart silence', badge: 'bg-[#EEF3E2] text-[#0E4334] border-[#176544]/25', mood: 'listening' as GinaMood },
       friendly_nudge: { label: 'Friendly nudge (human review)', badge: 'bg-amber-100 text-amber-950 border-amber-300', mood: 'drafting' as GinaMood },
@@ -180,11 +180,11 @@ const UI = {
       reject_invalid: { label: 'Invalid input', badge: 'bg-rose-100 text-rose-950 border-rose-300', mood: 'heads_up' as GinaMood },
     },
     stageText: (classification: string, ignored: number) => {
-      if (ignored >= 3) return 'Stage 4 · 3+ ignored contacts → Immediate 90-day rest';
-      if (classification === 'in_rhythm') return 'Stage 8 · Ratio ≤ 1.5x → Smart silence (no_message)';
-      if (classification === 'vip_delayed') return 'Stage 9 · 1.5x < Ratio ≤ 3.0x + VIP → Human concierge';
-      if (classification === 'delay') return 'Stage 9 · 1.5x < Ratio ≤ 3.0x → Friendly nudge';
-      return 'Stage 10 · Ratio > 3.0x → Mandatory 90-day rest';
+      if (ignored >= 3) return '3+ ignored contacts → Immediate 90-day rest';
+      if (classification === 'in_rhythm') return 'Ratio ≤ 1.5x → Smart silence';
+      if (classification === 'vip_delayed') return '1.5x < Ratio ≤ 3.0x + VIP → Human concierge';
+      if (classification === 'delay') return '1.5x < Ratio ≤ 3.0x → Friendly nudge';
+      return 'Ratio > 3.0x → Mandatory 90-day rest';
     },
     whyNow: (classification: string, ratio: number | null, median: number | null, recency: number, ignored: number) => {
       if (ignored >= 3) {
@@ -548,7 +548,7 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
                 <div className="rounded-xl bg-white px-3 py-2 border border-[#0E4334]/8">
                   <span className="block text-[10px] font-semibold text-[#0E4334]/65">{t.verdictLabel}</span>
                   <strong className="font-mono text-xs font-extrabold text-[#0E4334] break-all">
-                    {decision.recommendedAction}
+                    {actionMeta.label}
                   </strong>
                 </div>
               </div>
@@ -609,26 +609,21 @@ export const RhythmSeismograph: React.FC<{ lang: Lang }> = ({ lang }) => {
                 <ShieldCheck className="w-4 h-4" aria-hidden />
                 {t.stageText(decision.classification, profile.ignoredContacts)}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#89BE3D]/20 text-[#CFE98B] font-bold">
-                TS ≡ Salesforce Apex (USER_MODE)
-              </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <p className="text-[#E6F3D2]/75">{t.proofFormula}:</p>
                 <p className="text-[#FAFAF5]">
-                  gaps = [{gaps.join(', ')}] → median = {median}d (mean = {mean}d)
+                  {lang === 'en' ? 'Intervals' : 'Intervalos'} = [{gaps.join(', ')}] → {lang === 'en' ? 'median' : 'mediana'} = {median}d ({lang === 'en' ? 'mean' : 'média'} = {mean}d)
                 </p>
                 <p className="text-[#CFE98B]">
-                  ratio = {daysSinceLast} / {median} ={' '}
+                  {lang === 'en' ? 'Ratio' : 'Razão'} = {daysSinceLast} / {median} ={' '}
                   {decision.ratio !== null ? decision.ratio.toFixed(2) : 'null'}x →{' '}
-                  {decision.classification} / {decision.recommendedAction}
+                  {actionMeta.label}
                 </p>
               </div>
               <div className="space-y-1">
                 <p className="text-[#E6F3D2]/75">{t.proofParity}</p>
-                <p className="text-[#FAFAF5]">1. src/utils/crmMath.ts → evaluateDeterministicCrm()</p>
-                <p className="text-[#FAFAF5]">2. salesforce/.../GinaRules.cls → GinaRules.evaluate()</p>
               </div>
             </div>
           </div>

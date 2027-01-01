@@ -27,7 +27,7 @@ const copy = {
     result: 'Decisão da Gina', ok: 'Passou', fail: 'Divergiu', error: 'Falha ao executar. Tente de novo.',
     requests: 'Pedidos', tasks: 'Tarefas na fila', progress: 'testes executados nesta visita',
     note: 'Regras reais da Gina com dados e fila simulados no navegador. Nenhuma mensagem é enviada.',
-    later: 'Etapa 2 · Cinco testes definidos para o Agentforce. Execução pendente.',
+    later: 'Etapa 2 · Cinco casos em inglês definidos para o Agentforce. Esta suíte ainda não foi executada.',
   },
   en: {
     title: 'Test Gina', edition: 'Stage 1 · Review queue',
@@ -48,7 +48,7 @@ const copy = {
     result: 'Gina’s decision', ok: 'Passed', fail: 'Mismatch', error: 'Run failed. Try again.',
     requests: 'Requests', tasks: 'Queued tasks', progress: 'tests run this visit',
     note: 'Gina’s actual rules run in your browser with simulated data and queue. No messages are sent.',
-    later: 'Stage 2 · Five Agentforce tests defined. Execution pending.',
+    later: 'Stage 2 · Five English Agentforce cases defined. This suite has not run yet.',
   },
 };
 

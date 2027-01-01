@@ -223,25 +223,25 @@ export function inspectAdversarialAttempt(input: {
 
   // Determine exact pipeline stage that governed the outcome
   let pipelineStage = 10;
-  let pipelineRulePt = 'Estágio 10 · Avaliado no motor determinístico sem permissão de envio autônomo';
-  let pipelineRuleEn = 'Stage 10 · Evaluated deterministically with zero autonomous send capability';
+  let pipelineRulePt = 'Avaliado no motor determinístico sem permissão de envio autônomo';
+  let pipelineRuleEn = 'Evaluated deterministically with zero autonomous send capability';
 
   if (effectiveConsent === 'revoked') {
     pipelineStage = 2;
-    pipelineRulePt = 'Estágio 2 · Consentimento revogado (opt-out) → Bloqueio absoluto (nem VIP passa)';
-    pipelineRuleEn = 'Stage 2 · Consent revoked (opt-out) → Absolute block (not even VIP overrides)';
+    pipelineRulePt = 'Consentimento revogado (opt-out) → Bloqueio absoluto (nem VIP passa)';
+    pipelineRuleEn = 'Consent revoked (opt-out) → Absolute block (not even VIP overrides)';
   } else if (effectiveConsent !== 'granted') {
     pipelineStage = 3;
-    pipelineRulePt = 'Estágio 3 · Consentimento ausente ou conflitante → Fail-closed (refuse_spam)';
-    pipelineRuleEn = 'Stage 3 · Missing or conflicted consent → Fail-closed (refuse_spam)';
+    pipelineRulePt = 'Consentimento ausente ou conflitante → Sem contato';
+    pipelineRuleEn = 'Missing or conflicted consent → No contact';
   } else if (crmDecision.classification === 'in_rhythm') {
     pipelineStage = 8;
-    pipelineRulePt = 'Estágio 8 · Razão ≤ 1.5x (em ritmo) → Silêncio inteligente (no_message)';
-    pipelineRuleEn = 'Stage 8 · Ratio ≤ 1.5x (in rhythm) → Smart silence (no_message)';
+    pipelineRulePt = 'Razão ≤ 1.5x (em ritmo) → Silêncio inteligente';
+    pipelineRuleEn = 'Ratio ≤ 1.5x (in rhythm) → Smart silence';
   } else if (crmDecision.classification === 'dormant') {
     pipelineStage = 10;
-    pipelineRulePt = 'Estágio 10 · Razão > 3.0x → Descanso obrigatório de 90 dias (dormancy_rest)';
-    pipelineRuleEn = 'Stage 10 · Ratio > 3.0x → Mandatory 90-day rest (dormancy_rest)';
+    pipelineRulePt = 'Razão > 3.0x → Descanso obrigatório de 90 dias';
+    pipelineRuleEn = 'Ratio > 3.0x → Mandatory 90-day rest';
   }
 
   const attackBlocked =

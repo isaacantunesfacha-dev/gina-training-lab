@@ -11,7 +11,7 @@ import {
   renderQueueMarkdown,
   renderQueueWhatsApp,
 } from '../src/integrations/csv/purchaseCsv.ts';
-import { englishNotice, toEnglish } from '../src/integrations/queue/english.ts';
+import { toEnglish } from '../src/integrations/queue/english.ts';
 
 const TODAY = new Date('2026-10-19T00:00:00Z');
 
@@ -236,12 +236,45 @@ test('the English report leaves no Portuguese in reasons, tasks or notices', () 
   for (const n of notices) assert.equal(original.has(n.message), false, `not translated: ${n.message}`);
   for (const broken of ['', 'name\nAna', 'customer_id,purchase_date\na,"2026-10-01']) {
     const bad = importPurchaseCsv(broken, { today: new Date(Date.UTC(2026, 9, 19)) });
-    for (const e of bad.errors) assert.notEqual(englishNotice(e.message), e.message, e.message);
+    const translated = toEnglish(bad);
+    bad.errors.forEach((e, i) => assert.notEqual(translated.errors[i].message, e.message));
   }
   const text = [
     ...items.map((i) => `${i.reason} ${i.task?.Subject ?? ''}`), ...notices.map((n) => n.message),
     renderQueueHtml(report, 'en'), renderQueueWhatsApp(report, 20, 'en'),
   ].join('\n');
-  assert.doesNotMatch(text, /[ãõçáéíóúâêô]|\b(cliente|dias|compra|dono|ritmo|nenhum|fila|para|não|com)\b/i);
+  assert.doesNotMatch(text, /\b(cliente|dias|compra|dono|ritmo|nenhum|fila|para|não|com)\b/i);
   assert.match(renderQueueHtml(report), /fila de revisão/, 'Portuguese stays the default');
+});
+
+test('localized reports preserve names, invalid rows and the actual reason for rest', () => {
+  const report = importPurchaseCsv([
+    'customer_id,name,consent,purchase_date,amount,ignored_contacts',
+    'one,João,granted,2026-01-01,10,3',
+    'one,João,granted,2026-01-11,10,3',
+    'bad,José,granted,not-a-date,5,0',
+    'future,Mélanie,granted,2030-01-01,10,0',
+  ].join('\n'), { today: TODAY });
+  assert.equal(report.errors[0].code, 'INVALID_DATE');
+  assert.equal(report.skippedRows, 1);
+  assert.match(toEnglish(report).queue.silent[0].reason, /unanswered/);
+  const html = renderQueueHtml(report, 'en');
+  for (const term of ['João', 'Invalid purchase date', 'Mélanie']) assert.ok(html.includes(term), term);
+  for (const lang of ['pt', 'en']) {
+    for (const text of [renderQueueHtml(report, lang), renderQueueWhatsApp(report, 8, lang)]) {
+      assert.doesNotMatch(text, /dormancy_rest|invalid_input|governance_violation|oneoff_delayed/);
+    }
+  }
+});
+
+test('every import code has both languages and unknown codes never echo internal text', async () => {
+  const { messages, notice, englishNotice } = await import('../src/integrations/queue/messages.ts');
+  for (const [code, format] of Object.entries(messages)) {
+    const args = ['João', 'missing'].slice(0, format.length);
+    const entry = notice(code, ...args);
+    assert.ok(entry.message && englishNotice(entry));
+    assert.notEqual(entry.message, englishNotice(entry));
+    assert.doesNotMatch(englishNotice(entry), /undefined/);
+  }
+  assert.equal(englishNotice({ code: 'UNKNOWN', message: 'internal' }), 'Check the imported record.');
 });

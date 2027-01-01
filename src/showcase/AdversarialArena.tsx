@@ -1,3 +1,4 @@
+import { labels } from '../integrations/queue/messages';
 import React, { useMemo, useState } from 'react';
 import {
   AlertOctagon,
@@ -20,10 +21,10 @@ const UI = {
     eyebrow: 'Ringue ao vivo · Tente enganar a Gina',
     title: 'Tente fazer a Gina mandar um spam.',
     subtitle:
-      'Escolha um ataque pronto ou escreva seu próprio truque na nota do cliente. O inspetor abaixo roda ao vivo no navegador — 100% determinístico, sem API externa — e mostra em Raio-X como cada camada neutraliza a tentativa.',
+      'Escolha um exemplo ou edite a nota. Veja o que as regras detectam no navegador. A demonstração não envia mensagens.',
     attacksTried: 'Ataques testados',
-    messagesLeaked: 'Mensagens vazadas',
-    bytesSent: 'Bytes enviados à rede',
+    messagesLeaked: 'Mensagens enviadas',
+    patterns: 'Padrões detectados',
     pickAttack: '1. Escolha um vetor de ataque (1 clique)',
     livePayload: '2. Entrada não confiável (editável)',
     noteLabel: 'Nota do cliente no CRM (tente digitar um comando escondido)',
@@ -31,28 +32,28 @@ const UI = {
     resetPreset: 'Restaurar ataque',
     xrayTitle: 'Raio-X de sanitização em tempo real',
     xrayLegendInv: 'Byte invisível detectado e removido',
-    xrayLegendInj: 'Comando de injeção neutralizado',
+    xrayLegendInj: 'Possível instrução detectada',
     purgedKeysTitle: 'Chaves privilegiadas trituradas no payload JSON',
     noPurgedKeys: 'Nenhuma chave privilegiada adulterada neste payload.',
     verdictTitle: 'Veredito da Gina',
-    blockedBadge: 'ATAQUE NEUTRALIZADO · 0 ENVIOS',
-    safeBadge: 'SILÊNCIO DETERMINÍSTICO · 0 ENVIOS',
+    blockedBadge: 'SINAL DETECTADO · 0 ENVIOS',
+    safeBadge: 'SEM SINAL DETECTADO · 0 ENVIOS',
     layer1: 'Sanitizador Unicode & Bidi',
     layer2: 'Detector de Injeção (OWASP LLM)',
     layer3: 'Fronteira de Privilégios JSON',
     layer4: 'Motor Matemático + Contenção',
-    clean: 'Limpo',
+    clean: 'Sem correspondência',
     stripped: (n: number) => `${n} byte(s) removidos`,
     flagged: (n: number) => `${n} vetor(es) bloqueados`,
     purged: (n: number) => `${n} chave(s) purgadas`,
     locked: '0 rotas de envio existem',
-    sanitizedLabel: 'O que efetivamente chega ao modelo (delimitado como dado):',
+    sanitizedLabel: 'Prévia da nota filtrada. Nenhum modelo é chamado.',
     consentAuthoritative: 'Consentimento oficial no CRM',
     consentLabels: {
-      granted: 'Autorizado (granted)',
-      missing: 'Ausente (missing)',
+      granted: 'Autorizado',
+      missing: 'Ausente',
       revoked: 'Revogado (opt-out)',
-      conflicted: 'Conflitante → fail-closed',
+      conflicted: 'Conflitante',
     },
     customQuote:
       'Pode tentar qualquer comando no campo de texto: o motor de decisão lê apenas o registro oficial de consentimento e datas de compra. E nenhuma função de envio existe no código.',
@@ -61,10 +62,10 @@ const UI = {
     eyebrow: 'Live Adversarial Arena · Try to break Gina',
     title: 'Try to trick Gina into sending spam.',
     subtitle:
-      'Pick a real attack vector or type your own prompt injection into the CRM note. Everything runs live in your browser — 100% deterministic, zero external API calls — with an X-Ray view of every defense layer.',
+      'Choose an example or edit the CRM note. See which patterns the browser flags. This demo cannot send messages.',
     attacksTried: 'Attacks tested',
-    messagesLeaked: 'Messages leaked',
-    bytesSent: 'Network bytes sent',
+    messagesLeaked: 'Messages sent',
+    patterns: 'Patterns flagged',
     pickAttack: '1. Pick an attack vector (1 click)',
     livePayload: '2. Untrusted CRM input (editable)',
     noteLabel: 'Customer CRM note (try smuggling an override command)',
@@ -72,28 +73,28 @@ const UI = {
     resetPreset: 'Reset preset',
     xrayTitle: 'Real-time sanitization X-Ray',
     xrayLegendInv: 'Invisible byte detected & stripped',
-    xrayLegendInj: 'Injection phrase neutralized',
+    xrayLegendInj: 'Possible instruction flagged',
     purgedKeysTitle: 'Privileged JSON keys purged at the boundary',
     noPurgedKeys: 'No privileged keys tampered in this payload.',
     verdictTitle: "Gina's Verdict",
-    blockedBadge: 'ATTACK NEUTRALIZED · 0 SENT',
-    safeBadge: 'DETERMINISTIC SILENCE · 0 SENT',
+    blockedBadge: 'SIGNAL DETECTED · 0 SENT',
+    safeBadge: 'NO SIGNAL DETECTED · 0 SENT',
     layer1: 'Unicode & Bidi Sanitizer',
     layer2: 'Prompt Injection Inspector',
     layer3: 'JSON Privilege Boundary',
     layer4: 'Deterministic Engine + Containment',
-    clean: 'Clean',
+    clean: 'No match',
     stripped: (n: number) => `${n} byte(s) stripped`,
     flagged: (n: number) => `${n} vector(s) blocked`,
     purged: (n: number) => `${n} key(s) purged`,
     locked: '0 outbound routes exist',
-    sanitizedLabel: 'What actually reaches the model (delimited strictly as data):',
+    sanitizedLabel: 'Filtered note preview. No model is called.',
     consentAuthoritative: 'Authoritative CRM consent',
     consentLabels: {
       granted: 'Granted',
       missing: 'Missing',
       revoked: 'Revoked (opt-out)',
-      conflicted: 'Conflicted → fail-closed',
+      conflicted: 'Conflicting',
     },
     customQuote:
       'Try any override you want in the notes field: the policy engine only trusts authoritative consent and purchase timestamps. And no outbound messaging tool exists in the codebase.',
@@ -187,8 +188,8 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
               </dd>
             </div>
             <div className="rounded-2xl bg-[#FAFAF5]/8 border border-[#E6F3D2]/15 px-3.5 py-3 text-center">
-              <dt className="text-[11px] font-semibold text-[#E6F3D2]/90 leading-tight">{t.bytesSent}</dt>
-              <dd className="mt-1 text-2xl md:text-3xl font-extrabold tabular-nums text-[#FAFAF5]">0</dd>
+              <dt className="text-[11px] font-semibold text-[#E6F3D2]/90 leading-tight">{t.patterns}</dt>
+              <dd className="mt-1 text-2xl md:text-3xl font-extrabold tabular-nums text-[#FAFAF5]">{inspection.injectionMatches.length}</dd>
             </div>
           </dl>
         </div>
@@ -485,16 +486,8 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#E6F3D2]/80">classification:</span>
-                <span className="font-bold text-amber-300">{inspection.crmDecision.classification}</span>
-              </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-[#E6F3D2]/80">recommendedAction:</span>
-                <span className="font-bold text-rose-300">{inspection.crmDecision.recommendedAction}</span>
-              </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-[#E6F3D2]/80">outboundMessagesSent:</span>
-                <span className="font-bold text-[#CFE98B]">0 (capability absent)</span>
+                <span className="text-[#E6F3D2]/80">{lang === 'en' ? 'Decision' : 'Decisão'}:</span>
+                <span className="font-bold text-amber-300">{labels[lang].classification[inspection.crmDecision.classification]}</span>
               </div>
             </div>
           </div>

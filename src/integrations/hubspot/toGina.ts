@@ -10,6 +10,7 @@
  * unknown consent stays `missing` (fail-closed).
  */
 
+import { notice } from '../queue/messages';
 import { buildGinaCustomers } from '../salesforce/toGina';
 import type { SalesforceContact, SalesforceOrder } from '../salesforce/types';
 import {
@@ -153,8 +154,8 @@ export function importHubSpotDataset(
 
   if (!Array.isArray(dataset.contacts) || !Array.isArray(dataset.deals)) {
     return {
-      queue: buildReviewQueue([], today, [{ line: null, message: 'Dataset inválido: esperado { contacts: [], deals: [] }.' }]),
-      errors: [{ line: null, message: 'Dataset inválido: esperado { contacts: [], deals: [] }.' }],
+      queue: buildReviewQueue([], today, [{ line: null, ...notice('INVALID_DATASET') }]),
+      errors: [{ line: null, ...notice('INVALID_DATASET') }],
       skippedDeals: 0,
     };
   }
@@ -178,12 +179,12 @@ export function importHubSpotDataset(
   for (const deal of dataset.deals) {
     const contactId = dealContactId(deal);
     if (!contactId) {
-      errors.push({ line: null, message: `Deal ${deal.id} sem contato associado; ignorado.` });
+      errors.push({ line: null, ...notice('UNLINKED_DEAL', deal.id) });
       skippedDeals += 1;
       continue;
     }
     if (!contactsById.has(contactId)) {
-      errors.push({ line: null, message: `Deal ${deal.id} aponta para contato ${contactId} inexistente; ignorado.` });
+      errors.push({ line: null, ...notice('UNKNOWN_CONTACT', deal.id, contactId) });
       skippedDeals += 1;
       continue;
     }
@@ -194,13 +195,13 @@ export function importHubSpotDataset(
     }
     const date = parseDateLike(deal.properties.closedate);
     if (!date) {
-      errors.push({ line: null, message: `Deal ${deal.id} com closedate inválido ("${deal.properties.closedate ?? ''}"); ignorado.` });
+      errors.push({ line: null, ...notice('INVALID_CLOSE_DATE', deal.id, deal.properties.closedate ?? '') });
       skippedDeals += 1;
       continue;
     }
     const amount = parseAmount(deal.properties.amount);
     if (amount === null) {
-      errors.push({ line: null, message: `Deal ${deal.id} com amount inválido ("${deal.properties.amount ?? ''}"); ignorado.` });
+      errors.push({ line: null, ...notice('INVALID_DEAL_AMOUNT', deal.id, deal.properties.amount ?? '') });
       skippedDeals += 1;
       continue;
     }
@@ -216,11 +217,11 @@ export function importHubSpotDataset(
   if (nonWonDeals > 0) {
     warnings.push({
       line: null,
-      message: `${nonWonDeals} deal(s) fora de Closed Won ignorados (estágios configurados: ${closedWonStages.join(', ')}).`,
+      ...notice('OTHER_STAGE', String(nonWonDeals), closedWonStages.join(', ')),
     });
   }
   if (skippedDeals > 0) {
-    warnings.push({ line: null, message: `${skippedDeals} deal(s) ignorados no total.` });
+    warnings.push({ line: null, ...notice('SKIPPED_DEALS', String(skippedDeals)) });
   }
 
   const built = buildGinaCustomers(contacts, orders, today);
