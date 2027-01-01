@@ -9,15 +9,19 @@
 
 import { buildOwnerTask, type OwnerTask } from '../salesforce/ownerTask';
 import type { GinaSalesforceCustomer } from '../salesforce/toGina';
-import { toEnglish } from './english';
+import { RuleMessages, type MessageLang, type MessageParams, type NoticeCode, type ReasonCode } from '../../utils/ruleMessages';
 
 export interface QueueWarning {
   line: number | null;
+  code: NoticeCode;
+  params: MessageParams;
   message: string;
 }
 
 export interface QueueIssue {
   line: number | null;
+  code: NoticeCode;
+  params: MessageParams;
   message: string;
 }
 
@@ -34,6 +38,8 @@ export interface QueueItem {
   priority: 'High' | 'Normal' | null;
   task: OwnerTask | null;
   reason: string;
+  reasonCode: ReasonCode;
+  reasonParams: MessageParams;
   orderCount: number;
   totalSpending: number;
 }
@@ -74,6 +80,8 @@ function toQueueItem(customer: GinaSalesforceCustomer, today: Date): QueueItem {
     priority: task?.Priority ?? null,
     task,
     reason: customer.facts.explanation,
+    reasonCode: customer.facts.code,
+    reasonParams: customer.facts.params,
     orderCount: customer.orderCount,
     totalSpending: customer.totalSpending,
   };
@@ -272,12 +280,42 @@ const REPORT_TEXT = {
 };
 export type ReportLang = keyof typeof REPORT_TEXT;
 
+function localizeItem(entry: QueueItem, lang: MessageLang): QueueItem {
+  return {
+    ...entry,
+    reason: RuleMessages.reason(entry.reasonCode, entry.reasonParams, lang),
+    task: entry.task && lang === 'en'
+      ? { ...entry.task, Subject: RuleMessages.taskSubject(entry.classification, entry.name, 'en') }
+      : entry.task,
+  };
+}
+
+function localizeNotice<T extends QueueWarning>(entry: T, lang: MessageLang): T {
+  return { ...entry, message: RuleMessages.notice(entry.code, entry.params, lang) };
+}
+
+/** Render reasons, tasks and notices from the language tables. */
+export function localizeReport(source: QueueReport, lang: ReportLang): QueueReport {
+  const { queue } = source;
+  return {
+    errors: source.errors.map((entry) => localizeNotice(entry, lang)),
+    queue: {
+      ...queue,
+      actionable: queue.actionable.map((entry) => localizeItem(entry, lang)),
+      blocked: queue.blocked.map((entry) => localizeItem(entry, lang)),
+      silent: queue.silent.map((entry) => localizeItem(entry, lang)),
+      dataIssues: queue.dataIssues.map((entry) => localizeItem(entry, lang)),
+      warnings: queue.warnings.map((entry) => localizeNotice(entry, lang)),
+    },
+  };
+}
+
 /**
  * Self-contained, mobile-first HTML report for the store owner.
  * No external assets, no scripts; safe to print or open from a file.
  */
 export function renderQueueHtml(source: QueueReport, lang: ReportLang = 'pt'): string {
-  const result = lang === 'en' ? toEnglish(source) : source;
+  const result = localizeReport(source, lang);
   const t = REPORT_TEXT[lang];
   const { queue } = result;
   const actionCards = queue.actionable.map((item) => `
@@ -364,7 +402,7 @@ export function renderQueueHtml(source: QueueReport, lang: ReportLang = 'pt'): s
  * It intentionally lists only the top items so the message stays readable.
  */
 export function renderQueueWhatsApp(source: QueueReport, limit = 8, lang: ReportLang = 'pt'): string {
-  const { queue } = lang === 'en' ? toEnglish(source) : source;
+  const { queue } = localizeReport(source, lang);
   const t = REPORT_TEXT[lang];
   const lines: string[] = [];
   lines.push(`*Gina — ${t.title} ${queue.referenceDate}*`);

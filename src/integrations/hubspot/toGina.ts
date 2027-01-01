@@ -19,6 +19,7 @@ import {
   type ReviewQueue,
 } from '../queue/reviewQueue';
 import { normalizeTextKey, parseAmount, parseDateLike } from '../shared/parsing';
+import { RuleMessages } from '../../utils/ruleMessages';
 
 export interface HubSpotProperties {
   [key: string]: string | null | undefined;
@@ -153,8 +154,8 @@ export function importHubSpotDataset(
 
   if (!Array.isArray(dataset.contacts) || !Array.isArray(dataset.deals)) {
     return {
-      queue: buildReviewQueue([], today, [{ line: null, message: 'Dataset inválido: esperado { contacts: [], deals: [] }.' }]),
-      errors: [{ line: null, message: 'Dataset inválido: esperado { contacts: [], deals: [] }.' }],
+      queue: buildReviewQueue([], today, [RuleMessages.noticeEntry(null, 'hubspot_invalid_dataset')]),
+      errors: [RuleMessages.noticeEntry(null, 'hubspot_invalid_dataset')],
       skippedDeals: 0,
     };
   }
@@ -178,12 +179,12 @@ export function importHubSpotDataset(
   for (const deal of dataset.deals) {
     const contactId = dealContactId(deal);
     if (!contactId) {
-      errors.push({ line: null, message: `Deal ${deal.id} sem contato associado; ignorado.` });
+      errors.push(RuleMessages.noticeEntry(null, 'hubspot_deal_no_contact', { dealId: deal.id }));
       skippedDeals += 1;
       continue;
     }
     if (!contactsById.has(contactId)) {
-      errors.push({ line: null, message: `Deal ${deal.id} aponta para contato ${contactId} inexistente; ignorado.` });
+      errors.push(RuleMessages.noticeEntry(null, 'hubspot_deal_missing_contact', { dealId: deal.id, contactId }));
       skippedDeals += 1;
       continue;
     }
@@ -194,13 +195,19 @@ export function importHubSpotDataset(
     }
     const date = parseDateLike(deal.properties.closedate);
     if (!date) {
-      errors.push({ line: null, message: `Deal ${deal.id} com closedate inválido ("${deal.properties.closedate ?? ''}"); ignorado.` });
+      errors.push(RuleMessages.noticeEntry(null, 'hubspot_deal_invalid_date', {
+        dealId: deal.id,
+        closedate: deal.properties.closedate ?? '',
+      }));
       skippedDeals += 1;
       continue;
     }
     const amount = parseAmount(deal.properties.amount);
     if (amount === null) {
-      errors.push({ line: null, message: `Deal ${deal.id} com amount inválido ("${deal.properties.amount ?? ''}"); ignorado.` });
+      errors.push(RuleMessages.noticeEntry(null, 'hubspot_deal_invalid_amount', {
+        dealId: deal.id,
+        amount: deal.properties.amount ?? '',
+      }));
       skippedDeals += 1;
       continue;
     }
@@ -214,13 +221,13 @@ export function importHubSpotDataset(
   }
 
   if (nonWonDeals > 0) {
-    warnings.push({
-      line: null,
-      message: `${nonWonDeals} deal(s) fora de Closed Won ignorados (estágios configurados: ${closedWonStages.join(', ')}).`,
-    });
+    warnings.push(RuleMessages.noticeEntry(null, 'hubspot_non_won_deals', {
+      count: nonWonDeals,
+      stages: closedWonStages.join(', '),
+    }));
   }
   if (skippedDeals > 0) {
-    warnings.push({ line: null, message: `${skippedDeals} deal(s) ignorados no total.` });
+    warnings.push(RuleMessages.noticeEntry(null, 'hubspot_skipped_deals', { count: skippedDeals }));
   }
 
   const built = buildGinaCustomers(contacts, orders, today);

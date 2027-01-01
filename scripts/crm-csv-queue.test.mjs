@@ -10,8 +10,11 @@ import {
   renderQueueHtml,
   renderQueueMarkdown,
   renderQueueWhatsApp,
+  localizeReport,
 } from '../src/integrations/csv/purchaseCsv.ts';
-import { englishNotice, toEnglish } from '../src/integrations/queue/english.ts';
+import { evaluateDeterministicCrm } from '../src/utils/crmMath.ts';
+import { RuleMessages } from '../src/utils/ruleMessages.ts';
+import { importHubSpotDataset } from '../src/integrations/hubspot/toGina.ts';
 
 const TODAY = new Date('2026-10-19T00:00:00Z');
 
@@ -201,29 +204,103 @@ test('pet shop sample stays a valid, deterministic demo (default and require-pro
   assert.ok(strict.queue.blocked.some((item) => item.customerId === 'c-semprova'));
 });
 
+const ENGLISH_FIXTURE = [
+  'customer_id,name,consent,consent_proof_at,consent_proof_text,purchase_date,amount,ignored_contacts',
+  ...['2026-08-01', '2026-08-21', '2026-09-10'].map((d) => `vip,Vip,granted,2026-01-01,ok,${d},900,0`),
+  ...['2026-08-20', '2026-09-09'].map((d) => `late,Late,granted,2026-01-01,ok,${d},1,0`),
+  ...['2026-09-28', '2026-10-15'].map((d) => `ontime,Ontime,granted,2026-01-01,ok,${d},10,0`),
+  ...['2026-01-01', '2026-01-11'].map((d) => `dormant,Dormant,granted,2026-01-01,ok,${d},10,0`),
+  ...['2026-09-01', '2026-10-01'].map((d) => `ignored,Ignored,granted,2026-01-01,ok,${d},10,3`),
+  'new,New,granted,2026-01-01,ok,2026-10-10,10,0',
+  'single,Single,granted,2026-01-01,ok,2026-07-01,10,0',
+  'single,Single,granted,2026-01-01,ok,2026-07-01,10,0',
+  'noproof,Noproof,granted,,,2026-10-01,10,0',
+  'out,Out,opt_out,,,2026-10-01,10,0',
+  'mixed,Mixed,granted,2026-01-01,ok,2026-09-01,10,0',
+  'mixed,Mixed,opt_out,2026-01-01,ok,2026-10-01,10,0',
+  'odd,Odd,perhaps,bad-date,ok,2026-10-01,,0',
+  ',Nobody,granted,,,2026-10-01,10,0',
+  'baddate,Baddate,granted,,,31/31/2026,10,0',
+  'badamount,Badamount,granted,,,2026-10-01,abc,0',
+  'badcount,Badcount,granted,,,2026-10-01,10,x',
+].join('\n');
+
+function portugueseDump() {
+  const today = TODAY;
+  const cases = [
+    ['invalid_spending', { orderDates: ['2026-10-01'], currentDate: today, historicalSpending: -1, consent: 'granted' }],
+    ['revoked', { orderDates: ['2026-10-01'], currentDate: today, consent: 'revoked' }],
+    ['missing', { orderDates: ['2026-10-01'], currentDate: today, consent: 'missing' }],
+    ['incomplete', { orderDates: [], currentDate: today, consent: 'granted' }],
+    ['bad_date', { orderDates: ['not-a-date'], currentDate: today, consent: 'granted' }],
+    ['future', { orderDates: ['2027-01-01'], currentDate: today, consent: 'granted' }],
+    ['ignored', { orderDates: ['2026-09-01', '2026-10-01'], currentDate: today, consent: 'granted', recentIgnoredContacts: 3 }],
+    ['ignored_vip', { orderDates: ['2026-09-01', '2026-10-01'], currentDate: today, consent: 'granted', recentIgnoredContacts: 5, isVipTier: true }],
+    ['new_one', { orderDates: ['2026-10-10'], currentDate: today, consent: 'granted' }],
+    ['new_two_same_day', { orderDates: ['2026-10-10', '2026-10-10'], currentDate: today, consent: 'granted' }],
+    ['oneoff', { orderDates: ['2026-07-01'], currentDate: today, consent: 'granted' }],
+    ['dormant', { orderDates: ['2026-01-01', '2026-01-11'], currentDate: today, consent: 'granted' }],
+    ['dormant_vip', { orderDates: ['2026-01-01', '2026-01-11'], currentDate: today, consent: 'granted', isVipTier: true }],
+    ['vip_delay', { orderDates: ['2026-08-01', '2026-08-21', '2026-09-10'], currentDate: today, consent: 'granted', isVipTier: true }],
+    ['in_rhythm', { orderDates: ['2026-09-28', '2026-10-15'], currentDate: today, consent: 'granted' }],
+    ['delay', { orderDates: ['2026-08-20', '2026-09-09'], currentDate: today, consent: 'granted' }],
+  ];
+  const report = importPurchaseCsv(ENGLISH_FIXTURE, { today, requireConsentProof: true });
+  const pet = importPurchaseCsv(readFileSync(new URL('../playground/petshop-exemplo.csv', import.meta.url), 'utf8'), { today });
+  const hubspot = importHubSpotDataset(JSON.parse(readFileSync(new URL('../playground/hubspot-exemplo.json', import.meta.url), 'utf8')), { today });
+  return {
+    rules: Object.fromEntries(cases.map(([name, input]) => [name, evaluateDeterministicCrm(input).explanation])),
+    reasons: [...report.queue.actionable, ...report.queue.blocked, ...report.queue.silent, ...report.queue.dataIssues].map((i) => i.reason),
+    warnings: report.queue.warnings.map((w) => w.message),
+    errors: report.errors.map((e) => e.message),
+    markdown: renderQueueMarkdown(report),
+    html: renderQueueHtml(report),
+    csv: renderQueueCsv(report),
+    whatsapp: renderQueueWhatsApp(report),
+    petMarkdown: renderQueueMarkdown(pet),
+    petHtml: renderQueueHtml(pet),
+    broken: ['', 'name\nAna', 'customer_id,purchase_date\na,"2026-10-01', 'foo,bar\n1,2'].map((t) => importPurchaseCsv(t, { today }).errors.map((e) => e.message)),
+    hubspotWarnings: hubspot.queue.warnings.map((w) => w.message),
+    hubspotErrors: hubspot.errors.map((e) => e.message),
+    hubspotMarkdown: renderQueueMarkdown(hubspot),
+  };
+}
+
+test('Portuguese rule and report output stays byte-for-byte the same', () => {
+  const expected = JSON.parse(readFileSync(new URL('./fixtures/portuguese-output.json', import.meta.url), 'utf8'));
+  assert.deepEqual(portugueseDump(), expected);
+});
+
+test('every rule and notice code has a message in both language tables', () => {
+  const tables = RuleMessages.tables();
+  const sample = {
+    recencyDays: 12, medianIntervalDays: 10, ratio: 1.2, frequency: 2, ignoredContacts: 3, isVip: true,
+    date: '2026-10-01', column: 'cliente_id/customer_id', value: 'x', customerId: 'c-1', resolved: 'revoked',
+    dealId: 'd1', contactId: 'c1', count: 2, stages: 'closedwon', amount: '10', closedate: 'bad',
+  };
+  assert.deepEqual(Object.keys(tables.reasons.pt).sort(), Object.keys(tables.reasons.en).sort());
+  assert.deepEqual(Object.keys(tables.notices.pt).sort(), Object.keys(tables.notices.en).sort());
+  assert.deepEqual([...RuleMessages.REASON_CODES].sort(), Object.keys(tables.reasons.pt).sort());
+  assert.deepEqual([...RuleMessages.NOTICE_CODES].sort(), Object.keys(tables.notices.pt).sort());
+  for (const code of RuleMessages.REASON_CODES) {
+    for (const lang of ['pt', 'en']) {
+      const text = RuleMessages.reason(code, sample, lang);
+      assert.equal(typeof text, 'string');
+      assert.ok(text.length > 0, `${lang} reason ${code}`);
+    }
+  }
+  for (const code of RuleMessages.NOTICE_CODES) {
+    for (const lang of ['pt', 'en']) {
+      const text = RuleMessages.notice(code, sample, lang);
+      assert.equal(typeof text, 'string');
+      assert.ok(text.length > 0, `${lang} notice ${code}`);
+    }
+  }
+});
+
 test('the English report leaves no Portuguese in reasons, tasks or notices', () => {
-  const csv = [
-    'customer_id,name,consent,consent_proof_at,consent_proof_text,purchase_date,amount,ignored_contacts',
-    ...['2026-08-01', '2026-08-21', '2026-09-10'].map((d) => `vip,Vip,granted,2026-01-01,ok,${d},900,0`),
-    ...['2026-08-20', '2026-09-09'].map((d) => `late,Late,granted,2026-01-01,ok,${d},1,0`),
-    ...['2026-09-28', '2026-10-15'].map((d) => `ontime,Ontime,granted,2026-01-01,ok,${d},10,0`),
-    ...['2026-01-01', '2026-01-11'].map((d) => `dormant,Dormant,granted,2026-01-01,ok,${d},10,0`),
-    ...['2026-09-01', '2026-10-01'].map((d) => `ignored,Ignored,granted,2026-01-01,ok,${d},10,3`),
-    'new,New,granted,2026-01-01,ok,2026-10-10,10,0',
-    'single,Single,granted,2026-01-01,ok,2026-07-01,10,0',
-    'single,Single,granted,2026-01-01,ok,2026-07-01,10,0',
-    'noproof,Noproof,granted,,,2026-10-01,10,0',
-    'out,Out,opt_out,,,2026-10-01,10,0',
-    'mixed,Mixed,granted,2026-01-01,ok,2026-09-01,10,0',
-    'mixed,Mixed,opt_out,2026-01-01,ok,2026-10-01,10,0',
-    'odd,Odd,perhaps,bad-date,ok,2026-10-01,,0',
-    ',Nobody,granted,,,2026-10-01,10,0',
-    'baddate,Baddate,granted,,,31/31/2026,10,0',
-    'badamount,Badamount,granted,,,2026-10-01,abc,0',
-    'badcount,Badcount,granted,,,2026-10-01,10,x',
-  ].join('\n');
-  const report = importPurchaseCsv(csv, { today: new Date(Date.UTC(2026, 9, 19)), requireConsentProof: true });
-  const english = toEnglish(report);
+  const report = importPurchaseCsv(ENGLISH_FIXTURE, { today: new Date(Date.UTC(2026, 9, 19)), requireConsentProof: true });
+  const english = localizeReport(report, 'en');
   const groups = ['actionable', 'blocked', 'silent', 'dataIssues'];
   const items = groups.flatMap((g) => english.queue[g]);
   assert.deepEqual(groups.map((g) => english.queue[g].length), groups.map((g) => report.queue[g].length));
@@ -235,8 +312,11 @@ test('the English report leaves no Portuguese in reasons, tasks or notices', () 
   const original = new Set([...report.queue.warnings, ...report.errors].map((n) => n.message));
   for (const n of notices) assert.equal(original.has(n.message), false, `not translated: ${n.message}`);
   for (const broken of ['', 'name\nAna', 'customer_id,purchase_date\na,"2026-10-01']) {
-    const bad = importPurchaseCsv(broken, { today: new Date(Date.UTC(2026, 9, 19)) });
-    for (const e of bad.errors) assert.notEqual(englishNotice(e.message), e.message, e.message);
+    const bad = localizeReport(importPurchaseCsv(broken, { today: new Date(Date.UTC(2026, 9, 19)) }), 'en');
+    for (const e of bad.errors) {
+      assert.ok(e.code, e.message);
+      assert.notEqual(e.message, RuleMessages.notice(e.code, e.params, 'pt'), e.message);
+    }
   }
   const text = [
     ...items.map((i) => `${i.reason} ${i.task?.Subject ?? ''}`), ...notices.map((n) => n.message),
