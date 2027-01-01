@@ -166,6 +166,13 @@ async function generateWithModelFallback(
   throw formattedError;
 }
 
+function countAiCall(req: Request, res: Response) {
+  const sessionId = (req as any).sessionId || getRequestSessionId(req);
+  globalSessionRateLimiter.recordAiCall(sessionId);
+  const { check } = globalSessionRateLimiter.peek(sessionId);
+  res.setHeader('X-RateLimit-AiRemaining', String(check.budget.aiCallsRemaining));
+}
+
 // Endpoint: Gina responde (Structured CRM Agent Response)
 app.post('/api/train/gina-response', async (req: Request, res: Response) => {
   try {
@@ -247,6 +254,7 @@ app.post('/api/train/gina-response', async (req: Request, res: Response) => {
           },
         })
       );
+      countAiCall(req, res);
       parsed = JSON.parse(response.text || '{}');
     } catch (modelErr: any) {
       console.warn('[Gina Response] Falha nas chamadas ao modelo:', modelErr?.message);
@@ -267,8 +275,6 @@ app.post('/api/train/gina-response', async (req: Request, res: Response) => {
     if (parsed?.wittyRemark) {
       parsed.wittyRemark = sanitizeOutboundMessage(parsed.wittyRemark).sanitizedText;
     }
-    const sessionId = (req as any).sessionId || getRequestSessionId(req);
-    globalSessionRateLimiter.recordAiCall(sessionId);
 
     return res.json(parsed);
   } catch (error: any) {
@@ -376,6 +382,7 @@ app.post('/api/train/evaluate-practice', async (req: Request, res: Response) => 
       })
     );
 
+    countAiCall(req, res);
     const parsed = JSON.parse(response.text || '{}');
 
     // Validação estrita de limites e soma no código (nunca confiar em total inventado)
@@ -635,6 +642,7 @@ Analise a situação como Gina. Decida a ação recomendada, justifique com rigo
       })
     );
 
+    countAiCall(req, res);
     const parsed = JSON.parse(response.text || '{}');
 
     // Validação de segurança no backend: garantir que nenhuma chave ou segredo vazou
@@ -648,8 +656,6 @@ Analise a situação como Gina. Decida a ação recomendada, justifique com rigo
 
     // Sucesso: reseta contador de falhas consecutivas
     consecutiveFailuresCount = 0;
-    const sessionId = (req as any).sessionId || getRequestSessionId(req);
-    globalSessionRateLimiter.recordAiCall(sessionId);
 
     if (parsed?.wittyRemark) {
       parsed.wittyRemark = sanitizeOutboundMessage(parsed.wittyRemark).sanitizedText;
