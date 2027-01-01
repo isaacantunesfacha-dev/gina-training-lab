@@ -24,7 +24,7 @@ const FORBIDDEN = [
 ];
 
 // Únicos arquivos que não são código: a imagem de prévia e as poses oficiais da Gina.
-const ALLOWED_ASSETS = ['fonts/GinaPixel.ttf', 'fonts/MozillaText.ttf', 'gina/gina-approved.svg', 'gina/gina-blocked.svg', 'gina/gina-closed.svg', 'gina/gina-review.svg', 'gina/gina-waiting.svg', 'gina/gina.svg', 'og-gina-en.jpg', 'og-gina.jpg'];
+const ALLOWED_ASSETS = ['fonts/GinaPixel.woff2', 'fonts/MozillaText.woff2', 'fonts/OFL.txt', 'gina/gina-approved.svg', 'gina/gina-blocked.svg', 'gina/gina-closed.svg', 'gina/gina-review.svg', 'gina/gina-waiting.svg', 'gina/gina.svg', 'og-gina-en.jpg', 'og-gina.jpg'];
 
 async function listFiles(dir) {
   const out = [];

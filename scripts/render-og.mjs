@@ -41,7 +41,7 @@ const ginaB64 = readFileSync(source).toString('base64');
 
 for (const [lang, c] of Object.entries(COPY)) {
   const html = `<!doctype html><meta charset="utf-8"><style>
-@font-face{font-family:"Mozilla Text";src:url(${fonts}MozillaText.ttf);font-weight:200 700}
+@font-face{font-family:"Mozilla Text";src:url(${fonts}MozillaText.woff2);font-weight:200 700}
 html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0E4334;font-family:"Mozilla Text",sans-serif}
 .glow{position:absolute;left:690px;top:60px;width:540px;height:540px;border-radius:50%;background:#89BE3D;opacity:.18}
 .gina{position:absolute;left:740px;top:70px;height:520px}
