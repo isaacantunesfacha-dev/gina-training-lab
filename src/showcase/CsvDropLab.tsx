@@ -12,11 +12,11 @@ import {
 } from 'lucide-react';
 import {
   importPurchaseCsv,
+  localizeReport,
   renderQueueHtml,
   renderQueueWhatsApp,
   type QueueItem,
 } from '../integrations/csv/purchaseCsv';
-import { toEnglish } from '../integrations/queue/english';
 import type { Lang } from '../welcome/analyzeSignup';
 
 interface CsvSample {
@@ -196,7 +196,7 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
     return { result: parsed, elapsedMs: elapsed };
   }, [csvText, referenceDate, requireProof]);
 
-  const { queue } = lang === 'en' ? toEnglish(result) : result;
+  const { queue } = localizeReport(result, lang);
   const sparedCount = queue.silent.length + queue.blocked.length;
 
   const loadSample = (sample: CsvSample) => {

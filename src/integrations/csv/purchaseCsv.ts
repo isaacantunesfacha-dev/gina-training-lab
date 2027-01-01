@@ -18,6 +18,7 @@
 import { buildGinaCustomers } from '../salesforce/toGina';
 import type { SalesforceContact, SalesforceOrder } from '../salesforce/types';
 import { normalizeTextKey as normalizeHeader, parseAmount, parseDateLike, parseFlexibleDate } from '../shared/parsing';
+import { RuleMessages } from '../../utils/ruleMessages';
 import {
   buildReviewQueue,
   renderQueueCsv,
@@ -30,7 +31,7 @@ import {
 } from '../queue/reviewQueue';
 
 export type { QueueItem, QueueWarning, ReviewQueue } from '../queue/reviewQueue';
-export { buildReviewQueue, renderQueueCsv, renderQueueHtml, renderQueueMarkdown, renderQueueWhatsApp } from '../queue/reviewQueue';
+export { buildReviewQueue, localizeReport, renderQueueCsv, renderQueueHtml, renderQueueMarkdown, renderQueueWhatsApp } from '../queue/reviewQueue';
 
 export { normalizeHeader, parseAmount, parseFlexibleDate };
 
@@ -205,9 +206,9 @@ function parseCsv(text: string): ParsedRows {
   if (cells.some((cell) => cell.length > 0)) rows.push({ line: rowLine, cells });
 
   const errors: CsvError[] = [];
-  if (inQuotes) errors.push({ line: rowLine, message: 'Aspas não fechadas no fim do arquivo.' });
+  if (inQuotes) errors.push(RuleMessages.noticeEntry(rowLine, 'csv_unclosed_quote'));
   if (rows.length === 0) {
-    return { headers: [], rows: [], errors: [...errors, { line: 1, message: 'Arquivo CSV vazio.' }] };
+    return { headers: [], rows: [], errors: [...errors, RuleMessages.noticeEntry(1, 'csv_empty')] };
   }
   return { headers: rows[0].cells, rows: rows.slice(1), errors };
 }
@@ -221,10 +222,9 @@ function resolveHeaders(headers: string[], errors: CsvError[]): Record<string, n
   }
   for (const required of REQUIRED_FIELDS) {
     if (index[required] === undefined) {
-      errors.push({
-        line: 1,
-        message: `Coluna obrigatória ausente: "${required === 'customerId' ? 'cliente_id/customer_id' : 'data_compra/purchase_date'}".`,
-      });
+      errors.push(RuleMessages.noticeEntry(1, 'csv_missing_column', {
+        column: required === 'customerId' ? 'cliente_id/customer_id' : 'data_compra/purchase_date',
+      }));
     }
   }
   return index;
@@ -260,39 +260,39 @@ function parseRows(parsed: ParsedRows, errors: CsvError[], warnings: CsvWarning[
     const customerId = cellAt(row, index, 'customerId').trim();
     const rawDate = cellAt(row, index, 'purchaseDate').trim();
     if (!customerId) {
-      errors.push({ line: row.line, message: 'Linha sem cliente_id/customer_id.' });
+      errors.push(RuleMessages.noticeEntry(row.line, 'csv_missing_customer_id'));
       continue;
     }
     const date = parseFlexibleDate(rawDate);
     if (!date) {
-      errors.push({ line: row.line, message: `Data de compra inválida: "${rawDate}". Use AAAA-MM-DD ou DD/MM/AAAA.` });
+      errors.push(RuleMessages.noticeEntry(row.line, 'csv_invalid_date', { date: rawDate }));
       continue;
     }
     const rawAmount = cellAt(row, index, 'amount');
     const amount = parseAmount(rawAmount);
     if (amount === null) {
-      errors.push({ line: row.line, message: `Valor inválido: "${rawAmount}".` });
+      errors.push(RuleMessages.noticeEntry(row.line, 'csv_invalid_amount', { amount: rawAmount }));
       continue;
     }
     if (!rawAmount.trim()) {
-      warnings.push({ line: row.line, message: 'Valor em branco tratado como 0.' });
+      warnings.push(RuleMessages.noticeEntry(row.line, 'csv_blank_amount'));
     }
     const consentValue = cellAt(row, index, 'consent');
     const { consent, known } = normalizeConsent(consentValue);
     if (!known && consentValue.trim()) {
-      warnings.push({ line: row.line, message: `Consentimento "${consentValue}" não reconhecido; tratado como ausente (fail-closed).` });
+      warnings.push(RuleMessages.noticeEntry(row.line, 'csv_unknown_consent', { value: consentValue }));
     }
     const proofAtRaw = cellAt(row, index, 'proofAt').trim();
     const proofAt = proofAtRaw ? parseDateLike(proofAtRaw) : null;
     if (proofAtRaw && !proofAt) {
-      warnings.push({ line: row.line, message: `Data de prova de consentimento inválida: "${proofAtRaw}".` });
+      warnings.push(RuleMessages.noticeEntry(row.line, 'csv_invalid_consent_date', { date: proofAtRaw }));
     }
     const proofText = cellAt(row, index, 'proofText').trim();
     const proofChannel = cellAt(row, index, 'proofChannel').trim();
     const ignoredRaw = cellAt(row, index, 'ignored').trim();
     const ignored = ignoredRaw ? Number.parseInt(ignoredRaw, 10) : 0;
     if (ignoredRaw && (!Number.isFinite(ignored) || ignored < 0)) {
-      errors.push({ line: row.line, message: `contatos_ignorados inválido: "${ignoredRaw}".` });
+      errors.push(RuleMessages.noticeEntry(row.line, 'csv_invalid_ignored', { value: ignoredRaw }));
       continue;
     }
     const purchase: PurchaseRow = {
@@ -311,7 +311,7 @@ function parseRows(parsed: ParsedRows, errors: CsvError[], warnings: CsvWarning[
     };
     const duplicateKey = [purchase.customerId, purchase.date, purchase.amount, purchase.notes].join('|');
     if (seen.has(duplicateKey)) {
-      warnings.push({ line: row.line, message: 'Linha idêntica duplicada removida.' });
+      warnings.push(RuleMessages.noticeEntry(row.line, 'csv_duplicate_row'));
       continue;
     }
     seen.add(duplicateKey);
@@ -353,10 +353,10 @@ function aggregate(rows: PurchaseRow[], warnings: CsvWarning[]): CustomerAggrega
   for (const customer of customers) {
     if (customer.consents.size > 1) {
       const resolved = mostRestrictiveConsent(customer.consents);
-      warnings.push({
-        line: null,
-        message: `Consentimentos conflitantes para ${customer.customerId}; prevaleceu o mais restritivo (${resolved}).`,
-      });
+      warnings.push(RuleMessages.noticeEntry(null, 'csv_conflicting_consent', {
+        customerId: customer.customerId,
+        resolved,
+      }));
     }
   }
   return customers;
@@ -376,10 +376,7 @@ function enforceConsentProof(
     if (mostRestrictiveConsent(customer.consents) !== 'granted') continue;
     if (customer.proofAt && customer.proofText) continue;
     customer.consents.add('missing');
-    warnings.push({
-      line: null,
-      message: `Consentimento sem prova completa (data + texto) para ${customer.customerId}; tratado como ausente (--require-proof).`,
-    });
+    warnings.push(RuleMessages.noticeEntry(null, 'csv_missing_proof', { customerId: customer.customerId }));
   }
 }
 

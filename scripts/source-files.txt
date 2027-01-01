@@ -60,6 +60,7 @@ scripts/clean-architecture.test.mjs
 scripts/crm-consent.test.mjs
 scripts/crm-csv-queue.mjs
 scripts/crm-csv-queue.test.mjs
+scripts/fixtures/portuguese-output.json
 scripts/gina-prompts.test.mjs
 scripts/host-guard.test.mjs
 scripts/hubspot-adapter.test.mjs
@@ -115,7 +116,6 @@ src/index.css
 src/integrations/csv/purchaseCsv.ts
 src/integrations/hubspot/client.ts
 src/integrations/hubspot/toGina.ts
-src/integrations/queue/english.ts
 src/integrations/queue/reviewQueue.ts
 src/integrations/salesforce/client.ts
 src/integrations/salesforce/demoData.ts
@@ -141,6 +141,7 @@ src/types/crm.ts
 src/utils/challengeRunner.ts
 src/utils/contextEngineering.ts
 src/utils/crmMath.ts
+src/utils/ruleMessages.ts
 src/utils/ginaPrompts.ts
 src/utils/hostGuard.ts
 src/utils/sessionRateLimiter.ts

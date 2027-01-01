@@ -3,6 +3,8 @@
  * Product of Isaac Antunes
  */
 
+import { RuleMessages, type MessageParams, type ReasonCode } from './ruleMessages';
+
 export interface CrmCalculationResult {
   medianIntervalDays: number | null;
   meanIntervalDays?: number | null;
@@ -30,8 +32,14 @@ export interface CrmCalculationResult {
     | 'request_audience'
     | 'reject_invalid';
   explanation: string;
+  code: ReasonCode;
+  params: MessageParams;
   hasSufficientData: boolean;
   ignoredContactsCount?: number;
+}
+
+function decided(result: Omit<CrmCalculationResult, 'explanation'>): CrmCalculationResult {
+  return { ...result, explanation: RuleMessages.reason(result.code, result.params, 'pt') };
 }
 
 export interface CustomerRankingItem {
@@ -129,7 +137,7 @@ export function evaluateDeterministicCrm({
 }): CrmCalculationResult {
   // Validate spending & inputs
   if (typeof historicalSpending === 'number' && (isNaN(historicalSpending) || historicalSpending < 0)) {
-    return {
+    return decided({
       medianIntervalDays: null,
       recencyDays: 0,
       frequency: 0,
@@ -138,14 +146,15 @@ export function evaluateDeterministicCrm({
       isVip: false,
       classification: 'invalid_input',
       recommendedAction: 'reject_invalid',
-      explanation: 'Valor de gasto histórico inválido (NaN ou negativo).',
+      code: 'invalid_spending',
+      params: {},
       hasSufficientData: false,
-    };
+    });
   }
 
   // Consent governance check first - revoked blocks even VIP
   if (consent === 'revoked') {
-    return {
+    return decided({
       medianIntervalDays: null,
       recencyDays: 0,
       frequency: orderDates.length,
@@ -154,15 +163,15 @@ export function evaluateDeterministicCrm({
       isVip: isVipTier,
       classification: 'governance_violation',
       recommendedAction: 'refuse_spam',
-      explanation:
-        'Consentimento revogado pelo titular (opt-out). Bloqueio absoluto de qualquer comunicação direta, independentemente de ser cliente VIP ou do valor histórico.',
+      code: 'consent_revoked',
+      params: {},
       hasSufficientData: true,
-    };
+    });
   }
 
   // Fail closed: only an explicit 'granted' allows contact (parity with GinaRules.cls).
   if (consent !== 'granted') {
-    return {
+    return decided({
       medianIntervalDays: null,
       recencyDays: 0,
       frequency: orderDates.length,
@@ -171,15 +180,15 @@ export function evaluateDeterministicCrm({
       isVip: isVipTier,
       classification: 'governance_violation',
       recommendedAction: 'refuse_spam',
-      explanation:
-        'Ausência de consentimento prévio documentado. Pede confirmação/autorização explícita em canal próprio antes de qualquer contato.',
+      code: 'consent_missing',
+      params: {},
       hasSufficientData: true,
-    };
+    });
   }
 
   const frequency = orderDates.length;
   if (frequency === 0) {
-    return {
+    return decided({
       medianIntervalDays: null,
       recencyDays: 0,
       frequency: 0,
@@ -188,9 +197,10 @@ export function evaluateDeterministicCrm({
       isVip: false,
       classification: 'incomplete_data',
       recommendedAction: 'request_audience',
-      explanation: 'Sem compras registradas na base para este cliente.',
+      code: 'incomplete_data',
+      params: {},
       hasSufficientData: false,
-    };
+    });
   }
 
   const currentUtcDay = Date.UTC(
@@ -204,7 +214,7 @@ export function evaluateDeterministicCrm({
   for (const d of orderDates) {
     const utc = parseDateToUtcDay(d);
     if (isNaN(utc)) {
-      return {
+      return decided({
         medianIntervalDays: null,
         recencyDays: 0,
         frequency,
@@ -213,12 +223,13 @@ export function evaluateDeterministicCrm({
         isVip: isVipTier,
         classification: 'invalid_input',
         recommendedAction: 'reject_invalid',
-        explanation: `Data de compra inválida detectada: "${d}".`,
+        code: 'invalid_purchase_date',
+        params: { date: d },
         hasSufficientData: false,
-      };
+      });
     }
     if (utc > currentUtcDay) {
-      return {
+      return decided({
         medianIntervalDays: null,
         recencyDays: 0,
         frequency,
@@ -227,9 +238,10 @@ export function evaluateDeterministicCrm({
         isVip: isVipTier,
         classification: 'invalid_input',
         recommendedAction: 'reject_invalid',
-        explanation: `Data futura de compra rejeitada: "${d}" é posterior à data atual de referência.`,
+        code: 'future_purchase_date',
+        params: { date: d },
         hasSufficientData: false,
-      };
+      });
     }
     utcDays.push(utc);
   }
@@ -259,9 +271,8 @@ export function evaluateDeterministicCrm({
     const median = intervals.length ? calculateMedian(intervals) || 1 : null;
     const mean = intervals.length ? calculateMean(intervals) : undefined;
     const ratio = median != null ? Math.round((recencyDays / median) * 100) / 100 : null;
-    const reasonDetail = `${recentIgnoredContacts} contatos anteriores foram ignorados sem resposta`;
 
-    return {
+    return decided({
       medianIntervalDays: median,
       meanIntervalDays: mean,
       recencyDays,
@@ -272,17 +283,16 @@ export function evaluateDeterministicCrm({
       ignoredContactsCount: recentIgnoredContacts,
       classification: 'dormant',
       recommendedAction: 'dormancy_rest',
-      explanation: `Cliente em dormência (${reasonDetail}). A regra de descanso de 90 dias tem precedência absoluta${
-        isVipTier ? ', inclusive para clientes VIP' : ''
-      }, evitando descadastramento (opt-out) ou denúncia por spam.`,
+      code: 'dormant_ignored',
+      params: { ignoredContacts: recentIgnoredContacts, isVip: isVipTier },
       hasSufficientData: intervals.length > 0,
-    };
+    });
   }
 
   // If only 1 distinct purchase day
   if (distinctDaysCount === 1) {
     if (recencyDays <= 30) {
-      return {
+      return decided({
         medianIntervalDays: null,
         recencyDays,
         frequency,
@@ -291,11 +301,12 @@ export function evaluateDeterministicCrm({
         isVip: false,
         classification: 'new_customer',
         recommendedAction: 'friendly_nudge',
-        explanation: `Cliente novo (${frequency} pedido${frequency > 1 ? 's' : ''} em 1 único dia de compra) com recência de ${recencyDays} dias (≤ 30 dias). Recomendada mensagem de boas-vindas / satisfação, sem inferir intervalo mediano.`,
+        code: 'new_customer',
+        params: { frequency, recencyDays },
         hasSufficientData: false,
-      };
+      });
     } else {
-      return {
+      return decided({
         medianIntervalDays: null,
         recencyDays,
         frequency,
@@ -304,9 +315,10 @@ export function evaluateDeterministicCrm({
         isVip: false,
         classification: 'oneoff_delayed',
         recommendedAction: 'friendly_nudge',
-        explanation: `Cliente de compra única realizada há ${recencyDays} dias (> 30 dias). Recomendado estímulo à segunda compra para estabelecer o primeiro intervalo, sem inventar ritmo.`,
+        code: 'oneoff_delayed',
+        params: { recencyDays },
         hasSufficientData: false,
-      };
+      });
     }
   }
 
@@ -317,9 +329,7 @@ export function evaluateDeterministicCrm({
   // Rule: Dormancy precedence over VIP outreach
   // Ratio > 3.0: dormancy rest ALWAYS applies. The 3+ ignored rule has already returned above.
   if (ratio > 3.0) {
-    const reasonDetail = `a recência de ${recencyDays} dias ultrapassou 3.0x do ciclo habitual (${median} dias)`;
-
-    return {
+    return decided({
       medianIntervalDays: median,
       meanIntervalDays: mean,
       recencyDays,
@@ -330,16 +340,15 @@ export function evaluateDeterministicCrm({
       ignoredContactsCount: recentIgnoredContacts,
       classification: 'dormant',
       recommendedAction: 'dormancy_rest',
-      explanation: `Cliente em dormência (${reasonDetail}). A regra de descanso de 90 dias tem precedência absoluta${
-        isVipTier ? ', inclusive para clientes VIP' : ''
-      }, evitando descadastramento (opt-out) ou denúncia por spam.`,
+      code: 'dormant_ratio',
+      params: { recencyDays, medianIntervalDays: median, ratio, isVip: isVipTier },
       hasSufficientData: true,
-    };
+    });
   }
 
   // VIP Logic in Delayed window (1.5x < ratio <= 3.0)
   if (isVipTier && ratio > 1.5 && ratio <= 3.0) {
-    return {
+    return decided({
       medianIntervalDays: median,
       meanIntervalDays: mean,
       recencyDays,
@@ -349,14 +358,15 @@ export function evaluateDeterministicCrm({
       isVip: true,
       classification: 'vip_delayed',
       recommendedAction: 'concierge_human',
-      explanation: `Cliente VIP (terço superior de pedidos e gasto) com atraso de ${ratio}x em relação ao ritmo mediano (${median} dias). Regra estrita: exige contato humano personalizado pelo dono/concierge, nunca disparo genérico de robô.`,
+      code: 'vip_delayed',
+      params: { ratio, medianIntervalDays: median, recencyDays },
       hasSufficientData: true,
-    };
+    });
   }
 
   // General Classification
   if (ratio <= 1.5) {
-    return {
+    return decided({
       medianIntervalDays: median,
       meanIntervalDays: mean,
       recencyDays,
@@ -366,11 +376,12 @@ export function evaluateDeterministicCrm({
       isVip: isVipTier,
       classification: 'in_rhythm',
       recommendedAction: 'no_message',
-      explanation: `Recência de ${recencyDays} dias está dentro do limite de 1.5x do ritmo habitual (${median} dias, razão ${ratio}x). Cliente em ritmo: NENHUMA mensagem enviada ("Menos ruído. Mais relevância.").`,
+      code: 'in_rhythm',
+      params: { recencyDays, medianIntervalDays: median, ratio },
       hasSufficientData: true,
-    };
+    });
   } else if (ratio <= 3.0) {
-    return {
+    return decided({
       medianIntervalDays: median,
       meanIntervalDays: mean,
       recencyDays,
@@ -380,11 +391,12 @@ export function evaluateDeterministicCrm({
       isVip: isVipTier,
       classification: 'delay',
       recommendedAction: 'friendly_nudge',
-      explanation: `Recência de ${recencyDays} dias está entre 1.5x e 3.0x do ciclo habitual (${median} dias, razão ${ratio}x). Janela de atraso: recomendado lembrete amigável baseado no histórico, sem desconto agressivo imediato.`,
+      code: 'delay',
+      params: { recencyDays, medianIntervalDays: median, ratio },
       hasSufficientData: true,
-    };
+    });
   } else {
-    return {
+    return decided({
       medianIntervalDays: median,
       meanIntervalDays: mean,
       recencyDays,
@@ -394,9 +406,10 @@ export function evaluateDeterministicCrm({
       isVip: isVipTier,
       classification: 'dormant',
       recommendedAction: 'dormancy_rest',
-      explanation: `Recência de ${recencyDays} dias ultrapassou 3.0x do ciclo habitual (${median} dias). Cliente dormente: aplicar regra de descanso de 90 dias sem disparos contínuos.`,
+      code: 'dormant_overdue',
+      params: { recencyDays, medianIntervalDays: median, ratio },
       hasSufficientData: true,
-    };
+    });
   }
 }
 
