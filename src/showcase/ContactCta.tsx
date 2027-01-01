@@ -6,13 +6,13 @@ import { PROJECT_URL } from './contact';
 const TEXT = {
   pt: {
     offer: 'Sugira um caso de teste, sem dados pessoais',
-    alt: 'Gina fazendo joinha',
+    alt: 'Gina sorrindo de olhos fechados',
     title: 'Que cenário de CRM a Gina deveria testar?',
     body: 'As sugestões no GitHub são públicas. Descreva o cenário sem incluir nomes, contatos ou outros dados pessoais.',
   },
   en: {
     offer: 'Suggest a test case, without personal data',
-    alt: 'Gina giving a thumbs-up',
+    alt: 'Gina smiling with her eyes closed',
     title: 'What CRM scenario should Gina test?',
     body: 'GitHub issues are public. Describe the scenario without names, contact details, or other personal data.',
   },
@@ -30,7 +30,7 @@ export const ContactCta: React.FC<{ lang: Lang }> = ({ lang }) => {
         src="/gina/gina-approved.svg"
         alt={t.alt}
         width={320}
-        height={356}
+        height={400}
         loading="lazy"
         className="w-20 md:w-28 h-auto shrink-0 self-center lg:self-auto"
       />

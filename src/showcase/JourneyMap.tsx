@@ -45,7 +45,7 @@ const TEXT = {
       ['Fila local sem CRM caro', 'Solte sua planilha CSV no navegador (0 KB na rede) e saia com a fila priorizada do dono.'],
       ['Ritmo de recompra', 'Mediana por cliente: em dia (silêncio), janela exata (1.5x–3.0x), VIP pessoal ou descanso de 90 dias.'],
     ],
-    alt: 'Gina, a mascote verde-limão do método, acenando',
+    alt: 'Gina, a mascote verde do método, sentada com o queixo apoiado na mão',
     eyebrow: 'Gina Intell · CRM Determinístico & Governança',
     title: 'O agente de CRM que sabe quando ficar quieto.',
     intro:
@@ -82,7 +82,7 @@ const TEXT = {
       ['Zero-upload CSV queue', 'Drop a purchase CSV in your browser (0 KB sent over the network) and get a prioritized owner queue.'],
       ['Repeat-purchase rhythm', 'Per-customer median cadence: on track (silence), exact window (1.5x–3.0x), personal VIP or 90-day rest.'],
     ],
-    alt: "Gina, the method's lime-green mascot, waving",
+    alt: "Gina, the method's green mascot, sitting with her chin on her hand",
     eyebrow: 'Gina Intell · Deterministic CRM & Governance',
     title: 'The CRM agent that knows when to stay quiet.',
     intro:
@@ -114,7 +114,7 @@ export const JourneyMap: React.FC<{ lang: Lang; onOpenDemo: (tab: DemoTab) => vo
           src="/gina/gina.svg"
           alt={t.alt}
           width={320}
-          height={360}
+          height={400}
           fetchPriority="high"
           className="w-24 md:w-36 h-auto shrink-0 self-center md:self-auto drop-shadow-[0_12px_24px_rgba(6,31,22,0.35)]"
         />
