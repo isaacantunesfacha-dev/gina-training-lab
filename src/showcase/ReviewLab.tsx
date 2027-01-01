@@ -65,41 +65,41 @@ export function ReviewLab({ lang }: { lang: Lang }) {
   }
 
   return (
-    <section aria-labelledby="review-title" className="max-w-[1360px] mx-auto px-4 md:px-8 pt-6 md:pt-8 text-[#061f16]">
-      <div className="rounded-[24px] overflow-hidden bg-[#14502a] grid lg:grid-cols-[.9fr_1.1fr] shadow-sm">
+    <section aria-labelledby="review-title" className="max-w-[1360px] mx-auto px-4 md:px-8 pt-6 md:pt-8 text-[#0E4334]">
+      <div className="rounded-[24px] overflow-hidden bg-[#0E4334] grid lg:grid-cols-[.9fr_1.1fr] shadow-sm">
         <div className="text-white p-5 md:p-9">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="font-bold text-sm text-[#c3eea5]">{t.edition}</p>
-              <h1 id="review-title" className="font-['Bagel_Fat_One'] text-3xl md:text-5xl mt-2">{t.title}</h1>
+              <h1 id="review-title" className="font-display text-3xl md:text-5xl mt-2">{t.title}</h1>
             </div>
-            <img src="/gina-organize.png" alt="" className="w-16 md:w-28 h-16 md:h-24 object-contain" />
+            <img src="/gina/gina-review.svg" alt="" className="w-16 md:w-28 h-16 md:h-24 object-contain" />
           </div>
-          <p className="mt-4 leading-relaxed text-[#e4f5d6]">{t.intro}</p>
+          <p className="mt-4 leading-relaxed text-[#E6F3D2]">{t.intro}</p>
           <select aria-label={lang === 'pt' ? 'Escolha um teste' : 'Choose a test'} value={selected} onChange={e => select(e.target.value as Scenario)}
-            className="my-4 w-full bg-[#e4f5d6] text-[#103c21] rounded-lg p-3 font-semibold sm:hidden">
+            className="my-4 w-full bg-[#E6F3D2] text-[#0E4334] rounded-lg p-3 font-semibold sm:hidden">
             {cases.map((key, index) => <option key={key} value={key}>{index + 1}. {t.cases[key][0]}</option>)}
           </select>
           <div className="my-5 space-y-2 hidden sm:block">
             {cases.map((key, index) => {
               const done = runs[key];
               return <button key={key} type="button" aria-pressed={key === selected} onClick={() => select(key)}
-                className={`flex w-full text-left items-center gap-3 rounded-xl px-4 py-3 cursor-pointer font-semibold ${key === selected ? 'bg-[#e4f5d6] text-[#103c21]' : 'border border-white/30 hover:bg-white/10'}`}>
+                className={`flex w-full text-left items-center gap-3 rounded-xl px-4 py-3 cursor-pointer font-semibold ${key === selected ? 'bg-[#E6F3D2] text-[#0E4334]' : 'border border-white/30 hover:bg-white/10'}`}>
                 <span className="font-mono text-sm">0{index + 1}</span>{t.cases[key][0]}
                 {done && <span className="ml-auto">{done.passed ? <CheckCircle2 aria-label={t.ok} /> : <XCircle aria-label={t.fail} />}</span>}
               </button>;
             })}
           </div>
-          <p className="text-sm text-[#e4f5d6]">{cases.filter(key => runs[key]).length} / {cases.length} {t.progress}</p>
+          <p className="text-sm text-[#E6F3D2]">{cases.filter(key => runs[key]).length} / {cases.length} {t.progress}</p>
         </div>
         <div className="bg-white p-5 md:p-10 flex flex-col gap-4 md:gap-5">
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight">{title}</h2>
           <p className="md:text-lg leading-relaxed">{input}</p>
-          <div className="border-l-4 border-[#7FC453] pl-4"><h3 className="text-sm font-bold text-[#1E6B2E]">{t.expected}</h3>{expected}</div>
+          <div className="border-l-4 border-[#89BE3D] pl-4"><h3 className="text-sm font-bold text-[#176544]">{t.expected}</h3>{expected}</div>
           <div aria-live="polite" aria-atomic="true" className="empty:hidden">
             {result === null && <p role="alert">{t.error}</p>}
             {result && <div className="showcase-panel-enter bg-[#f1f7eb] rounded-2xl p-4 space-y-2">
-              <div className="flex justify-between gap-2 font-bold">{t.result}<span className={result.passed ? 'text-[#1E6B2E]' : 'text-red-800'}>{result.passed ? t.ok : t.fail}</span></div>
+              <div className="flex justify-between gap-2 font-bold">{t.result}<span className={result.passed ? 'text-[#176544]' : 'text-red-800'}>{result.passed ? t.ok : t.fail}</span></div>
               <p>{Object.hasOwn(t.action, result.decision) ? t.action[result.decision as keyof typeof t.action] : result.decision}</p>
               <p className="text-sm">{t.requests} · {result.requests}</p>
               {result.previousTasks === null ? (
@@ -121,15 +121,15 @@ export function ReviewLab({ lang }: { lang: Lang }) {
             </div>}
           </div>
           <div className="flex gap-3 flex-wrap mt-auto">
-            <button type="button" onClick={run} className="inline-flex items-center gap-2 rounded-full bg-[#1E6B2E] hover:bg-[#14502a] cursor-pointer text-white px-6 py-3 font-bold">
+            <button type="button" onClick={run} className="inline-flex items-center gap-2 rounded-full bg-[#176544] hover:bg-[#0E4334] cursor-pointer text-white px-6 py-3 font-bold">
               {result ? <RotateCcw size={18} /> : <Play size={18} />}{result ? t.again : t.run}
             </button>
-            {result && next && <button type="button" onClick={() => select(next)} className="font-bold text-[#14502a] underline underline-offset-4 cursor-pointer px-2 py-3">{t.next}</button>}
+            {result && next && <button type="button" onClick={() => select(next)} className="font-bold text-[#0E4334] underline underline-offset-4 cursor-pointer px-2 py-3">{t.next}</button>}
           </div>
           <p className="text-sm text-[#425a47]">{t.note}</p>
         </div>
       </div>
-      <p className="text-sm mt-4 font-semibold text-[#14502a]">{t.later}</p>
+      <p className="text-sm mt-4 font-semibold text-[#0E4334]">{t.later}</p>
     </section>
   );
 }

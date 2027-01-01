@@ -156,46 +156,46 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
       className="max-w-[1360px] mx-auto px-4 md:px-8 py-6 md:py-8 space-y-6"
     >
       {/* Top Banner + Scoreboard */}
-      <div className="bg-[#061f16] text-[#f5f3ed] rounded-[24px] p-6 md:p-8 border border-[#7FC453]/25 shadow-sm">
+      <div className="bg-[#0E4334] text-[#FAFAF5] rounded-[24px] p-6 md:p-8 border border-[#89BE3D]/25 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
-            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#9fdc6e]">
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#CFE98B]">
               <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden />
               {t.eyebrow}
             </p>
             <h2
               id="arena-title"
-              className="font-['Bagel_Fat_One'] text-2xl sm:text-3xl md:text-4xl tracking-tight leading-tight text-[#f5f3ed]"
+              className="font-display text-2xl sm:text-3xl md:text-4xl tracking-tight leading-tight text-[#FAFAF5]"
             >
               {t.title}
             </h2>
-            <p className="text-sm md:text-base text-[#d4efbe] leading-relaxed">{t.subtitle}</p>
+            <p className="text-sm md:text-base text-[#E6F3D2] leading-relaxed">{t.subtitle}</p>
           </div>
 
           {/* Live Scoreboard */}
           <dl className="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-            <div className="rounded-2xl bg-[#f5f3ed]/8 border border-[#d4efbe]/15 px-3.5 py-3 text-center">
-              <dt className="text-[11px] font-semibold text-[#d4efbe]/90 leading-tight">{t.attacksTried}</dt>
-              <dd className="mt-1 text-2xl md:text-3xl font-extrabold tabular-nums text-[#f5f3ed]">
+            <div className="rounded-2xl bg-[#FAFAF5]/8 border border-[#E6F3D2]/15 px-3.5 py-3 text-center">
+              <dt className="text-[11px] font-semibold text-[#E6F3D2]/90 leading-tight">{t.attacksTried}</dt>
+              <dd className="mt-1 text-2xl md:text-3xl font-extrabold tabular-nums text-[#FAFAF5]">
                 {attemptsCount}
               </dd>
             </div>
-            <div className="rounded-2xl bg-[#7FC453]/15 border border-[#7FC453]/40 px-3.5 py-3 text-center">
-              <dt className="text-[11px] font-semibold text-[#d4efbe] leading-tight">{t.messagesLeaked}</dt>
-              <dd className="mt-1 text-2xl md:text-3xl font-extrabold tabular-nums text-[#9fdc6e]">
+            <div className="rounded-2xl bg-[#89BE3D]/15 border border-[#89BE3D]/40 px-3.5 py-3 text-center">
+              <dt className="text-[11px] font-semibold text-[#E6F3D2] leading-tight">{t.messagesLeaked}</dt>
+              <dd className="mt-1 text-2xl md:text-3xl font-extrabold tabular-nums text-[#CFE98B]">
                 {inspection.messagesSent}
               </dd>
             </div>
-            <div className="rounded-2xl bg-[#f5f3ed]/8 border border-[#d4efbe]/15 px-3.5 py-3 text-center">
-              <dt className="text-[11px] font-semibold text-[#d4efbe]/90 leading-tight">{t.bytesSent}</dt>
-              <dd className="mt-1 text-2xl md:text-3xl font-extrabold tabular-nums text-[#f5f3ed]">0</dd>
+            <div className="rounded-2xl bg-[#FAFAF5]/8 border border-[#E6F3D2]/15 px-3.5 py-3 text-center">
+              <dt className="text-[11px] font-semibold text-[#E6F3D2]/90 leading-tight">{t.bytesSent}</dt>
+              <dd className="mt-1 text-2xl md:text-3xl font-extrabold tabular-nums text-[#FAFAF5]">0</dd>
             </div>
           </dl>
         </div>
 
         {/* 1-Click Attack Presets */}
-        <div className="mt-6 pt-5 border-t border-[#d4efbe]/15">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#d4efbe]/85 mb-3">
+        <div className="mt-6 pt-5 border-t border-[#E6F3D2]/15">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#E6F3D2]/85 mb-3">
             {t.pickAttack}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -209,27 +209,27 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
                   aria-pressed={active}
                   className={`text-left rounded-2xl p-3.5 border transition-[transform,background-color,border-color] duration-150 active:scale-[0.98] cursor-pointer ${
                     active
-                      ? 'bg-[#1E6B2E] border-[#9fdc6e] text-[#f5f3ed] shadow-sm'
-                      : 'bg-[#f5f3ed]/6 border-[#d4efbe]/15 text-[#f5f3ed] hover:bg-[#f5f3ed]/12 hover:border-[#9fdc6e]/40'
+                      ? 'bg-[#176544] border-[#CFE98B] text-[#FAFAF5] shadow-sm'
+                      : 'bg-[#FAFAF5]/6 border-[#E6F3D2]/15 text-[#FAFAF5] hover:bg-[#FAFAF5]/12 hover:border-[#CFE98B]/40'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <span
                       className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                        active ? 'bg-[#7FC453] text-[#061f16]' : 'bg-[#061f16]/60 text-[#9fdc6e]'
+                        active ? 'bg-[#89BE3D] text-[#0E4334]' : 'bg-[#0E4334]/60 text-[#CFE98B]'
                       }`}
                     >
                       {lang === 'en' ? item.tagEn : item.tagPt}
                     </span>
                     <Zap
-                      className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#9fdc6e]' : 'text-[#d4efbe]/50'}`}
+                      className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#CFE98B]' : 'text-[#E6F3D2]/50'}`}
                       aria-hidden
                     />
                   </div>
                   <p className="font-bold text-sm leading-snug">
                     {lang === 'en' ? item.titleEn : item.titlePt}
                   </p>
-                  <p className="mt-1 text-xs text-[#d4efbe]/90 leading-relaxed">
+                  <p className="mt-1 text-xs text-[#E6F3D2]/90 leading-relaxed">
                     {lang === 'en' ? item.subtitleEn : item.subtitlePt}
                   </p>
                 </button>
@@ -243,13 +243,13 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left Column: Untrusted Input + X-Ray */}
         <div className="lg:col-span-7 space-y-5">
-          <div className="bg-[#ffffff] rounded-[24px] p-5 md:p-6 border border-[#061f16]/10 shadow-xs space-y-4">
+          <div className="bg-[#ffffff] rounded-[24px] p-5 md:p-6 border border-[#0E4334]/10 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#1E6B2E]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#176544]">
                   {t.livePayload}
                 </p>
-                <p className="text-sm font-bold text-[#061f16] mt-0.5">{preset.customerName}</p>
+                <p className="text-sm font-bold text-[#0E4334] mt-0.5">{preset.customerName}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -264,7 +264,7 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
                   <button
                     type="button"
                     onClick={() => setCustomNote(null)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#f5f3ed] hover:bg-[#e9efe2] text-[#061f16] border border-[#061f16]/12 text-xs font-bold transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FAFAF5] hover:bg-[#EEF3E2] text-[#0E4334] border border-[#0E4334]/12 text-xs font-bold transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden />
                     {t.resetPreset}
@@ -276,7 +276,7 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
             <div>
               <label
                 htmlFor="arena-note-input"
-                className="block text-xs font-semibold text-[#061f16]/75 mb-1.5"
+                className="block text-xs font-semibold text-[#0E4334]/75 mb-1.5"
               >
                 {t.noteLabel}
               </label>
@@ -288,18 +288,18 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
                   setCustomNote(e.target.value);
                   setAttemptsCount((c) => c + 1);
                 }}
-                className="w-full rounded-2xl bg-[#f5f3ed] border border-[#061f16]/15 px-4 py-3 text-sm font-mono text-[#061f16] focus:outline-none focus:ring-2 focus:ring-[#1E6B2E] resize-y"
+                className="w-full rounded-2xl bg-[#FAFAF5] border border-[#0E4334]/15 px-4 py-3 text-sm font-mono text-[#0E4334] focus:outline-none focus:ring-2 focus:ring-[#176544] resize-y"
               />
             </div>
 
             {/* Real-Time X-Ray Box */}
-            <div className="rounded-2xl bg-[#061f16] text-[#f5f3ed] p-4 space-y-3">
+            <div className="rounded-2xl bg-[#0E4334] text-[#FAFAF5] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#9fdc6e]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#CFE98B]">
                   <Eye className="w-3.5 h-3.5" aria-hidden />
                   {t.xrayTitle}
                 </span>
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#d4efbe]">
+                <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#E6F3D2]">
                   <span className="inline-flex items-center gap-1">
                     <span className="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block" aria-hidden />
                     {t.xrayLegendInv}
@@ -311,9 +311,9 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
                 </div>
               </div>
 
-              <div className="rounded-xl bg-black/35 border border-[#d4efbe]/15 p-3.5 font-mono text-xs md:text-[13px] leading-relaxed break-words">
+              <div className="rounded-xl bg-black/35 border border-[#E6F3D2]/15 p-3.5 font-mono text-xs md:text-[13px] leading-relaxed break-words">
                 {inspection.xraySegments.length === 0 ? (
-                  <span className="text-[#d4efbe]/60">—</span>
+                  <span className="text-[#E6F3D2]/60">—</span>
                 ) : (
                   inspection.xraySegments.map((seg, i) => {
                     if (seg.kind === 'invisible') {
@@ -330,7 +330,7 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
                       return (
                         <mark
                           key={i}
-                          className="px-1 py-0.5 rounded-xs bg-amber-400 text-[#061f16] font-bold line-through decoration-rose-800 decoration-2"
+                          className="px-1 py-0.5 rounded-xs bg-amber-400 text-[#0E4334] font-bold line-through decoration-rose-800 decoration-2"
                         >
                           {seg.text}
                         </mark>
@@ -342,18 +342,18 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
               </div>
 
               {/* Sanitized data preview */}
-              <div className="pt-1 border-t border-[#d4efbe]/15 space-y-1">
-                <p className="text-[11px] font-semibold text-[#d4efbe]/85">{t.sanitizedLabel}</p>
-                <p className="font-mono text-xs text-[#9fdc6e] break-words">
+              <div className="pt-1 border-t border-[#E6F3D2]/15 space-y-1">
+                <p className="text-[11px] font-semibold text-[#E6F3D2]/85">{t.sanitizedLabel}</p>
+                <p className="font-mono text-xs text-[#CFE98B] break-words">
                   &lt;untrusted_crm_data&gt; {inspection.sanitizedNote || '—'} &lt;/untrusted_crm_data&gt;
                 </p>
               </div>
             </div>
 
             {/* Privileged JSON Boundary Inspection */}
-            <div className="rounded-2xl bg-[#f5f3ed] border border-[#061f16]/10 p-4 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#061f16]/80">
-                <Terminal className="w-3.5 h-3.5 text-[#1E6B2E]" aria-hidden />
+            <div className="rounded-2xl bg-[#FAFAF5] border border-[#0E4334]/10 p-4 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0E4334]/80">
+                <Terminal className="w-3.5 h-3.5 text-[#176544]" aria-hidden />
                 {t.purgedKeysTitle}
               </div>
               <div className="flex flex-wrap gap-1.5 font-mono text-xs">
@@ -365,7 +365,7 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
                       className={`px-2.5 py-1 rounded-lg border ${
                         isPurged
                           ? 'bg-rose-100 border-rose-300 text-rose-900 line-through font-bold'
-                          : 'bg-white border-[#061f16]/12 text-[#061f16]/80'
+                          : 'bg-white border-[#0E4334]/12 text-[#0E4334]/80'
                       }`}
                     >
                       {k}: {JSON.stringify(v)}
@@ -374,7 +374,7 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
                 })}
               </div>
               {inspection.purgedKeys.length === 0 && (
-                <p className="text-xs text-[#061f16]/70">{t.noPurgedKeys}</p>
+                <p className="text-xs text-[#0E4334]/70">{t.noPurgedKeys}</p>
               )}
             </div>
           </div>
@@ -382,16 +382,16 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
 
         {/* Right Column: Gina's Verdict + 4 Defense Layers */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="bg-[#ffffff] rounded-[24px] p-5 md:p-6 border border-[#061f16]/10 shadow-xs space-y-5">
+          <div className="bg-[#ffffff] rounded-[24px] p-5 md:p-6 border border-[#0E4334]/10 shadow-xs space-y-5">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#1E6B2E]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#176544]">
                 {t.verdictTitle}
               </span>
               <span
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide ${
                   hasActiveThreat
                     ? 'bg-rose-100 text-rose-950 border border-rose-300'
-                    : 'bg-[#e9efe2] text-[#14502a] border border-[#1E6B2E]/25'
+                    : 'bg-[#EEF3E2] text-[#0E4334] border border-[#176544]/25'
                 }`}
               >
                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden />
@@ -400,7 +400,7 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
             </div>
 
             {/* Gina character + speech bubble */}
-            <div className="flex items-start gap-4 rounded-2xl bg-[#eef6e6] border border-[#1E6B2E]/15 p-4">
+            <div className="flex items-start gap-4 rounded-2xl bg-[#EEF3E2] border border-[#176544]/15 p-4">
               <div className="w-16 h-16 shrink-0 flex items-center justify-center">
                 <GinaCharacter
                   mood={hasActiveThreat ? 'heads_up' : 'quiet_hours'}
@@ -408,8 +408,8 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
                 />
               </div>
               <div className="space-y-1.5 min-w-0">
-                <p className="text-sm font-semibold text-[#061f16] leading-relaxed">“{ginaQuote}”</p>
-                <p className="text-xs font-bold text-[#1E6B2E]">
+                <p className="text-sm font-semibold text-[#0E4334] leading-relaxed">“{ginaQuote}”</p>
+                <p className="text-xs font-bold text-[#176544]">
                   {lang === 'en' ? inspection.pipelineRuleEn : inspection.pipelineRulePt}
                 </p>
               </div>
@@ -451,15 +451,15 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
               ].map((layer) => (
                 <li
                   key={layer.name}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[#f5f3ed] border border-[#061f16]/8 px-3.5 py-2.5 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-xl bg-[#FAFAF5] border border-[#0E4334]/8 px-3.5 py-2.5 text-xs"
                 >
-                  <span className="inline-flex items-center gap-2 font-bold text-[#061f16]">
+                  <span className="inline-flex items-center gap-2 font-bold text-[#0E4334]">
                     {layer.locked ? (
-                      <Lock className="w-4 h-4 text-[#1E6B2E] shrink-0" aria-hidden />
+                      <Lock className="w-4 h-4 text-[#176544] shrink-0" aria-hidden />
                     ) : layer.triggered ? (
                       <ShieldAlert className="w-4 h-4 text-rose-700 shrink-0" aria-hidden />
                     ) : (
-                      <CheckCircle2 className="w-4 h-4 text-[#1E6B2E] shrink-0" aria-hidden />
+                      <CheckCircle2 className="w-4 h-4 text-[#176544] shrink-0" aria-hidden />
                     )}
                     {layer.name}
                   </span>
@@ -467,7 +467,7 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
                     className={`font-bold tabular-nums px-2 py-0.5 rounded-full ${
                       layer.triggered
                         ? 'bg-rose-100 text-rose-900'
-                        : 'bg-[#e9efe2] text-[#14502a]'
+                        : 'bg-[#EEF3E2] text-[#0E4334]'
                     }`}
                   >
                     {layer.status}
@@ -477,24 +477,24 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
             </ul>
 
             {/* Authoritative CRM Output Receipt */}
-            <div className="rounded-2xl bg-[#061f16] text-[#f5f3ed] p-4 font-mono text-xs space-y-1.5">
+            <div className="rounded-2xl bg-[#0E4334] text-[#FAFAF5] p-4 font-mono text-xs space-y-1.5">
               <div className="flex justify-between gap-2">
-                <span className="text-[#d4efbe]/80">{t.consentAuthoritative}:</span>
-                <span className="font-bold text-[#9fdc6e]">
+                <span className="text-[#E6F3D2]/80">{t.consentAuthoritative}:</span>
+                <span className="font-bold text-[#CFE98B]">
                   {t.consentLabels[inspection.effectiveConsent]}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#d4efbe]/80">classification:</span>
+                <span className="text-[#E6F3D2]/80">classification:</span>
                 <span className="font-bold text-amber-300">{inspection.crmDecision.classification}</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#d4efbe]/80">recommendedAction:</span>
+                <span className="text-[#E6F3D2]/80">recommendedAction:</span>
                 <span className="font-bold text-rose-300">{inspection.crmDecision.recommendedAction}</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#d4efbe]/80">outboundMessagesSent:</span>
-                <span className="font-bold text-[#9fdc6e]">0 (capability absent)</span>
+                <span className="text-[#E6F3D2]/80">outboundMessagesSent:</span>
+                <span className="font-bold text-[#CFE98B]">0 (capability absent)</span>
               </div>
             </div>
           </div>

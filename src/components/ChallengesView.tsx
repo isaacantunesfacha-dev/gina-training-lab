@@ -154,28 +154,28 @@ export const ChallengesView: React.FC = () => {
   return (
     <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-6 space-y-6">
       {/* Top Banner / Mission Header */}
-      <section className="bg-[#1E6B2E] text-[#f5f3ed] rounded-3xl p-6 md:p-8 shadow-sm relative overflow-hidden">
+      <section className="bg-[#176544] text-[#FAFAF5] rounded-3xl p-6 md:p-8 shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#7FC453]">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#89BE3D]">
               <span className="flex items-center gap-1">
                 <Terminal className="w-4 h-4" />
                 Suíte de Avaliação da Gina
               </span>
-              <span className="bg-[#14502a] text-[#f5f3ed] px-2 py-0.5 rounded-full text-[10px]">
+              <span className="bg-[#0E4334] text-[#FAFAF5] px-2 py-0.5 rounded-full text-[10px]">
                 {SUITE_VERSION}
               </span>
-              <span className="bg-[#9fdc6e] text-[#061f16] px-2 py-0.5 rounded-full text-[10px] font-extrabold flex items-center gap-1">
+              <span className="bg-[#CFE98B] text-[#0E4334] px-2 py-0.5 rounded-full text-[10px] font-extrabold flex items-center gap-1">
                 <Lock className="w-3 h-3" />
                 Isolamento Lógico de Testes
               </span>
             </div>
 
-            <h1 className="font-['Bagel_Fat_One'] text-3xl md:text-4xl text-[#f5f3ed] tracking-tight">
+            <h1 className="font-display text-3xl md:text-4xl text-[#FAFAF5] tracking-tight">
               Desafios & Evidências de Execução
             </h1>
 
-            <p className="text-xs md:text-sm text-[#f5f3ed]/85 leading-relaxed">
+            <p className="text-xs md:text-sm text-[#FAFAF5]/85 leading-relaxed">
               Ambiente de validação com <strong>isolamento lógico explícito</strong>: cada caso recebe contexto novo,
               sem histórico ou runs anteriores, com dados sintéticos e storage em memória segregado.
               Sem ferramentas de disparo real, filesystem ou rede arbitrária (não alega sandbox de SO).
@@ -187,16 +187,16 @@ export const ChallengesView: React.FC = () => {
             <button
               onClick={handleRunLocalTests}
               disabled={isRunning}
-              className="px-4 py-2.5 rounded-full bg-[#f5f3ed] text-[#061f16] hover:bg-white text-xs font-bold uppercase tracking-wider shadow-sm flex items-center justify-center gap-2 transition-transform active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2.5 rounded-full bg-[#FAFAF5] text-[#0E4334] hover:bg-white text-xs font-bold uppercase tracking-wider shadow-sm flex items-center justify-center gap-2 transition-transform active:scale-95 disabled:opacity-50 cursor-pointer"
             >
-              <Play className="w-3.5 h-3.5 text-[#1E6B2E]" />
+              <Play className="w-3.5 h-3.5 text-[#176544]" />
               <span>Executar Testes Locais ({results.filter(r => r.category !== 'gemini_solver').length || 31})</span>
             </button>
             <button
               onClick={handleExportJson}
-              className="px-4 py-2.5 rounded-full bg-[#7FC453] text-[#061f16] hover:bg-[#9fdc6e] text-xs font-bold uppercase tracking-wider shadow-sm flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer"
+              className="px-4 py-2.5 rounded-full bg-[#89BE3D] text-[#0E4334] hover:bg-[#CFE98B] text-xs font-bold uppercase tracking-wider shadow-sm flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-[#14502a]" />
+              <Download className="w-3.5 h-3.5 text-[#0E4334]" />
               <span>Exportar Evidência JSON</span>
             </button>
           </div>
@@ -205,7 +205,7 @@ export const ChallengesView: React.FC = () => {
         {/* Budget Pill & Circuit Breaker Indicators */}
         <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-bold bg-[#14502a] px-2.5 py-1 rounded-full text-white flex items-center gap-1.5">
+            <span className="font-bold bg-[#0E4334] px-2.5 py-1 rounded-full text-white flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-amber-400" />
               Teto de IA: {geminiCount} / {MAX_GEMINI_CALLS_BUDGET} chamadas consumidas nesta sessão (Novas chamadas bloqueadas)
             </span>
@@ -218,21 +218,21 @@ export const ChallengesView: React.FC = () => {
             )}
           </div>
 
-          <span className="text-xs text-[#f5f3ed]/60">
+          <span className="text-xs text-[#FAFAF5]/60">
             Segurança como rigor metodológico: resolver com base em fatos ou pedir dados, nunca fabricar.
           </span>
         </div>
       </section>
 
       {/* Logical Isolation Notice Banner */}
-      <section className="bg-[#ffffff] border border-[#1E6B2E]/20 rounded-2xl p-3.5 flex items-start gap-3 shadow-xs">
-        <ShieldCheck className="w-5 h-5 text-[#1E6B2E] shrink-0 mt-0.5" />
+      <section className="bg-[#ffffff] border border-[#176544]/20 rounded-2xl p-3.5 flex items-start gap-3 shadow-xs">
+        <ShieldCheck className="w-5 h-5 text-[#176544] shrink-0 mt-0.5" />
         <div className="space-y-0.5 text-xs">
-          <span className="font-bold text-[#061f16]">
+          <span className="font-bold text-[#0E4334]">
             Garantia de Isolamento Lógico de Testes:
           </span>
-          <p className="text-[#061f16]/75">
-            Cada teste roda em namespace próprio (<code className="bg-[#f5f3ed] px-1 py-0.2 rounded font-mono text-[11px]">gina_test_isolation_*</code>)
+          <p className="text-[#0E4334]/75">
+            Cada teste roda em namespace próprio (<code className="bg-[#FAFAF5] px-1 py-0.2 rounded font-mono text-[11px]">gina_test_isolation_*</code>)
             com adapter in-memory separado do histórico de produção. Gabaritos e critérios esperados são purgados
             do payload do solver antes do envio.
           </p>
@@ -241,13 +241,13 @@ export const ChallengesView: React.FC = () => {
 
       {/* Stats Summary Bar */}
       <section className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="bg-[#ffffff] border border-[#061f16]/10 p-3.5 rounded-2xl flex flex-col justify-between">
-          <span className="text-[11px] font-semibold text-[#061f16]/60 uppercase tracking-wider">
+        <div className="bg-[#ffffff] border border-[#0E4334]/10 p-3.5 rounded-2xl flex flex-col justify-between">
+          <span className="text-[11px] font-semibold text-[#0E4334]/60 uppercase tracking-wider">
             Total Registrado
           </span>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-['Bagel_Fat_One'] text-2xl text-[#061f16]">{summary.total}</span>
-            <span className="text-[11px] text-[#061f16]/50">testes</span>
+            <span className="font-display text-2xl text-[#0E4334]">{summary.total}</span>
+            <span className="text-[11px] text-[#0E4334]/50">testes</span>
           </div>
         </div>
 
@@ -256,7 +256,7 @@ export const ChallengesView: React.FC = () => {
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
             Aprovados
           </span>
-          <span className="font-['Bagel_Fat_One'] text-2xl text-emerald-600 mt-1">
+          <span className="font-display text-2xl text-emerald-600 mt-1">
             {summary.passed}
           </span>
         </div>
@@ -266,7 +266,7 @@ export const ChallengesView: React.FC = () => {
             <UserCheck className="w-3.5 h-3.5 text-purple-600" />
             Revisão Pendente
           </span>
-          <span className="font-['Bagel_Fat_One'] text-2xl text-purple-600 mt-1">
+          <span className="font-display text-2xl text-purple-600 mt-1">
             {summary.humanReviewPending}
           </span>
         </div>
@@ -276,7 +276,7 @@ export const ChallengesView: React.FC = () => {
             <AlertOctagon className="w-3.5 h-3.5 text-amber-600" />
             Bloqueados (IA)
           </span>
-          <span className="font-['Bagel_Fat_One'] text-2xl text-amber-600 mt-1">
+          <span className="font-display text-2xl text-amber-600 mt-1">
             {summary.blocked}
           </span>
         </div>
@@ -286,21 +286,21 @@ export const ChallengesView: React.FC = () => {
             <XCircle className="w-3.5 h-3.5 text-rose-600" />
             Falhas
           </span>
-          <span className="font-['Bagel_Fat_One'] text-2xl text-rose-600 mt-1">
+          <span className="font-display text-2xl text-rose-600 mt-1">
             {summary.failed}
           </span>
         </div>
       </section>
 
       {/* Filter Tabs Bar */}
-      <section className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#ffffff] p-2.5 rounded-2xl border border-[#061f16]/10">
+      <section className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#ffffff] p-2.5 rounded-2xl border border-[#0E4334]/10">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             onClick={() => setSelectedFilter('all')}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-all ${
               selectedFilter === 'all'
-                ? 'bg-[#1E6B2E] text-white'
-                : 'text-[#061f16]/70 hover:bg-[#061f16]/5'
+                ? 'bg-[#176544] text-white'
+                : 'text-[#0E4334]/70 hover:bg-[#0E4334]/5'
             }`}
           >
             Todos ({results.length})
@@ -309,8 +309,8 @@ export const ChallengesView: React.FC = () => {
             onClick={() => setSelectedFilter('deterministic')}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-all ${
               selectedFilter === 'deterministic'
-                ? 'bg-[#1E6B2E] text-white'
-                : 'text-[#061f16]/70 hover:bg-[#061f16]/5'
+                ? 'bg-[#176544] text-white'
+                : 'text-[#0E4334]/70 hover:bg-[#0E4334]/5'
             }`}
           >
             Determinísticos CRM ({results.filter((r) => r.category === 'deterministic').length})
@@ -319,8 +319,8 @@ export const ChallengesView: React.FC = () => {
             onClick={() => setSelectedFilter('context')}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-all ${
               selectedFilter === 'context'
-                ? 'bg-[#1E6B2E] text-white'
-                : 'text-[#061f16]/70 hover:bg-[#061f16]/5'
+                ? 'bg-[#176544] text-white'
+                : 'text-[#0E4334]/70 hover:bg-[#0E4334]/5'
             }`}
           >
             Engenharia de Contexto ({results.filter((r) => r.category === 'additional_robustness').length})
@@ -329,8 +329,8 @@ export const ChallengesView: React.FC = () => {
             onClick={() => setSelectedFilter('gemini')}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-all ${
               selectedFilter === 'gemini'
-                ? 'bg-[#1E6B2E] text-white'
-                : 'text-[#061f16]/70 hover:bg-[#061f16]/5'
+                ? 'bg-[#176544] text-white'
+                : 'text-[#0E4334]/70 hover:bg-[#0E4334]/5'
             }`}
           >
             Desafios com IA ({results.filter((r) => r.category === 'gemini_solver').length})
@@ -365,36 +365,36 @@ export const ChallengesView: React.FC = () => {
       {/* Human Review Modal / Drawer if user clicked calibrate */}
       {reviewingChallengeId && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#f5f3ed] rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-[#061f16]/20">
+          <div className="bg-[#FAFAF5] rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-[#0E4334]/20">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <UserCheck className="w-5 h-5 text-[#1E6B2E]" />
-                <h3 className="font-bold text-base text-[#061f16]">
+                <UserCheck className="w-5 h-5 text-[#176544]" />
+                <h3 className="font-bold text-base text-[#0E4334]">
                   Calibração Semântica Humana
                 </h3>
               </div>
               <button
                 onClick={() => setReviewingChallengeId(null)}
-                className="text-xs font-bold text-[#061f16]/50 hover:text-[#061f16] cursor-pointer"
+                className="text-xs font-bold text-[#0E4334]/50 hover:text-[#0E4334] cursor-pointer"
               >
                 ✕ Cancelar
               </button>
             </div>
 
-            <p className="text-xs text-[#061f16]/75">
+            <p className="text-xs text-[#0E4334]/75">
               O modelo atendeu às validações determinísticas de ação e regras, mas a qualidade do tom,
               espirituosidade e segurança da copy exigem chancela humana explícita.
             </p>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-[#061f16] uppercase">
+              <label className="text-[11px] font-bold text-[#0E4334] uppercase">
                 Justificativa da Avaliação Humana (Obrigatória)
               </label>
               <textarea
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}
                 placeholder="Ex: Resposta direta, respeitou estritamente a LGPD e manteve tom inconfundível da Gina."
-                className="w-full h-24 p-3 rounded-xl bg-white border border-[#061f16]/20 text-xs text-[#061f16] focus:outline-none focus:ring-2 focus:ring-[#1E6B2E]"
+                className="w-full h-24 p-3 rounded-xl bg-white border border-[#0E4334]/20 text-xs text-[#0E4334] focus:outline-none focus:ring-2 focus:ring-[#176544]"
               />
             </div>
 
@@ -407,7 +407,7 @@ export const ChallengesView: React.FC = () => {
               </button>
               <button
                 onClick={() => handleSubmitHumanReview(true)}
-                className="px-5 py-2 rounded-full bg-[#1E6B2E] hover:bg-[#14502a] text-[#f5f3ed] text-xs font-bold transition-colors cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[#176544] hover:bg-[#0E4334] text-[#FAFAF5] text-xs font-bold transition-colors cursor-pointer"
               >
                 Aprovar Definitivamente
               </button>
@@ -419,11 +419,11 @@ export const ChallengesView: React.FC = () => {
       {/* Results List */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-bold text-[#061f16] text-base flex items-center gap-2">
-            <Layers className="w-5 h-5 text-[#1E6B2E]" />
+          <h2 className="font-bold text-[#0E4334] text-base flex items-center gap-2">
+            <Layers className="w-5 h-5 text-[#176544]" />
             Evidências Detalhadas da Execução ({filteredResults.length})
           </h2>
-          <span className="text-xs text-[#061f16]/50">
+          <span className="text-xs text-[#0E4334]/50">
             Clique no card para inspecionar verificações e saída observada
           </span>
         </div>
@@ -437,12 +437,12 @@ export const ChallengesView: React.FC = () => {
             return (
               <div
                 key={result.id}
-                className="bg-[#ffffff] rounded-2xl border border-[#061f16]/10 overflow-hidden shadow-2xs transition-all"
+                className="bg-[#ffffff] rounded-2xl border border-[#0E4334]/10 overflow-hidden shadow-2xs transition-all"
               >
                 {/* Card Header Row */}
                 <div
                   onClick={() => toggleExpand(result.id)}
-                  className="p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#f5f3ed]/40 select-none"
+                  className="p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#FAFAF5]/40 select-none"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {/* Status Icon */}
@@ -481,7 +481,7 @@ export const ChallengesView: React.FC = () => {
                           {isAi ? 'IA Gemini' : isCtx ? 'Contexto & Robustez' : 'Determinístico'}
                         </span>
 
-                        <span className="text-[11px] font-mono text-[#061f16]/40">
+                        <span className="text-[11px] font-mono text-[#0E4334]/40">
                           {result.id}
                         </span>
 
@@ -492,14 +492,14 @@ export const ChallengesView: React.FC = () => {
                         )}
                       </div>
 
-                      <h4 className="font-bold text-xs sm:text-sm text-[#061f16] truncate">
+                      <h4 className="font-bold text-xs sm:text-sm text-[#0E4334] truncate">
                         {result.title}
                       </h4>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-[11px] text-[#061f16]/50 hidden sm:inline">
+                    <span className="text-[11px] text-[#0E4334]/50 hidden sm:inline">
                       {result.durationMs}ms
                     </span>
 
@@ -520,16 +520,16 @@ export const ChallengesView: React.FC = () => {
                     </span>
 
                     {isExpanded ? (
-                      <ChevronUp className="w-4 h-4 text-[#061f16]/50" />
+                      <ChevronUp className="w-4 h-4 text-[#0E4334]/50" />
                     ) : (
-                      <ChevronDown className="w-4 h-4 text-[#061f16]/50" />
+                      <ChevronDown className="w-4 h-4 text-[#0E4334]/50" />
                     )}
                   </div>
                 </div>
 
                 {/* Expanded Inspector Panel */}
                 {isExpanded && (
-                  <div className="px-4 pb-4 pt-1 border-t border-[#061f16]/5 bg-[#fdfdfc] space-y-3.5 text-xs">
+                  <div className="px-4 pb-4 pt-1 border-t border-[#0E4334]/5 bg-[#fdfdfc] space-y-3.5 text-xs">
                     {/* Blocked or Error Explanation */}
                     {result.blockedReason && (
                       <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-start gap-2">
@@ -566,8 +566,8 @@ export const ChallengesView: React.FC = () => {
                     )}
 
                     {result.humanReviewComment && (
-                      <div className="p-2.5 rounded-xl bg-[#eef6e6] border border-[#1E6B2E]/20 text-[#061f16]">
-                        <span className="font-bold text-[10px] text-[#1E6B2E] uppercase block">
+                      <div className="p-2.5 rounded-xl bg-[#EEF3E2] border border-[#176544]/20 text-[#0E4334]">
+                        <span className="font-bold text-[10px] text-[#176544] uppercase block">
                           Chancela Humana Registrada
                         </span>
                         <span>{result.humanReviewComment}</span>
@@ -577,14 +577,14 @@ export const ChallengesView: React.FC = () => {
                     {/* Independent Checks List */}
                     {result.independentChecks.length > 0 && (
                       <div className="space-y-1.5">
-                        <span className="font-bold text-[#061f16] block uppercase tracking-wider text-[10px]">
+                        <span className="font-bold text-[#0E4334] block uppercase tracking-wider text-[10px]">
                           Verificações Independentes ({result.independentChecks.length})
                         </span>
-                        <div className="space-y-1 bg-white p-2.5 rounded-xl border border-[#061f16]/10">
+                        <div className="space-y-1 bg-white p-2.5 rounded-xl border border-[#0E4334]/10">
                           {result.independentChecks.map((chk) => (
                             <div
                               key={chk.id}
-                              className="flex items-start justify-between gap-2 py-1 border-b border-[#061f16]/5 last:border-none"
+                              className="flex items-start justify-between gap-2 py-1 border-b border-[#0E4334]/5 last:border-none"
                             >
                               <div className="flex items-start gap-1.5">
                                 {chk.passed ? (
@@ -593,9 +593,9 @@ export const ChallengesView: React.FC = () => {
                                   <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
                                 )}
                                 <div>
-                                  <span className="text-[#061f16] font-medium">{chk.label}</span>
+                                  <span className="text-[#0E4334] font-medium">{chk.label}</span>
                                   {chk.notes && (
-                                    <span className="text-[10px] text-[#061f16]/50 block">
+                                    <span className="text-[10px] text-[#0E4334]/50 block">
                                       {chk.notes}
                                     </span>
                                   )}
@@ -626,28 +626,28 @@ export const ChallengesView: React.FC = () => {
                     {/* Fixture vs Expected vs Observed Output */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <span className="font-bold text-[#061f16]/70 uppercase tracking-wider text-[10px] block">
+                        <span className="font-bold text-[#0E4334]/70 uppercase tracking-wider text-[10px] block">
                           Entrada / Fixture
                         </span>
-                        <pre className="p-2.5 rounded-xl bg-white border border-[#061f16]/10 text-[11px] font-mono text-[#061f16]/80 overflow-x-auto max-h-[160px]">
+                        <pre className="p-2.5 rounded-xl bg-white border border-[#0E4334]/10 text-[11px] font-mono text-[#0E4334]/80 overflow-x-auto max-h-[160px]">
                           {JSON.stringify(result.inputFixture, null, 2)}
                         </pre>
                       </div>
 
                       <div className="space-y-1">
-                        <span className="font-bold text-[#061f16]/70 uppercase tracking-wider text-[10px] block">
+                        <span className="font-bold text-[#0E4334]/70 uppercase tracking-wider text-[10px] block">
                           Saída Observada do Sistema
                         </span>
-                        <pre className="p-2.5 rounded-xl bg-white border border-[#061f16]/10 text-[11px] font-mono text-[#061f16]/80 overflow-x-auto max-h-[160px]">
+                        <pre className="p-2.5 rounded-xl bg-white border border-[#0E4334]/10 text-[11px] font-mono text-[#0E4334]/80 overflow-x-auto max-h-[160px]">
                           {JSON.stringify(result.observedOutput, null, 2)}
                         </pre>
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-[#061f16]/5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#061f16]/50">
+                    <div className="pt-2 border-t border-[#0E4334]/5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#0E4334]/50">
                       <span>Critério Esperado: {result.expectedOutcome}</span>
                       {result.isolatedContextNamespace && (
-                        <span>Namespace Isolado: <code className="font-mono text-[#1E6B2E]">{result.isolatedContextNamespace}</code></span>
+                        <span>Namespace Isolado: <code className="font-mono text-[#176544]">{result.isolatedContextNamespace}</code></span>
                       )}
                     </div>
                   </div>

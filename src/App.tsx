@@ -42,7 +42,7 @@ export default function App({ historyRepo = defaultHistoryRepo }: { historyRepo?
   };
 
   return (
-    <div className="min-h-screen bg-[#eef6e6] text-[#061f16] flex flex-col font-['Onest'] selection:bg-[#7FC453] selection:text-[#061f16]">
+    <div className="min-h-screen bg-[#EEF3E2] text-[#0E4334] flex flex-col font-sans selection:bg-[#89BE3D] selection:text-[#0E4334]">
       {/* Top Header */}
       <Header
         currentTab={currentTab}
@@ -62,12 +62,12 @@ export default function App({ historyRepo = defaultHistoryRepo }: { historyRepo?
           <section className="relative overflow-hidden min-h-[460px] md:min-h-[540px] m-4 md:m-6 rounded-[28px] bg-[radial-gradient(ellipse_60%_70%_at_50%_85%,#9fdc6e_0%,#5fb84a_35%,#1E6B2E_75%,#14502a_100%)] p-6 md:p-12 shadow-md flex flex-col justify-between animate-in fade-in duration-300">
             {/* Top row */}
             <div className="flex items-center justify-between z-10">
-              <span className="text-xs md:text-sm font-bold tracking-[0.18em] uppercase text-[#f5f3ed]/90">
+              <span className="text-xs md:text-sm font-bold tracking-[0.18em] uppercase text-[#FAFAF5]/90">
                 Laboratório Supervisionado de CRM · Isaac Antunes
               </span>
               <button
                 onClick={() => setShowHero(false)}
-                className="text-xs font-semibold text-[#f5f3ed]/75 hover:text-white bg-black/15 hover:bg-black/25 px-3 py-1 rounded-full transition-colors cursor-pointer"
+                className="text-xs font-semibold text-[#FAFAF5]/75 hover:text-white bg-black/15 hover:bg-black/25 px-3 py-1 rounded-full transition-colors cursor-pointer"
               >
                 Ocultar introdução
               </button>
@@ -75,10 +75,10 @@ export default function App({ historyRepo = defaultHistoryRepo }: { historyRepo?
 
             {/* Giant Title */}
             <div className="flex justify-between items-baseline select-none z-0 mt-4 md:mt-2">
-              <h1 className="font-['Bagel_Fat_One'] text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-[#f5f3ed] leading-[0.88] tracking-tight">
+              <h1 className="font-display text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-[#FAFAF5] leading-[0.88] tracking-tight">
                 Gina
               </h1>
-              <span className="font-['Bagel_Fat_One'] text-4xl sm:text-6xl md:text-8xl lg:text-9xl text-[#f5f3ed]/80 leading-[0.88] tracking-tight">
+              <span className="font-display text-4xl sm:text-6xl md:text-8xl lg:text-9xl text-[#FAFAF5]/80 leading-[0.88] tracking-tight">
                 Agent
               </span>
             </div>
@@ -99,10 +99,10 @@ export default function App({ historyRepo = defaultHistoryRepo }: { historyRepo?
             {/* Bottom Controls / CTA bar */}
             <div className="z-10 flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 pt-4 border-t border-white/15">
               <div className="text-center sm:text-left">
-                <p className="text-sm md:text-base font-bold text-[#f5f3ed]">
+                <p className="text-sm md:text-base font-bold text-[#FAFAF5]">
                   Menos ruído. Mais relevância.
                 </p>
-                <p className="text-xs text-[#f5f3ed]/80">
+                <p className="text-xs text-[#FAFAF5]/80">
                   Treine o agente com 6 cenários progressivos e validação determinística de CRM.
                 </p>
               </div>
@@ -110,10 +110,10 @@ export default function App({ historyRepo = defaultHistoryRepo }: { historyRepo?
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setShowHero(false)}
-                  className="px-6 py-3 rounded-full bg-[#f5f3ed] hover:bg-white text-[#061f16] text-xs font-bold uppercase tracking-wider shadow-lg flex items-center gap-2 transform active:scale-95 transition-all cursor-pointer"
+                  className="px-6 py-3 rounded-full bg-[#FAFAF5] hover:bg-white text-[#0E4334] text-xs font-bold uppercase tracking-wider shadow-lg flex items-center gap-2 transform active:scale-95 transition-all cursor-pointer"
                 >
                   <span>Começar treino</span>
-                  <ArrowRight className="w-4 h-4 text-[#1E6B2E]" />
+                  <ArrowRight className="w-4 h-4 text-[#176544]" />
                 </button>
               </div>
             </div>
@@ -161,20 +161,20 @@ export default function App({ historyRepo = defaultHistoryRepo }: { historyRepo?
       </main>
 
       {/* Footer conforming to original HTML reference and branding */}
-      <footer className="border-t border-[#061f16]/10 px-6 py-6 bg-[#ffffff]/60 mt-auto">
-        <div className="max-w-[1360px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-[#1E6B2E]">
+      <footer className="border-t border-[#0E4334]/10 px-6 py-6 bg-[#ffffff]/60 mt-auto">
+        <div className="max-w-[1360px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-[#176544]">
           <span className="text-center sm:text-left text-pretty">
             © 2026 Isaac Antunes. Gina character, illustrations, and the Gina Intell method. All rights reserved.
           </span>
           <div className="flex items-center gap-4">
-            <span className="text-[11px] text-[#061f16]/50">
+            <span className="text-[11px] text-[#0E4334]/50">
               Laboratório Supervisionado de CRM
             </span>
             <a
               href="https://github.com/isaacantunesfacha-dev/gina-training-lab"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold hover:underline hover:text-[#14502a] transition-colors"
+              className="font-bold hover:underline hover:text-[#0E4334] transition-colors"
             >
               GitHub
             </a>

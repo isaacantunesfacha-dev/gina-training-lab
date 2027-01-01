@@ -16,8 +16,8 @@ import { analyzeSignups, Decision, FieldStatus, Lang, SignupReport } from '../we
 import { getDemoSignups } from '../welcome/demoSignups';
 
 const DECISION_TONE: Record<Decision, string> = {
-  welcome_ready: 'bg-[#7FC453]/25 text-[#14502a] border-[#7FC453]/40',
-  welcome_partial: 'bg-[#e9efe2] text-[#1E6B2E] border-[#1E6B2E]/15',
+  welcome_ready: 'bg-[#89BE3D]/25 text-[#0E4334] border-[#89BE3D]/40',
+  welcome_partial: 'bg-[#EEF3E2] text-[#176544] border-[#176544]/15',
   merge_first: 'bg-sky-50 text-sky-900 border-sky-200',
   blocked_no_proof: 'bg-amber-50 text-amber-900 border-amber-200',
   blocked_no_channel: 'bg-amber-50 text-amber-900 border-amber-200',
@@ -106,9 +106,9 @@ const TEXT = {
 type Text = (typeof TEXT)[Lang];
 
 const FIELD_ICON: Record<FieldStatus, { icon: React.ElementType; tone: string }> = {
-  ok: { icon: CheckCircle2, tone: 'text-[#1E6B2E]' },
+  ok: { icon: CheckCircle2, tone: 'text-[#176544]' },
   warn: { icon: AlertTriangle, tone: 'text-amber-600' },
-  missing: { icon: MinusCircle, tone: 'text-[#061f16]/40' },
+  missing: { icon: MinusCircle, tone: 'text-[#0E4334]/40' },
   invalid: { icon: XCircle, tone: 'text-red-600' },
 };
 
@@ -138,15 +138,15 @@ const ConsentBox: React.FC<{ report: SignupReport; t: Text }> = ({ report, t }) 
     );
   }
   return (
-    <div className="rounded-xl bg-[#f5f3ed] border border-[#061f16]/8 p-3 text-[11px] text-[#061f16]/80 space-y-1.5">
-      <p className="flex items-center gap-1.5 font-bold text-[#1E6B2E]">
+    <div className="rounded-xl bg-[#FAFAF5] border border-[#0E4334]/8 p-3 text-[11px] text-[#0E4334]/80 space-y-1.5">
+      <p className="flex items-center gap-1.5 font-bold text-[#176544]">
         <ShieldCheck className="w-4 h-4" /> {t.proven}
       </p>
       <p>
         {t.acceptedAt} {formatDateTime(signup.consent.acceptedAt!, t)} ·{' '}
         {signup.consent.channels.map((c) => t.channels[c]).join(t.and)}
       </p>
-      <p className="italic text-[#061f16]/65">“{signup.consent.text}”</p>
+      <p className="italic text-[#0E4334]/65">“{signup.consent.text}”</p>
     </div>
   );
 };
@@ -161,15 +161,15 @@ const SignupCard: React.FC<{ report: SignupReport; t: Text; approval?: Approval;
   const ChannelIcon = report.channel === 'email' ? Mail : MessageCircle;
 
   return (
-    <article className="bg-[#ffffff] rounded-[24px] p-5 md:p-6 shadow-xs border border-[#061f16]/8 flex flex-col gap-4">
+    <article className="bg-[#ffffff] rounded-[24px] p-5 md:p-6 shadow-xs border border-[#0E4334]/8 flex flex-col gap-4">
       <header className="space-y-2">
         <div className="flex items-start justify-between gap-3">
-          <h3 className={`text-lg font-bold leading-tight ${report.signup.name ? 'text-[#061f16]' : 'text-[#061f16]/50 italic'}`}>
+          <h3 className={`text-lg font-bold leading-tight ${report.signup.name ? 'text-[#0E4334]' : 'text-[#0E4334]/50 italic'}`}>
             {report.signup.name || t.noName}
           </h3>
           <span className={`shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold ${DECISION_TONE[report.decision]}`}>{label}</span>
         </div>
-        <p className="text-[11px] text-[#061f16]/60">
+        <p className="text-[11px] text-[#0E4334]/60">
           {report.signup.source} · {t.signedUp} {formatDateTime(report.signup.createdAt, t)}
         </p>
       </header>
@@ -180,8 +180,8 @@ const SignupCard: React.FC<{ report: SignupReport; t: Text; approval?: Approval;
           return (
             <li key={f.field} className="flex items-start gap-2 text-xs">
               <Icon className={`w-4 h-4 shrink-0 ${tone}`} aria-hidden />
-              <span className="font-semibold text-[#061f16]/80 w-16 shrink-0">{t.field[f.field]}</span>
-              <span className="text-[#061f16]/70 break-words min-w-0">{f.note}</span>
+              <span className="font-semibold text-[#0E4334]/80 w-16 shrink-0">{t.field[f.field]}</span>
+              <span className="text-[#0E4334]/70 break-words min-w-0">{f.note}</span>
             </li>
           );
         })}
@@ -191,8 +191,8 @@ const SignupCard: React.FC<{ report: SignupReport; t: Text; approval?: Approval;
 
       {report.pending.length > 0 && (
         <div className="space-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-[#061f16]/55">{t.pending}</p>
-          <ul className="list-disc pl-4 text-xs text-[#061f16]/75 space-y-0.5">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-[#0E4334]/55">{t.pending}</p>
+          <ul className="list-disc pl-4 text-xs text-[#0E4334]/75 space-y-0.5">
             {report.pending.map((p) => (
               <li key={p}>{p}</li>
             ))}
@@ -202,30 +202,30 @@ const SignupCard: React.FC<{ report: SignupReport; t: Text; approval?: Approval;
 
       {report.draft && report.channel && (
         <div className="mt-auto space-y-2.5">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-[#061f16]/55 flex items-center gap-1.5">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-[#0E4334]/55 flex items-center gap-1.5">
             <ChannelIcon className="w-3.5 h-3.5" /> {t.draftFor(t.channels[report.channel])}
           </p>
-          <p className="rounded-2xl rounded-tl-sm bg-[#d4efbe]/60 border border-[#7FC453]/30 p-3 text-xs text-[#061f16] leading-relaxed">
+          <p className="rounded-2xl rounded-tl-sm bg-[#E6F3D2]/60 border border-[#89BE3D]/30 p-3 text-xs text-[#0E4334] leading-relaxed">
             {report.draft}
           </p>
-          <p className="flex items-start gap-1.5 text-[11px] text-[#061f16]/60 leading-snug">
+          <p className="flex items-start gap-1.5 text-[11px] text-[#0E4334]/60 leading-snug">
             <Info className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden /> {t.channelNote[report.channel]}
           </p>
           {approval ? (
-            <p className="text-[11px] font-semibold text-[#1E6B2E]" role="status">
+            <p className="text-[11px] font-semibold text-[#176544]" role="status">
               {approval === 'approved' ? t.approved : t.discarded}
             </p>
           ) : (
             <div className="flex gap-2">
               <button
                 onClick={() => onDecide('approved')}
-                className="flex-1 px-3 py-2 rounded-full bg-[#1E6B2E] hover:bg-[#14502a] text-[#f5f3ed] text-xs font-bold cursor-pointer transition-colors"
+                className="flex-1 px-3 py-2 rounded-full bg-[#176544] hover:bg-[#0E4334] text-[#FAFAF5] text-xs font-bold cursor-pointer transition-colors"
               >
                 {t.approve}
               </button>
               <button
                 onClick={() => onDecide('discarded')}
-                className="px-3 py-2 rounded-full bg-[#f5f3ed] hover:bg-[#e9efe2] text-[#061f16]/80 border border-[#061f16]/10 text-xs font-bold cursor-pointer transition-colors"
+                className="px-3 py-2 rounded-full bg-[#FAFAF5] hover:bg-[#EEF3E2] text-[#0E4334]/80 border border-[#0E4334]/10 text-xs font-bold cursor-pointer transition-colors"
               >
                 {t.discard}
               </button>
@@ -258,14 +258,14 @@ export const WelcomeView: React.FC<{ lang?: Lang }> = ({ lang = 'pt' }) => {
 
   return (
     <div className="max-w-[1360px] mx-auto px-4 md:px-8 py-8 space-y-8 animate-in fade-in duration-300 text-pretty">
-      <section className="bg-[#ffffff] rounded-[24px] p-6 md:p-10 shadow-xs border border-[#061f16]/8 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#1E6B2E]">
+      <section className="bg-[#ffffff] rounded-[24px] p-6 md:p-10 shadow-xs border border-[#0E4334]/8 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#176544]">
           <UserPlus className="w-4 h-4" />
           <span>{t.eyebrow}</span>
         </div>
-        <h1 className="font-['Bagel_Fat_One'] text-3xl md:text-5xl text-[#1E6B2E] tracking-tight leading-tight">{t.title}</h1>
-        <p className="text-sm md:text-base text-[#061f16]/75 max-w-3xl leading-relaxed">{t.intro}</p>
-        <p className="text-[11px] text-[#061f16]/55">{t.fictional}</p>
+        <h1 className="font-display text-3xl md:text-5xl text-[#176544] tracking-tight leading-tight">{t.title}</h1>
+        <p className="text-sm md:text-base text-[#0E4334]/75 max-w-3xl leading-relaxed">{t.intro}</p>
+        <p className="text-[11px] text-[#0E4334]/55">{t.fictional}</p>
       </section>
 
       <section className="flex flex-wrap gap-2.5" aria-label={t.summary}>
