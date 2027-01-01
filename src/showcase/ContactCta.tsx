@@ -1,20 +1,24 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { Lang } from '../welcome/analyzeSignup';
-import { PROJECT_URL } from './contact';
+import { PROJECT_URL, SERVICES_URL } from './contact';
 
 const TEXT = {
   pt: {
-    offer: 'Sugira um caso de teste, sem dados pessoais',
+    offer: 'Consultoria de CRM',
     alt: 'Gina sorrindo de olhos fechados',
-    title: 'Que cenário de CRM a Gina deveria testar?',
-    body: 'As sugestões no GitHub são públicas. Descreva o cenário sem incluir nomes, contatos ou outros dados pessoais.',
+    title: 'Quer a Gina no seu negócio?',
+    body: 'Conte como você atende seus clientes hoje. A gente vê por onde começar.',
+    action: 'Falar com o Isaac',
+    suggest: 'Sugerir um teste no GitHub',
   },
   en: {
-    offer: 'Suggest a test case, without personal data',
+    offer: 'CRM consulting',
     alt: 'Gina smiling with her eyes closed',
-    title: 'What CRM scenario should Gina test?',
-    body: 'GitHub issues are public. Describe the scenario without names, contact details, or other personal data.',
+    title: 'Want Gina in your business?',
+    body: 'Tell us how you look after your customers today. We will find a good place to start.',
+    action: 'Talk to Isaac',
+    suggest: 'Suggest a test on GitHub',
   },
 };
 
@@ -43,10 +47,16 @@ export const ContactCta: React.FC<{ lang: Lang }> = ({ lang }) => {
       </div>
       <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 flex-wrap">
         <a
-          href={PROJECT_URL + '/issues/new'} target="_blank" rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#176544] hover:bg-[#0E4334] text-[#FAFAF5] text-sm font-bold transition-colors"
+          href={SERVICES_URL[lang]} target="_blank" rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 px-6 min-h-12 rounded-full bg-[#176544] hover:bg-[#0E4334] text-[#FAFAF5] text-sm font-bold transition-colors"
         >
-          {lang === 'pt' ? 'Sugerir no GitHub' : 'Suggest on GitHub'} <ArrowUpRight className="w-4 h-4" aria-hidden />
+          {t.action} <ArrowUpRight className="w-4 h-4" aria-hidden />
+        </a>
+        <a
+          href={PROJECT_URL + '/issues/new'} target="_blank" rel="noopener noreferrer"
+          className="inline-flex items-center justify-center min-h-11 px-3 text-sm text-[#176544] underline underline-offset-4 hover:text-[#0E4334]"
+        >
+          {t.suggest}
         </a>
       </div>
     </section>

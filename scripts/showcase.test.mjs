@@ -57,6 +57,11 @@ test('public showcase ships only the demos: no source ZIP, keys, prompts or pers
     assert.equal(/mailto:|linkedin[.]com[/]in[/]|wa[.]me[/]/i.test(text), false, 'personal contact link');
   }
 
+  const js = (await Promise.all(files.filter((f) => f.endsWith('.js')).map((f) => readFile(f, 'utf8')))).join('\n');
+  for (const url of ['gina-crm/#services', 'gina-crm/en/#services']) {
+    assert.ok(js.includes(`https://isaacantunesfacha-dev.github.io/${url}`), `the contact button must open ${url}`);
+  }
+
   const html = await readFile(path.join(outDir, 'showcase.html'), 'utf8');
   assert.match(html, /© 2026 Isaac Antunes\. Personagem Gina, ilustrações e método Gina Intell: todos os direitos reservados\./);
   assert.match(html, /og:image" content="https:\/\/gina-intell\.vercel\.app\/og-gina\.jpg"/);
