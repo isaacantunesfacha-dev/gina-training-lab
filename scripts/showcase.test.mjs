@@ -67,3 +67,26 @@ test('public showcase ships only the demos: no source ZIP, keys, prompts or pers
   assert.match(en, /og:image" content="https:\/\/gina-intell\.vercel\.app\/og-gina-en\.jpg"/);
   assert.match(en, /© 2026 Isaac Antunes\./);
 });
+
+// A vitrine é estática: a CSP só vale se nenhuma página depender de script ou estilo embutido.
+test('every public page is served with a strict CSP and no inline script or style', async () => {
+  const config = JSON.parse(await readFile(path.join(root, 'vercel.json'), 'utf8'));
+  const rule = config.headers?.find(h => h.source === '/(.*)');
+  assert.ok(rule, 'vercel.json must set headers for every path');
+  const headers = Object.fromEntries(rule.headers.map(h => [h.key.toLowerCase(), h.value]));
+  const csp = headers['content-security-policy'] ?? '';
+  for (const directive of ["default-src 'self'", "script-src 'self'", "object-src 'none'", "base-uri 'none'", "frame-ancestors 'none'"]) {
+    assert.ok(csp.includes(directive), `CSP is missing ${directive}`);
+  }
+  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|\*/, 'CSP must not allow inline code, eval or wildcards');
+  assert.equal(headers['x-content-type-options'], 'nosniff');
+  assert.equal(headers['x-frame-options'], 'DENY');
+  assert.equal(headers['referrer-policy'], 'strict-origin-when-cross-origin');
+
+  await build({ configFile: path.join(root, 'vite.showcase.config.ts'), root, logLevel: 'silent' });
+  for (const file of (await listFiles(outDir)).filter(f => f.endsWith('.html'))) {
+    const html = await readFile(file, 'utf8');
+    assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)[^>]*>/i, `${path.basename(file)} has an inline script`);
+    assert.doesNotMatch(html, /<style[\s>]|\sstyle="|\son[a-z]+="/i, `${path.basename(file)} has inline style or handlers`);
+  }
+});
