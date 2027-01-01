@@ -100,7 +100,7 @@ The local test suite runs without Salesforce credentials. Live connectors requir
 
 ## The Core Architecture
 
-<img src="docs/assets/gina-brand-applications.png" width="760" alt="Gina brand applications: a dark green notebook titled The rhythm of a decision, a card reading A clearer next step, and two small cards, one with the words vamos ver in her pixel lettering and one with Gina.">
+<img src="docs/assets/gina-brand-applications.png" width="760" alt="Gina brand applications: a dark green notebook titled The rhythm of a decision, a card reading A clearer next step, and two small cards, one with the words let’s see in her pixel lettering and one with Gina.">
 
 The [TypeScript rules](src/utils/crmMath.ts) and [Apex rules](salesforce/force-app/main/default/classes/GinaRules.cls) apply the same lifecycle policy. A historical comparison covered 29 contacts. Repeat the comparison when either implementation changes.
 
@@ -257,8 +257,8 @@ These billboards are design mockups. They were not displayed in public spaces.
 </p>
 
 <p align="left">
-  <img src="docs/assets/billboards/gina-billboard-grey-wall.jpg" width="376" alt="Billboard mockup on a tiled wall, in Portuguese: Gina knows when to stay quiet. Customers who buy on schedule receive nothing.">
-  <img src="docs/assets/billboards/gina-citylight-street.jpg" width="376" alt="Street display mockup, in Portuguese: Nothing goes out without you. Gina prepares the task. You talk to the customer.">
+  <img src="docs/assets/billboards/gina-billboard-grey-wall.jpg" width="376" alt="Billboard mockup on a tiled wall: Gina knows when to stay quiet. Today I wait. Buying on schedule? No message.">
+  <img src="docs/assets/billboards/gina-citylight-street.jpg" width="376" alt="Street display mockup: Nothing sent without you. Gina prepares the task. You talk to the customer.">
 </p>
 
 All character studies, typographic alignment grids, icon geometry specs, and case-study diagrams live in [`docs/assets/`](docs/assets/).
