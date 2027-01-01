@@ -249,7 +249,7 @@ export const AdversarialArena: React.FC<{ lang: Lang }> = ({ lang }) => {
                 <p className="text-xs font-bold uppercase tracking-wider text-[#176544]">
                   {t.livePayload}
                 </p>
-                <p className="text-sm font-bold text-[#0E4334] mt-0.5">{preset.customerName}</p>
+                <p className="text-sm font-bold text-[#0E4334] mt-0.5">{lang === 'en' ? preset.customerNameEn : preset.customerNamePt}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button

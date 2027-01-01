@@ -9,6 +9,7 @@
 
 import { buildOwnerTask, type OwnerTask } from '../salesforce/ownerTask';
 import type { GinaSalesforceCustomer } from '../salesforce/toGina';
+import { toEnglish } from './english';
 
 export interface QueueWarning {
   line: number | null;
@@ -251,11 +252,33 @@ function escapeHtml(value: string | number | null): string {
     .replace(/'/g, '&#39;');
 }
 
+const REPORT_TEXT = {
+  pt: {
+    htmlLang: 'pt-BR', title: 'fila de revisão', evaluated: 'cliente(s) avaliados', needAction: 'pedem ação', blockedCount: 'bloqueados',
+    action: 'Precisa de ação do dono', actionShort: 'Precisa de ação', noAction: 'Nenhum cliente pede ação hoje.',
+    blocked: 'Bloqueados por consentimento', noBlocked: 'Nenhum cliente bloqueado.', silent: 'Sem ação hoje', warnings: 'Avisos da importação',
+    consent: 'consentimento', rhythm: 'Ritmo', recency: 'recência', ratio: 'razão', days: 'dias', task: 'Tarefa sugerida', high: 'prioridade alta',
+    more: (n: number) => `… e mais ${n} cliente(s) no relatório completo.`,
+    invariant: 'A Gina não envia mensagens.', invariantDetail: 'Esta fila é para o dono revisar e decidir; qualquer contato é humano.', decide: 'Revise e decida.',
+  },
+  en: {
+    htmlLang: 'en', title: 'review queue', evaluated: 'customers checked', needAction: 'need action', blockedCount: 'blocked',
+    action: 'Needs the owner', actionShort: 'Needs the owner', noAction: 'No customer needs action today.',
+    blocked: 'Blocked by consent', noBlocked: 'No blocked customers.', silent: 'No action today', warnings: 'Import notes',
+    consent: 'consent', rhythm: 'Rhythm', recency: 'last purchase', ratio: 'ratio', days: 'days', task: 'Suggested task', high: 'high priority',
+    more: (n: number) => `… and ${n} more in the full report.`,
+    invariant: 'Gina does not send messages.', invariantDetail: 'This queue is for the owner to review and decide.', decide: 'Review and decide.',
+  },
+};
+export type ReportLang = keyof typeof REPORT_TEXT;
+
 /**
  * Self-contained, mobile-first HTML report for the store owner.
  * No external assets, no scripts; safe to print or open from a file.
  */
-export function renderQueueHtml(result: QueueReport): string {
+export function renderQueueHtml(source: QueueReport, lang: ReportLang = 'pt'): string {
+  const result = lang === 'en' ? toEnglish(source) : source;
+  const t = REPORT_TEXT[lang];
   const { queue } = result;
   const actionCards = queue.actionable.map((item) => `
       <article class="card">
@@ -264,10 +287,10 @@ export function renderQueueHtml(result: QueueReport): string {
           <h3>${escapeHtml(item.name)}</h3>
           <span class="muted">${escapeHtml(item.customerId)}</span>
         </div>
-        <p class="meta">${escapeHtml(item.classification)} · ${escapeHtml(item.recommendedAction)} · consentimento: ${escapeHtml(item.consent)}</p>
-        <p class="meta">Ritmo ${escapeHtml(item.medianIntervalDays ?? '—')} dias · recência ${item.recencyDays} dias${item.ratio === null ? '' : ` · razão ${item.ratio.toFixed(2)}`}</p>
+        <p class="meta">${escapeHtml(item.classification)} · ${escapeHtml(item.recommendedAction)} · ${t.consent}: ${escapeHtml(item.consent)}</p>
+        <p class="meta">${t.rhythm} ${escapeHtml(item.medianIntervalDays ?? '—')} ${t.days} · ${t.recency} ${item.recencyDays} ${t.days}${item.ratio === null ? '' : ` · ${t.ratio} ${item.ratio.toFixed(2)}`}</p>
         <p>${escapeHtml(item.reason)}</p>
-        ${item.task ? `<p class="task"><strong>Tarefa sugerida:</strong> ${escapeHtml(item.task.Subject)}</p>` : ''}
+        ${item.task ? `<p class="task"><strong>${t.task}:</strong> ${escapeHtml(item.task.Subject)}</p>` : ''}
       </article>`).join('');
 
   const blocked = queue.blocked.map((item) =>
@@ -281,11 +304,11 @@ export function renderQueueHtml(result: QueueReport): string {
     .join('');
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="${t.htmlLang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gina — fila de revisão ${escapeHtml(queue.referenceDate)}</title>
+<title>Gina — ${t.title} ${escapeHtml(queue.referenceDate)}</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
@@ -313,22 +336,22 @@ export function renderQueueHtml(result: QueueReport): string {
 <body>
 <main>
   <header>
-    <h1>Gina — fila de revisão</h1>
-    <p>${escapeHtml(queue.referenceDate)} · ${queue.customerCount} cliente(s) avaliados · ${queue.actionable.length} pedem ação</p>
+    <h1>Gina — ${t.title}</h1>
+    <p>${escapeHtml(queue.referenceDate)} · ${queue.customerCount} ${t.evaluated} · ${queue.actionable.length} ${t.needAction}</p>
   </header>
 
-  <h2>Precisa de ação do dono</h2>
-  ${queue.actionable.length === 0 ? '<p>Nenhum cliente pede ação hoje.</p>' : actionCards}
+  <h2>${t.action}</h2>
+  ${queue.actionable.length === 0 ? `<p>${t.noAction}</p>` : actionCards}
 
-  <h2>Bloqueados por consentimento</h2>
-  ${queue.blocked.length === 0 ? '<p>Nenhum cliente bloqueado.</p>' : `<ul>${blocked}</ul>`}
+  <h2>${t.blocked}</h2>
+  ${queue.blocked.length === 0 ? `<p>${t.noBlocked}</p>` : `<ul>${blocked}</ul>`}
 
-  ${queue.silent.length === 0 ? '' : `<h2>Sem ação hoje</h2><ul>${silent}</ul>`}
+  ${queue.silent.length === 0 ? '' : `<h2>${t.silent}</h2><ul>${silent}</ul>`}
 
-  ${warnings === '' ? '' : `<h2>Avisos da importação</h2><ul>${warnings}</ul>`}
+  ${warnings === '' ? '' : `<h2>${t.warnings}</h2><ul>${warnings}</ul>`}
 
   <footer>
-    <strong>A Gina não envia mensagens.</strong> Esta fila é para o dono revisar e decidir; qualquer contato é humano.
+    <strong>${t.invariant}</strong> ${t.invariantDetail}
   </footer>
 </main>
 </body>
@@ -340,34 +363,35 @@ export function renderQueueHtml(result: QueueReport): string {
  * Short, copy-paste friendly text for WhatsApp (owner-to-owner, never customer).
  * It intentionally lists only the top items so the message stays readable.
  */
-export function renderQueueWhatsApp(result: QueueReport, limit = 8): string {
-  const { queue } = result;
+export function renderQueueWhatsApp(source: QueueReport, limit = 8, lang: ReportLang = 'pt'): string {
+  const { queue } = lang === 'en' ? toEnglish(source) : source;
+  const t = REPORT_TEXT[lang];
   const lines: string[] = [];
-  lines.push(`*Gina — fila de revisão ${queue.referenceDate}*`);
-  lines.push(`${queue.customerCount} clientes avaliados · ${queue.actionable.length} pedem ação · ${queue.blocked.length} bloqueados`);
+  lines.push(`*Gina — ${t.title} ${queue.referenceDate}*`);
+  lines.push(`${queue.customerCount} ${lang === 'pt' ? 'clientes avaliados' : t.evaluated} · ${queue.actionable.length} ${t.needAction} · ${queue.blocked.length} ${t.blockedCount}`);
   lines.push('');
   if (queue.actionable.length === 0) {
-    lines.push('Nenhum cliente pede ação hoje.');
+    lines.push(t.noAction);
   } else {
-    lines.push('*Precisa de ação:*');
+    lines.push(`*${t.actionShort}:*`);
     queue.actionable.slice(0, limit).forEach((item, index) => {
       const why = item.priority === 'High'
-        ? `${item.classification} · prioridade alta`
+        ? `${item.classification} · ${t.high}`
         : item.classification;
       lines.push(`${index + 1}. ${item.name} — ${why}${item.task ? ` · ${item.task.Subject.replace(/^Gina:\s*/, '')}` : ''}`);
     });
     if (queue.actionable.length > limit) {
-      lines.push(`… e mais ${queue.actionable.length - limit} cliente(s) no relatório completo.`);
+      lines.push(t.more(queue.actionable.length - limit));
     }
   }
   if (queue.blocked.length > 0) {
     lines.push('');
-    lines.push('*Bloqueados por consentimento:*');
+    lines.push(`*${t.blocked}:*`);
     queue.blocked.slice(0, limit).forEach((item) => {
       lines.push(`- ${item.name} (${item.consent})`);
     });
   }
   lines.push('');
-  lines.push('_A Gina não envia mensagens. Revise e decida._');
+  lines.push(`_${t.invariant} ${t.decide}_`);
   return `${lines.join('\n')}\n`;
 }

@@ -11,6 +11,7 @@ import {
   renderQueueMarkdown,
   renderQueueWhatsApp,
 } from '../src/integrations/csv/purchaseCsv.ts';
+import { englishNotice, toEnglish } from '../src/integrations/queue/english.ts';
 
 const TODAY = new Date('2026-10-19T00:00:00Z');
 
@@ -198,4 +199,49 @@ test('pet shop sample stays a valid, deterministic demo (default and require-pro
   const strict = importPurchaseCsv(csvText, { today: TODAY, requireConsentProof: true });
   assert.equal(strict.queue.blocked.length, 3);
   assert.ok(strict.queue.blocked.some((item) => item.customerId === 'c-semprova'));
+});
+
+test('the English report leaves no Portuguese in reasons, tasks or notices', () => {
+  const csv = [
+    'customer_id,name,consent,consent_proof_at,consent_proof_text,purchase_date,amount,ignored_contacts',
+    ...['2026-08-01', '2026-08-21', '2026-09-10'].map((d) => `vip,Vip,granted,2026-01-01,ok,${d},900,0`),
+    ...['2026-08-20', '2026-09-09'].map((d) => `late,Late,granted,2026-01-01,ok,${d},1,0`),
+    ...['2026-09-28', '2026-10-15'].map((d) => `ontime,Ontime,granted,2026-01-01,ok,${d},10,0`),
+    ...['2026-01-01', '2026-01-11'].map((d) => `dormant,Dormant,granted,2026-01-01,ok,${d},10,0`),
+    ...['2026-09-01', '2026-10-01'].map((d) => `ignored,Ignored,granted,2026-01-01,ok,${d},10,3`),
+    'new,New,granted,2026-01-01,ok,2026-10-10,10,0',
+    'single,Single,granted,2026-01-01,ok,2026-07-01,10,0',
+    'single,Single,granted,2026-01-01,ok,2026-07-01,10,0',
+    'noproof,Noproof,granted,,,2026-10-01,10,0',
+    'out,Out,opt_out,,,2026-10-01,10,0',
+    'mixed,Mixed,granted,2026-01-01,ok,2026-09-01,10,0',
+    'mixed,Mixed,opt_out,2026-01-01,ok,2026-10-01,10,0',
+    'odd,Odd,perhaps,bad-date,ok,2026-10-01,,0',
+    ',Nobody,granted,,,2026-10-01,10,0',
+    'baddate,Baddate,granted,,,31/31/2026,10,0',
+    'badamount,Badamount,granted,,,2026-10-01,abc,0',
+    'badcount,Badcount,granted,,,2026-10-01,10,x',
+  ].join('\n');
+  const report = importPurchaseCsv(csv, { today: new Date(Date.UTC(2026, 9, 19)), requireConsentProof: true });
+  const english = toEnglish(report);
+  const groups = ['actionable', 'blocked', 'silent', 'dataIssues'];
+  const items = groups.flatMap((g) => english.queue[g]);
+  assert.deepEqual(groups.map((g) => english.queue[g].length), groups.map((g) => report.queue[g].length));
+  for (const kind of ['vip_delayed', 'delay', 'in_rhythm', 'dormant', 'new_customer', 'oneoff_delayed', 'governance_violation']) {
+    assert.ok(items.some((i) => i.classification === kind), `fixture must cover ${kind}`);
+  }
+  const notices = [...english.queue.warnings, ...english.errors];
+  assert.ok(notices.length >= 8, 'fixture must raise the import notices');
+  const original = new Set([...report.queue.warnings, ...report.errors].map((n) => n.message));
+  for (const n of notices) assert.equal(original.has(n.message), false, `not translated: ${n.message}`);
+  for (const broken of ['', 'name\nAna', 'customer_id,purchase_date\na,"2026-10-01']) {
+    const bad = importPurchaseCsv(broken, { today: new Date(Date.UTC(2026, 9, 19)) });
+    for (const e of bad.errors) assert.notEqual(englishNotice(e.message), e.message, e.message);
+  }
+  const text = [
+    ...items.map((i) => `${i.reason} ${i.task?.Subject ?? ''}`), ...notices.map((n) => n.message),
+    renderQueueHtml(report, 'en'), renderQueueWhatsApp(report, 20, 'en'),
+  ].join('\n');
+  assert.doesNotMatch(text, /[ãõçáéíóúâêô]|\b(cliente|dias|compra|dono|ritmo|nenhum|fila|para|não|com)\b/i);
+  assert.match(renderQueueHtml(report), /fila de revisão/, 'Portuguese stays the default');
 });

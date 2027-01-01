@@ -25,6 +25,13 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Two rings, light and dark, so keyboard focus shows on every background. */
+:is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid #FAFAF5;
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px #0E4334;
+}
+
 .font-display {
   font-family: var(--font-display);
   font-weight: 600;

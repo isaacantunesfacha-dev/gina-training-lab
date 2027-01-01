@@ -120,6 +120,7 @@ src/index.css
 src/integrations/csv/purchaseCsv.ts
 src/integrations/hubspot/client.ts
 src/integrations/hubspot/toGina.ts
+src/integrations/queue/english.ts
 src/integrations/queue/reviewQueue.ts
 src/integrations/salesforce/client.ts
 src/integrations/salesforce/demoData.ts

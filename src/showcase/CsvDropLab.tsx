@@ -16,6 +16,7 @@ import {
   renderQueueWhatsApp,
   type QueueItem,
 } from '../integrations/csv/purchaseCsv';
+import { toEnglish } from '../integrations/queue/english';
 import type { Lang } from '../welcome/analyzeSignup';
 
 interface CsvSample {
@@ -72,11 +73,11 @@ const SAMPLES: CsvSample[] = [
 
 const UI = {
   pt: {
-    eyebrow: 'Processamento 100% no navegador · Zero upload',
-    title: 'Solte sua planilha CSV e descubra quem você NÃO deve incomodar hoje.',
+    eyebrow: 'Roda no seu navegador',
+    title: 'Solte sua planilha e veja quem deixar em paz hoje.',
     subtitle:
-      'O mesmo motor determinístico de produção (purchaseCsv.ts + crmMath.ts) roda dentro da aba do seu navegador. Seus dados nunca saem da sua máquina.',
-    privacyBadge: '0 bytes enviados pela rede · 100% local',
+      'As mesmas regras que a Gina usa no CRM rodam nesta aba. Seu arquivo fica no seu computador.',
+    privacyBadge: 'Arquivo não enviado',
     dropTitle: 'Arraste um arquivo .csv aqui ou clique para escolher',
     dropHint: 'Aceita colunas em PT-BR ou inglês (cliente_id, nome, consentimento, data_compra, valor).',
     samplePrefix: 'Ou teste em 1 clique:',
@@ -104,11 +105,11 @@ const UI = {
     speedUnit: 'ms local',
   },
   en: {
-    eyebrow: '100% In-Browser Processing · Zero Upload',
-    title: 'Drop your CSV spreadsheet and see who you should NOT bother today.',
+    eyebrow: 'Runs in your browser',
+    title: 'Drop your CSV and see who to leave alone today.',
     subtitle:
-      'The exact production engine (purchaseCsv.ts + crmMath.ts) runs inside your browser tab. Not a single byte leaves your device.',
-    privacyBadge: '0 bytes sent over network · 100% local',
+      'The same rules Gina uses in the CRM run in this tab. Your file stays on your computer.',
+    privacyBadge: 'File not uploaded',
     dropTitle: 'Drop a .csv file here or click to browse',
     dropHint: 'Accepts English or PT-BR headers (customer_id, name, consent, purchase_date, amount).',
     samplePrefix: 'Or try in 1 click:',
@@ -195,7 +196,7 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
     return { result: parsed, elapsedMs: elapsed };
   }, [csvText, referenceDate, requireProof]);
 
-  const { queue } = result;
+  const { queue } = lang === 'en' ? toEnglish(result) : result;
   const sparedCount = queue.silent.length + queue.blocked.length;
 
   const loadSample = (sample: CsvSample) => {
@@ -213,7 +214,7 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
   };
 
   const copySummary = async () => {
-    const summary = renderQueueWhatsApp({ queue, errors: result.errors });
+    const summary = renderQueueWhatsApp(result, undefined, lang);
     try {
       await navigator.clipboard.writeText(summary);
       setCopied(true);
@@ -224,7 +225,7 @@ export const CsvDropLab: React.FC<{ lang: Lang }> = ({ lang }) => {
   };
 
   const downloadHtml = () => {
-    const html = renderQueueHtml({ queue, errors: result.errors });
+    const html = renderQueueHtml(result, lang);
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

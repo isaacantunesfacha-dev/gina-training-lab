@@ -92,6 +92,14 @@ export default function ShowcaseApp() {
   }, [lang, t.title]);
 
   const demoRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  // On a phone the tabs scroll sideways: keep the open one in view.
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current]');
+    if (nav && active) nav.scrollTo({ left: active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2 });
+  }, [tab, lang]);
 
   const openDemo = (next: DemoTab) => {
     setTab(next);
@@ -105,7 +113,7 @@ export default function ShowcaseApp() {
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176544] cursor-pointer"
+            className="flex items-center gap-2.5 rounded-lg min-h-11 lg:min-h-8 cursor-pointer"
             aria-label={t.home}
           >
             <div className="w-8 h-8 rounded-full bg-[#FAFAF5] border border-[#0E4334]/15 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
@@ -116,7 +124,7 @@ export default function ShowcaseApp() {
             </span>
           </button>
 
-          <nav className="order-last lg:order-none flex w-full lg:w-auto overflow-x-auto items-center gap-1 md:gap-1.5 text-xs font-bold py-1" aria-label={t.nav}>
+          <nav ref={navRef} className="order-last lg:order-none flex w-full lg:w-auto overflow-x-auto items-center gap-2 lg:gap-1.5 text-xs font-bold py-1" aria-label={t.nav}>
             {TAB_ORDER.map((id) => {
               const Icon = TAB_ICONS[id];
               const active = tab === id;
@@ -126,7 +134,7 @@ export default function ShowcaseApp() {
                   type="button"
                   onClick={() => openDemo(id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-[transform,background-color,color] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-3 min-h-11 lg:min-h-8 rounded-full transition-[transform,background-color,color] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap ${
                     active
                       ? id === 'arena'
                         ? 'bg-[#0E4334] text-[#CFE98B] shadow-xs'
@@ -145,11 +153,11 @@ export default function ShowcaseApp() {
             onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')}
             aria-label={t.switchTo}
             title={t.switchTo}
-            className="ml-1 px-2.5 py-1.5 rounded-full border border-[#0E4334]/15 text-[11px] font-bold tracking-wider text-[#0E4334]/80 hover:border-[#176544] hover:text-[#176544] transition-colors cursor-pointer"
+            className="ml-1 px-3 min-h-11 lg:min-h-8 rounded-full border border-[#0E4334]/30 text-xs font-bold tracking-wider text-[#0E4334]/80 hover:border-[#176544] hover:text-[#176544] transition-colors cursor-pointer"
           >
-            <span className={lang === 'pt' ? 'text-[#176544]' : 'opacity-50'}>PT</span>
-            <span className="opacity-40"> / </span>
-            <span className={lang === 'en' ? 'text-[#176544]' : 'opacity-50'}>EN</span>
+            <span className={lang === 'pt' ? 'text-[#0E4334] underline underline-offset-4 decoration-2' : ''}>PT</span>
+            <span aria-hidden> / </span>
+            <span className={lang === 'en' ? 'text-[#0E4334] underline underline-offset-4 decoration-2' : ''}>EN</span>
           </button>
         </div>
       </header>
@@ -179,7 +187,7 @@ export default function ShowcaseApp() {
       <footer className="border-t border-[#0E4334]/10 px-6 py-6 bg-[#ffffff]/60">
         <div className="max-w-[1360px] mx-auto space-y-1.5 text-center sm:text-left text-xs text-[#176544]">
           <p className="font-medium text-pretty">{t.copyright}</p>
-          <p className="text-[11px] text-[#0E4334]/70 text-pretty">{t.privacy}</p>
+          <p className="text-xs text-[#0E4334]/80 text-pretty">{t.privacy}</p>
         </div>
       </footer>
       {/* Vercel Web Analytics: só visitas, sem cookies. Sem eventos personalizados (exigem plano Pro). */}
