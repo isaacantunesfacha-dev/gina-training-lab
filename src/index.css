@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-@font-face { font-family: "Mozilla Text"; src: url("/fonts/MozillaText.ttf") format("truetype"); font-weight: 200 700; font-display: swap; }
-@font-face { font-family: "Gina Pixel"; src: url("/fonts/GinaPixel.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Mozilla Text"; src: url("/fonts/MozillaText.woff2") format("woff2"); font-weight: 200 700; font-display: swap; }
+@font-face { font-family: "Gina Pixel"; src: url("/fonts/GinaPixel.woff2") format("woff2"); font-display: swap; }
 
 @theme {
   --font-display: "Mozilla Text", -apple-system, "Helvetica Neue", Arial, sans-serif;
