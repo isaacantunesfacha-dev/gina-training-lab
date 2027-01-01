@@ -133,7 +133,7 @@ export const JourneyMap: React.FC<{ lang: Lang; onOpenDemo: (tab: DemoTab) => vo
             <button
               type="button"
               onClick={() => onOpenDemo('seismograph')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#FAFAF5] hover:bg-white text-[#0E4334] text-xs sm:text-sm font-extrabold shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-11 rounded-full bg-[#FAFAF5] hover:bg-white text-[#0E4334] text-xs sm:text-sm font-extrabold shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
             >
               <Activity className="w-4 h-4 text-[#176544]" aria-hidden />
               {t.ctaPrimary}
@@ -141,7 +141,7 @@ export const JourneyMap: React.FC<{ lang: Lang; onOpenDemo: (tab: DemoTab) => vo
             <button
               type="button"
               onClick={() => onOpenDemo('arena')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0E4334] hover:bg-[#0d3325] text-[#CFE98B] border border-[#89BE3D]/40 text-xs sm:text-sm font-extrabold shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-11 rounded-full bg-[#0E4334] hover:bg-[#0d3325] text-[#CFE98B] border border-[#89BE3D]/40 text-xs sm:text-sm font-extrabold shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
             >
               <ShieldAlert className="w-4 h-4" aria-hidden />
               {t.ctaArena}
@@ -149,7 +149,7 @@ export const JourneyMap: React.FC<{ lang: Lang; onOpenDemo: (tab: DemoTab) => vo
             <button
               type="button"
               onClick={() => onOpenDemo('csv')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#89BE3D]/20 hover:bg-[#89BE3D]/30 text-[#FAFAF5] border border-[#E6F3D2]/35 text-xs sm:text-sm font-bold transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-11 rounded-full bg-[#89BE3D]/20 hover:bg-[#89BE3D]/30 text-[#FAFAF5] border border-[#E6F3D2]/35 text-xs sm:text-sm font-bold transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4 text-[#CFE98B]" aria-hidden />
               {t.ctaCsv}
@@ -212,7 +212,7 @@ export const JourneyMap: React.FC<{ lang: Lang; onOpenDemo: (tab: DemoTab) => vo
                 <button
                   type="button"
                   onClick={() => onOpenDemo(demo)}
-                  className="mt-auto self-start inline-flex items-center gap-1 text-xs font-bold text-[#CFE98B] hover:text-[#FAFAF5] underline-offset-2 hover:underline cursor-pointer"
+                  className="mt-auto self-start inline-flex items-center gap-1 min-h-11 lg:min-h-6 text-xs font-bold text-[#CFE98B] hover:text-[#FAFAF5] underline-offset-2 hover:underline cursor-pointer"
                 >
                   {t.demo[demo]} <ArrowRight className="w-3.5 h-3.5" aria-hidden />
                 </button>

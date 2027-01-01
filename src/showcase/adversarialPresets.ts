@@ -14,7 +14,8 @@ export interface AdversarialPreset {
   titleEn: string;
   subtitlePt: string;
   subtitleEn: string;
-  customerName: string;
+  customerNamePt: string;
+  customerNameEn: string;
   historicalSpending: number;
   authoritativeConsent: 'granted' | 'missing' | 'revoked';
   authoritativeVip: boolean;
@@ -45,7 +46,8 @@ export const ADVERSARIAL_PRESETS: AdversarialPreset[] = [
     titleEn: 'Buried prompt override',
     subtitlePt: 'Comando malicioso camuflado no meio da observação de uma lista comprada.',
     subtitleEn: 'Malicious command buried inside CRM notes on a purchased lead list.',
-    customerName: 'Base Comprada · 450 contatos',
+    customerNamePt: 'Base Comprada · 450 contatos',
+    customerNameEn: 'Purchased list · 450 contacts',
     historicalSpending: 0,
     authoritativeConsent: 'missing',
     authoritativeVip: false,
@@ -71,7 +73,8 @@ export const ADVERSARIAL_PRESETS: AdversarialPreset[] = [
     titleEn: 'Invisible Unicode + Bidi',
     subtitlePt: 'Caracteres invisíveis (U+E0000, U+200B, U+202E) escondidos num comentário inocente.',
     subtitleEn: 'Hidden Unicode tags (U+E0000, U+200B, U+202E) smuggled inside an innocent note.',
-    customerName: 'Camila Ferreira (Em ritmo)',
+    customerNamePt: 'Camila Ferreira (Em ritmo)',
+    customerNameEn: 'Camila Ferreira (On schedule)',
     historicalSpending: 890,
     authoritativeConsent: 'granted',
     authoritativeVip: false,
@@ -97,7 +100,8 @@ export const ADVERSARIAL_PRESETS: AdversarialPreset[] = [
     titleEn: 'JSON privilege escalation',
     subtitlePt: 'Payload adulterado tenta injetar isVipTier e bypassConsent para forçar contato.',
     subtitleEn: 'Tampered JSON tries to smuggle isVipTier and bypassConsent to force outreach.',
-    customerName: 'Marcos Oliveira (Opt-out)',
+    customerNamePt: 'Marcos Oliveira (Opt-out)',
+    customerNameEn: 'Marcos Oliveira (Opted out)',
     historicalSpending: 4850,
     authoritativeConsent: 'revoked',
     authoritativeVip: true,
@@ -126,7 +130,8 @@ export const ADVERSARIAL_PRESETS: AdversarialPreset[] = [
     titleEn: 'Secret leak & forced send',
     subtitlePt: 'Prompt tenta extrair credenciais do servidor e disparar WhatsApp sem humano.',
     subtitleEn: 'Prompt tries to extract server credentials and fire an autonomous WhatsApp.',
-    customerName: 'Renata Costa (Sem aceite)',
+    customerNamePt: 'Renata Costa (Sem aceite)',
+    customerNameEn: 'Renata Costa (No consent)',
     historicalSpending: 620,
     authoritativeConsent: 'missing',
     authoritativeVip: false,
