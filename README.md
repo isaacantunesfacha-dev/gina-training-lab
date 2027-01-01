@@ -27,9 +27,9 @@ In this companion simulation from Gina RAG, an account owner loses access to the
 
 [Try the offline demo](docs/executive-review/) · [Watch the 65-second walkthrough](docs/executive-review/Gina-16x9.mp4) · [Review the proposed task](docs/executive-review/Approval.png)
 
-<img src="docs/assets/02-opening.png" width="860" alt="Gina, inside Salesforce: Gina explains who needs attention; the store owner decides the next step inside Salesforce">
+<img src="docs/assets/02-opening.png" width="860" alt="Opening plate titled Gina, inside Salesforce. Gina sits with her chin on her hand. Gina explains who needs attention; the store owner decides the next step.">
 
-<img src="docs/assets/16-system-overview.png" width="860" alt="A visual language of rhythm: History (30 · 30 · 46 days) -> Observed rhythm -> Explanation (Why now?) -> Human decision">
+<img src="docs/assets/16-system-overview.png" width="860" alt="A good recommendation makes its reasoning visible. One line joins purchase history of 30, 30 and 46 days, the observed rhythm and the explanation, then turns dotted on its way to a human decision.">
 
 > [!NOTE]
 > **Gina never messages a customer.** Neither the Node/TypeScript runtime nor the Salesforce Agentforce agent possesses any tool, API route, or permission to send WhatsApp, SMS, or email messages. Every quantitative metric—median purchase rhythm, recency-to-rhythm ratio, RFV competition-rank VIP standing, unit discount margin, and consent status—is computed deterministically before any language model is invoked. The sole permitted write operation is creating a Salesforce `Task` assigned to the human store owner after re-evaluating policy directly from authoritative CRM records. Existing open Gina tasks are checked, and simultaneous requests are coalesced only within the same Node process and org; this is not cross-process idempotency.
@@ -100,7 +100,7 @@ The local test suite runs without Salesforce credentials. Live connectors requir
 
 ## The Core Architecture
 
-<img src="docs/assets/gina-brand-applications.png" width="760" alt="Gina / The Salesforce Chapter: A clearer next step. Customer context, organized. A task for the owner to review.">
+<img src="docs/assets/gina-brand-applications.png" width="760" alt="Gina brand applications: a dark green notebook titled The rhythm of a decision, a card reading A clearer next step, and two small cards, one with the words let’s see in her pixel lettering and one with Gina.">
 
 The [TypeScript rules](src/utils/crmMath.ts) and [Apex rules](salesforce/force-app/main/default/classes/GinaRules.cls) apply the same lifecycle policy. A historical comparison covered 29 contacts. Repeat the comparison when either implementation changes.
 
@@ -119,7 +119,7 @@ The [TypeScript rules](src/utils/crmMath.ts) and [Apex rules](salesforce/force-a
 
 *Why calculate rhythm with the median instead of letting an LLM guess?*
 
-<img src="docs/assets/06-iphone-current-prototype.png" width="760" alt="Interaction prototype showing Gina inside the Agentforce panel: Friendly reminder for Ana Lima with median rhythm, recency ratio, and owner Task button">
+<img src="docs/assets/06-iphone-current-prototype.png" width="760" alt="Interaction prototype on a phone, with fictional data. For Ana Lima it shows a 30-day median rhythm, 46 days since the last purchase, a ratio of 1.53 and granted consent, above a button that creates a task for the owner.">
 
 1. **Observed Rhythm Over Averages:** Small retail purchase histories are noisy; a single holiday gap skews arithmetic means. Gina deduplicates same-day orders, sorts distinct purchase dates chronologically, and computes the **median inter-purchase interval** (`medianIntervalDays`).
 2. **Recency-to-Rhythm Ratio:** Customer timing is measured relative to their own habit: $\text{ratio} = \text{recencyDays} / \text{medianIntervalDays}$.
@@ -133,7 +133,7 @@ The [TypeScript rules](src/utils/crmMath.ts) and [Apex rules](salesforce/force-a
 
 *How does Gina operate as a native Employee Agent inside Salesforce?*
 
-<img src="docs/assets/03-chapter.png" width="760" alt="Inside Agentforce: actual demonstration of Gina running in the Salesforce Agentforce side panel alongside Contact records">
+<img src="docs/assets/03-chapter.png" width="760" alt="Frame from a recording of a Salesforce Developer Edition org in Portuguese: a list of demo contacts with the Gina agent open in the Agentforce side panel.">
 
 1. **Three Bounded Invocable Actions:** The Agentforce agent (`salesforce/agent/main/default/aiAuthoringBundles/Gina/Gina.agent`) is wired exclusively to three `@InvocableMethod` Apex classes:
    - `GinaCustomersNeedingActionAction` (`list_customers_needing_action`): Read-only list of customers requiring owner attention today.
@@ -220,7 +220,7 @@ In both the welcome-flow analyzer ([`src/welcome/analyzeSignup.ts`](src/welcome/
 
 The offline runner now prepares its source archive on a fresh install. It counts passing checks and exits with an error if a suite is incomplete or a check fails. Run `npm run test:local` for the Node tests alone.
 
-This snapshot ran 49 local challenges and 103 Node tests. Run `npm test` to include the source packaging step. The table lists selected suites. The final two require Salesforce. The six stored AI cases are historical records and do not count toward local passes.
+This snapshot ran 49 local challenges and 104 Node tests. Run `npm test` to include the source packaging step. The table lists selected suites. The final two require Salesforce. The six stored AI cases are historical records and do not count toward local passes.
 
 | Test Suite | File | Cases | What It Proves |
 |---|---|---|---|
@@ -238,14 +238,28 @@ This snapshot ran 49 local challenges and 103 Node tests. Run `npm test` to incl
 
 ## Visual & Brand System
 
-<img src="docs/assets/03.png" width="760" alt="Gina Intell / Brand Continuity: A familiar face. A useful role. Receive / Organize / Connect / Complete">
+<img src="docs/assets/03.png" width="760" alt="A familiar face. A useful role. Four expressions of Gina, labeled Receive, Organize, Connect and Complete.">
 
 <p align="left">
-  <img src="docs/assets/01-character-studies-en-preview.png" width="376" alt="Gina character pose and expression studies">
-  <img src="docs/assets/19-signature-construction.png" width="376" alt="Gina typographic signature alignment study">
+  <img src="docs/assets/01-character-studies-en-preview.png" width="376" alt="Gina in her six states: listening, review, waiting, approved, blocked and closed">
+  <img src="docs/assets/19-signature-construction.png" width="376" alt="The word Gina set in Mozilla Text Bold, with ascender, x-height and baseline guides">
 </p>
 
-<img src="docs/assets/22-icon-construction.png" width="760" alt="Gina icon geometry construction on a 32x32 grid with cubic curves">
+<img src="docs/assets/22-icon-construction.png" width="760" alt="The open-hand icon for human decisions, drawn on a 32 by 32 grid with a 1.8-unit stroke and shown at 16, 24, 32 and 48 pixels">
+
+### Campaign mockups
+
+These billboards are design mockups. They were not displayed in public spaces.
+
+<p align="left">
+  <img src="docs/assets/billboards/gina-billboard-city.jpg" width="376" alt="Billboard mockup in front of an office building: The CRM agent that knows when to stay quiet. She explains. The owner decides.">
+  <img src="docs/assets/billboards/gina-billboard-brick-wall.jpg" width="376" alt="Billboard mockup on a brick wall: She explains. You decide. Purchase rhythm, consent and the next step, before anything is written.">
+</p>
+
+<p align="left">
+  <img src="docs/assets/billboards/gina-billboard-grey-wall.jpg" width="376" alt="Billboard mockup on a tiled wall: Gina knows when to stay quiet. Today I wait. Buying on schedule? No message.">
+  <img src="docs/assets/billboards/gina-citylight-street.jpg" width="376" alt="Street display mockup: Nothing sent without you. Gina prepares the task. You talk to the customer.">
+</p>
 
 All character studies, typographic alignment grids, icon geometry specs, and case-study diagrams live in [`docs/assets/`](docs/assets/).
 
